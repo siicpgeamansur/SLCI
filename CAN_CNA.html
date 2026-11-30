@@ -1,0 +1,1714 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SII CPGE (PCSI/PSI) — Chaîne Numérique, CAN/CNA & Équations aux Récurrences</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts : Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            slate: {
+              850: '#151e32',
+              925: '#0b1120',
+              950: '#070b14',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Typographie mathématique soignée sans dépendance externe bloquante */
+    .math {
+      font-family: 'Times New Roman', Georgia, serif;
+      font-style: italic;
+      letter-spacing: 0.01em;
+    }
+    .math-upright {
+      font-family: 'Times New Roman', Georgia, serif;
+      font-style: normal;
+    }
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      vertical-align: middle;
+      text-align: center;
+      font-size: 0.92em;
+      line-height: 1.15;
+      margin: 0 0.2em;
+    }
+    .frac > span:first-child {
+      border-bottom: 1px solid currentColor;
+      padding: 0 0.25em 0.1em;
+    }
+    .frac > span:last-child {
+      padding: 0.1em 0.25em 0;
+    }
+    sub, sup {
+      font-size: 0.74em;
+      line-height: 0;
+    }
+
+    /* Barres de défilement personnalisées */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.3);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(99, 102, 241, 0.45);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(99, 102, 241, 0.75);
+    }
+
+    /* Sliders personnalisés */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #334155;
+    }
+    html:not(.dark) input[type="range"]::-webkit-slider-runnable-track {
+      background: #cbd5e1;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      margin-top: -5px;
+      background-color: #6366f1;
+      height: 16px;
+      width: 16px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(99, 102, 241, 0.5);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    /* Animation douce d'apparition des onglets */
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .tab-panel {
+      animation: fadeSlide 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased min-h-screen flex flex-col transition-colors duration-200">
+
+  <!-- Toast de notification (remplace alert) -->
+  <div id="toast-box" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 transition-all duration-300 transform translate-y-2">
+    <div class="bg-indigo-600 text-white px-4 py-2.5 rounded-xl shadow-lg shadow-indigo-500/30 text-sm font-medium flex items-center gap-2">
+      <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+      <span id="toast-message">Action effectuée</span>
+    </div>
+  </div>
+
+  <!-- EN-TÊTE PÉDAGOGIQUE CPGE -->
+  <header class="bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <!-- Titre et sous-titre -->
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-white shadow-lg shadow-indigo-500/25 shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-mono font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300">
+                CPGE PCSI / PSI • SII
+              </span>
+              <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">Semestres S2 • S3 • S4</span>
+            </div>
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white mt-0.5">
+              Acquisition Numérique, Discrétisation &amp; Équations aux Récurrences
+            </h1>
+          </div>
+        </div>
+
+        <!-- Bouton Thème + Badges Compétences -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex flex-wrap gap-1.5" title="Référentiel officiel SII PCSI/PSI">
+            <span class="px-2.5 py-1 rounded-lg text-xs font-mono font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:border-emerald-500/30" title="Caractériser un constituant de la chaîne d'information">
+              A3-06
+            </span>
+            <span class="px-2.5 py-1 rounded-lg text-xs font-mono font-medium bg-sky-50 text-sky-700 border border-sky-200 dark:bg-sky-500/10 dark:text-sky-300 dark:border-sky-500/30" title="Analyser un algorithme">
+              A3-07
+            </span>
+            <span class="px-2.5 py-1 rounded-lg text-xs font-mono font-medium bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-500/10 dark:text-amber-300 dark:border-amber-500/30" title="Modéliser un correcteur numérique">
+              B2-09
+            </span>
+            <span class="px-2.5 py-1 rounded-lg text-xs font-mono font-medium bg-purple-50 text-purple-700 border border-purple-200 dark:bg-purple-500/10 dark:text-purple-300 dark:border-purple-500/30" title="Résoudre numériquement une équation différentielle">
+              C3-02
+            </span>
+            <span class="px-2.5 py-1 rounded-lg text-xs font-mono font-medium bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-500/10 dark:text-rose-300 dark:border-rose-500/30" title="Modifier la commande">
+              F2-01
+            </span>
+          </div>
+
+          <button id="theme-toggle" type="button" class="ml-1 p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition" aria-label="Changer de thème">
+            <svg id="icon-sun" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+            <svg id="icon-moon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Barre de navigation par onglets -->
+      <nav class="flex gap-1.5 overflow-x-auto pt-4 pb-1 -mx-1 px-1" role="tablist">
+        <button data-tab="tab1" class="tab-btn active flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition bg-indigo-600 text-white shadow-md shadow-indigo-500/20">
+          <span class="w-5 h-5 rounded-md bg-white/20 text-xs flex items-center justify-center font-mono">1</span>
+          Simulateur CAN / CNA &amp; Shannon
+        </button>
+        <button data-tab="tab2" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <span class="w-5 h-5 rounded-md bg-slate-200 dark:bg-slate-700 text-xs flex items-center justify-center font-mono">2</span>
+          Cours &amp; Méthodes de Discrétisation
+        </button>
+        <button data-tab="tab3" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <span class="w-5 h-5 rounded-md bg-slate-200 dark:bg-slate-700 text-xs flex items-center justify-center font-mono">3</span>
+          Labo Équations aux Récurrences
+        </button>
+        <button data-tab="tab4" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <span class="w-5 h-5 rounded-md bg-slate-200 dark:bg-slate-700 text-xs flex items-center justify-center font-mono">4</span>
+          Quiz d'Auto-Évaluation (8 QCM)
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- CONTENU PRINCIPAL -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- =================================================================== -->
+    <!-- ONGLET 1 : SIMULATEUR CAN / CNA & ÉCHANTILLONNAGE                   -->
+    <!-- =================================================================== -->
+    <section id="tab1" class="tab-panel space-y-6">
+      <!-- Bannière d'objectif pédagogique -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm">
+        <div>
+          <div class="flex items-center gap-2 text-indigo-600 dark:text-indigo-400 text-xs font-mono font-semibold uppercase">
+            <span>Compétence A3-06</span> • <span>Activité expérimentale interactive</span>
+          </div>
+          <h2 class="text-lg font-bold text-slate-900 dark:text-white mt-1">
+            Échantillonnage, Quantification &amp; Bloqueur d'Ordre Zéro (BOZ)
+          </h2>
+          <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
+            Observez l'effet de la résolution <span class="font-mono text-indigo-500">N</span> bits (quantum <span class="math">q</span>) et de la fréquence d'échantillonnage <span class="math">f<sub>e</sub></span> sur un signal analogique de pleine échelle <span class="font-mono">[0 V ; 5 V]</span> (ou <span class="font-mono">[-2,5 V ; +2,5 V]</span>).
+          </p>
+        </div>
+        <!-- Alerte Shannon dynamique -->
+        <div id="shannon-banner" class="shrink-0 px-4 py-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-xs font-medium flex items-center gap-2.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          <div>
+            <div class="font-bold" id="shannon-title">Critère de Shannon respecté</div>
+            <div class="font-mono opacity-90" id="shannon-detail">fe = 200 Hz ≥ 2·fmax = 40 Hz</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grille Simulateur : Contrôles à gauche, Canvas + Métriques à droite -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Panneau de contrôles -->
+        <div class="lg:col-span-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-5 shadow-sm">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800 pb-2.5">
+            Paramètres de la chaîne
+          </h3>
+
+          <!-- Type de signal -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">Signal analogique d'entrée <span class="math">u(t)</span></label>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" data-sig="sine" class="sig-btn px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white shadow-sm">
+                Sinusoïde pure
+              </button>
+              <button type="button" data-sig="harmonic" class="sig-btn px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">
+                Fond. + Harmonique 3
+              </button>
+            </div>
+          </div>
+
+          <!-- Fréquence du signal f -->
+          <div>
+            <div class="flex justify-between text-xs mb-1.5">
+              <span class="font-semibold text-slate-700 dark:text-slate-300">Fréquence signal <span class="math">f</span></span>
+              <span class="font-mono font-bold text-indigo-600 dark:text-indigo-400" id="val-f">20 Hz</span>
+            </div>
+            <input id="slider-f" type="range" min="5" max="120" step="1" value="20" class="w-full" />
+            <div class="flex justify-between text-[11px] text-slate-400 font-mono mt-0.5">
+              <span>5 Hz</span>
+              <span id="label-fmax">f_max = 20 Hz</span>
+              <span>120 Hz</span>
+            </div>
+          </div>
+
+          <!-- Fréquence d'échantillonnage fe -->
+          <div>
+            <div class="flex justify-between text-xs mb-1.5">
+              <span class="font-semibold text-slate-700 dark:text-slate-300">Fréquence échantillonnage <span class="math">f<sub>e</sub></span></span>
+              <span class="font-mono font-bold text-emerald-600 dark:text-emerald-400" id="val-fe">200 Hz</span>
+            </div>
+            <input id="slider-fe" type="range" min="20" max="500" step="5" value="200" class="w-full" />
+            <div class="flex justify-between text-[11px] text-slate-400 font-mono mt-0.5">
+              <span>20 Hz</span>
+              <span id="val-te">Te = 5.00 ms</span>
+              <span>500 Hz</span>
+            </div>
+          </div>
+
+          <!-- Résolution N bits -->
+          <div>
+            <div class="flex justify-between text-xs mb-1.5">
+              <span class="font-semibold text-slate-700 dark:text-slate-300">Résolution CAN <span class="math">N</span> (bits)</span>
+              <span class="font-mono font-bold text-amber-600 dark:text-amber-400" id="val-n">4 bits (16 niveaux)</span>
+            </div>
+            <input id="slider-n" type="range" min="2" max="8" step="1" value="4" class="w-full" />
+            <div class="flex justify-between text-[11px] text-slate-400 font-mono mt-0.5">
+              <span>2 bits</span>
+              <span>5 bits</span>
+              <span>8 bits (256)</span>
+            </div>
+          </div>
+
+          <!-- Options d'affichage -->
+          <div class="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
+            <span class="block text-xs font-semibold text-slate-700 dark:text-slate-300">Calques à afficher</span>
+            <label class="flex items-center gap-2.5 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
+              <input id="chk-grid-q" type="checkbox" checked class="rounded text-indigo-600 focus:ring-indigo-500" />
+              <span>Niveaux de quantification (<span class="math">k·q</span>)</span>
+            </label>
+            <label class="flex items-center gap-2.5 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
+              <input id="chk-boz" type="checkbox" checked class="rounded text-indigo-600 focus:ring-indigo-500" />
+              <span>Sortie CNA + Bloqueur d'ordre zéro (BOZ)</span>
+            </label>
+            <label class="flex items-center gap-2.5 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
+              <input id="chk-alias" type="checkbox" checked class="rounded text-indigo-600 focus:ring-indigo-500" />
+              <span>Signal apparent si repliement (Aliasing)</span>
+            </label>
+            <label class="flex items-center gap-2.5 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
+              <input id="chk-error" type="checkbox" class="rounded text-indigo-600 focus:ring-indigo-500" />
+              <span>Erreur instantanée <span class="math">e(t) = u<sub>BOZ</sub>(t) - u(t)</span></span>
+            </label>
+          </div>
+
+          <!-- Préréglages pédagogiques rapides -->
+          <div class="pt-2 border-t border-slate-200 dark:border-slate-800">
+            <span class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">Scénarios pédagogiques :</span>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="applyPresetCAN('nominal')" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-indigo-500/20 hover:text-indigo-400 transition">
+                Acquisition fidèle
+              </button>
+              <button type="button" onclick="applyPresetCAN('quantif')" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-amber-500/20 hover:text-amber-400 transition">
+                Quantification grossière
+              </button>
+              <button type="button" onclick="applyPresetCAN('aliasing')" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-rose-500/20 hover:text-rose-400 transition">
+                Repliement (Aliasing)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Zone Graphique + Cartes de calculs -->
+        <div class="lg:col-span-8 space-y-5">
+          <!-- Cartes Métriques en temps réel -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5">
+              <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Quantum <span class="math">q = PE / 2<sup>N</sup></span></div>
+              <div class="text-base sm:text-lg font-mono font-bold text-amber-600 dark:text-amber-400 mt-0.5" id="metric-q">0.3125 V</div>
+              <div class="text-[11px] text-slate-400 font-mono">PE = 5.0 V</div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5">
+              <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Erreur max quantif.</div>
+              <div class="text-base sm:text-lg font-mono font-bold text-indigo-600 dark:text-indigo-400 mt-0.5" id="metric-err">± 0.1563 V</div>
+              <div class="text-[11px] text-slate-400 font-mono"><span class="math">± q / 2</span></div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5">
+              <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Période <span class="math">T<sub>e</sub> = 1 / f<sub>e</sub></span></div>
+              <div class="text-base sm:text-lg font-mono font-bold text-emerald-600 dark:text-emerald-400 mt-0.5" id="metric-te">5.00 ms</div>
+              <div class="text-[11px] text-slate-400 font-mono" id="metric-pts-period">10 pts / période</div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5">
+              <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Fréquence apparente</div>
+              <div class="text-base sm:text-lg font-mono font-bold text-sky-600 dark:text-sky-400 mt-0.5" id="metric-fapp">20.0 Hz</div>
+              <div class="text-[11px] text-slate-400 font-mono" id="metric-nyquist">f_Nyquist = 100 Hz</div>
+            </div>
+          </div>
+
+          <!-- Canvas Oscilloscope -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="flex flex-wrap items-center gap-3 text-xs">
+                <span class="flex items-center gap-1.5 font-medium"><span class="w-3 h-0.5 bg-sky-400 inline-block"></span> Signal analogique <span class="math">u(t)</span></span>
+                <span class="flex items-center gap-1.5 font-medium"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span> Échantillons CAN <span class="math">u[n]</span></span>
+                <span class="flex items-center gap-1.5 font-medium"><span class="w-3 h-0.5 bg-emerald-400 inline-block"></span> Sortie CNA + BOZ</span>
+                <span id="legend-alias" class="hidden flex items-center gap-1.5 font-medium text-rose-400"><span class="w-3 h-0.5 bg-rose-500 inline-block border-b border-dashed"></span> Signal replié (Aliasing)</span>
+              </div>
+              <span class="text-[11px] font-mono text-slate-400">Fenêtre temporelle : 100 ms</span>
+            </div>
+            <div class="relative w-full h-72 sm:h-80 rounded-xl overflow-hidden bg-slate-950 border border-slate-800">
+              <canvas id="canvas-can" class="w-full h-full block"></canvas>
+            </div>
+            <p id="can-explanation" class="text-xs text-slate-600 dark:text-slate-400 mt-3 leading-relaxed">
+              Le convertisseur échantillonne le signal toutes les <span class="font-mono text-emerald-400">5.00 ms</span> et arrondit chaque mesure au multiple le plus proche du quantum <span class="font-mono text-amber-400">q = 0.3125 V</span>. Le bloqueur d'ordre zéro maintient cette valeur constante jusqu'à l'instant d'échantillonnage suivant.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- ONGLET 2 : COURS STRUCTURÉ & MÉTHODES                               -->
+    <!-- =================================================================== -->
+    <section id="tab2" class="tab-panel hidden space-y-8">
+      <!-- Schéma SVG de la chaîne d'acquisition et de commande numérique -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm">
+        <div class="flex items-center justify-between flex-wrap gap-2 mb-4">
+          <div>
+            <span class="text-xs font-mono font-semibold text-indigo-500 uppercase">Architecture matérielle &amp; logicielle</span>
+            <h2 class="text-lg font-bold text-slate-900 dark:text-white">Chaîne d'acquisition et de commande numérique</h2>
+          </div>
+          <span class="text-xs font-mono px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Compétences A3-06 • B2-09</span>
+        </div>
+
+        <div class="w-full overflow-x-auto py-2">
+          <svg viewBox="0 0 920 190" class="w-full min-w-[680px] h-auto font-sans">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#6366f1" />
+              </marker>
+              <marker id="arrow-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981" />
+              </marker>
+            </defs>
+
+            <!-- Zone Analogique Gauche -->
+            <rect x="8" y="12" width="250" height="166" rx="14" fill="rgba(56, 189, 248, 0.06)" stroke="rgba(56, 189, 248, 0.3)" stroke-dasharray="4 4"/>
+            <text x="133" y="32" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="700">DOMAINE CONTINU (ANALOGIQUE)</text>
+
+            <!-- Bloc Capteur + Filtre anti-repliement -->
+            <rect x="24" y="55" width="105" height="66" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+            <text x="76" y="82" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="600">Capteur &amp;</text>
+            <text x="76" y="98" text-anchor="middle" fill="#94a3b8" font-size="10">Conditionneur</text>
+
+            <line x1="129" y1="88" x2="152" y2="88" stroke="#6366f1" stroke-width="2" marker-end="url(#arrow)"/>
+
+            <rect x="155" y="55" width="90" height="66" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+            <text x="200" y="80" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="600">Filtre Passe-Bas</text>
+            <text x="200" y="96" text-anchor="middle" fill="#38bdf8" font-size="9.5">Anti-repliement</text>
+            <text x="200" y="110" text-anchor="middle" fill="#94a3b8" font-size="9">fc &lt; fe / 2</text>
+
+            <!-- Flèche vers CAN -->
+            <line x1="245" y1="88" x2="282" y2="88" stroke="#6366f1" stroke-width="2" marker-end="url(#arrow)"/>
+            <text x="263" y="78" text-anchor="middle" fill="#94a3b8" font-size="10" font-style="italic">u(t)</text>
+
+            <!-- Zone Numérique Centrale -->
+            <rect x="275" y="12" width="370" height="166" rx="14" fill="rgba(99, 102, 241, 0.08)" stroke="rgba(99, 102, 241, 0.35)"/>
+            <text x="460" y="32" text-anchor="middle" fill="#818cf8" font-size="11" font-weight="700">DOMAINE DISCRET (NUMÉRIQUE • PÉRIODE Te)</text>
+
+            <!-- Bloc CAN -->
+            <rect x="288" y="50" width="105" height="76" rx="10" fill="#1e1b4b" stroke="#818cf8" stroke-width="1.8"/>
+            <text x="340" y="75" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">CAN (N bits)</text>
+            <text x="340" y="92" text-anchor="middle" fill="#c7d2fe" font-size="9.5">Échantillonnage</text>
+            <text x="340" y="106" text-anchor="middle" fill="#c7d2fe" font-size="9.5">+ Quantification</text>
+            <text x="340" y="119" text-anchor="middle" fill="#fbbf24" font-size="9" font-family="monospace">q = PE / 2^N</text>
+
+            <!-- Flèche CAN -> Calculateur -->
+            <line x1="393" y1="88" x2="424" y2="88" stroke="#6366f1" stroke-width="2" marker-end="url(#arrow)"/>
+            <text x="408" y="78" text-anchor="middle" fill="#fbbf24" font-size="10" font-family="monospace">u[n]</text>
+
+            <!-- Bloc Microcontrôleur / Algorithme -->
+            <rect x="428" y="50" width="124" height="76" rx="10" fill="#1e1b4b" stroke="#a855f7" stroke-width="1.8"/>
+            <text x="490" y="74" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700">Calculateur</text>
+            <text x="490" y="90" text-anchor="middle" fill="#e9d5ff" font-size="9.5">Éq. aux récurrences</text>
+            <text x="490" y="105" text-anchor="middle" fill="#d8b4fe" font-size="9" font-family="monospace">y[n] = f(y[n-1], u[n])</text>
+            <text x="490" y="119" text-anchor="middle" fill="#94a3b8" font-size="9">Timer interruption Te</text>
+
+            <!-- Flèche Calculateur -> CNA -->
+            <line x1="552" y1="88" x2="582" y2="88" stroke="#10b981" stroke-width="2" marker-end="url(#arrow-emerald)"/>
+            <text x="567" y="78" text-anchor="middle" fill="#34d399" font-size="10" font-family="monospace">y[n]</text>
+
+            <!-- Bloc CNA + BOZ -->
+            <rect x="586" y="50" width="108" height="76" rx="10" fill="#064e3b" stroke="#10b981" stroke-width="1.8"/>
+            <text x="640" y="75" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">CNA + BOZ</text>
+            <text x="640" y="92" text-anchor="middle" fill="#a7f3d0" font-size="9.5">Maintien sur Te</text>
+            <text x="640" y="107" text-anchor="middle" fill="#6ee7b7" font-size="9" font-family="monospace">y_BOZ(t) = y[n]</text>
+            <text x="640" y="119" text-anchor="middle" fill="#a7f3d0" font-size="8.5">pour t ∈ [nTe, (n+1)Te[</text>
+
+            <!-- Zone Analogique Droite -->
+            <rect x="660" y="12" width="252" height="166" rx="14" fill="rgba(16, 185, 129, 0.06)" stroke="rgba(16, 185, 129, 0.3)" stroke-dasharray="4 4"/>
+            <text x="786" y="32" text-anchor="middle" fill="#10b981" font-size="11" font-weight="700">ACTIONNEUR / SYSTÈME CONTINU</text>
+
+            <line x1="694" y1="88" x2="728" y2="88" stroke="#10b981" stroke-width="2" marker-end="url(#arrow-emerald)"/>
+            <text x="711" y="78" text-anchor="middle" fill="#34d399" font-size="9.5" font-style="italic">y*(t)</text>
+
+            <rect x="732" y="55" width="164" height="66" rx="10" fill="#1e293b" stroke="#10b981" stroke-width="1.5"/>
+            <text x="814" y="82" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="600">Préactionneur + Système</text>
+            <text x="814" y="99" text-anchor="middle" fill="#94a3b8" font-size="9.5">Modèle continu H(p)</text>
+
+            <!-- Horloge Te en bas -->
+            <path d="M 340 126 L 340 156 L 640 156 L 640 126" fill="none" stroke="#fbbf24" stroke-width="1.3" stroke-dasharray="3 3"/>
+            <line x1="490" y1="126" x2="490" y2="156" stroke="#fbbf24" stroke-width="1.3" stroke-dasharray="3 3"/>
+            <rect x="425" y="145" width="130" height="22" rx="6" fill="#451a03" stroke="#f59e0b" stroke-width="1"/>
+            <text x="490" y="159" text-anchor="middle" fill="#fcd34d" font-size="9.5" font-family="monospace">Horloge Te = 1 / fe</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Fiches de cours en 2 colonnes -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Fiche 1 : CAN / CNA & Shannon -->
+        <article class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-1 rounded-md text-xs font-mono font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-300">Fiche 1 • Chaîne d'acquisition</span>
+            <span class="text-xs font-mono text-slate-400">A3-06</span>
+          </div>
+          <h3 class="text-lg font-bold text-slate-900 dark:text-white">Quantification, Résolution &amp; Théorème de Shannon</h3>
+
+          <div class="space-y-3 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200/80 dark:border-slate-800">
+              <div class="font-semibold text-slate-900 dark:text-white mb-1">1. Quantum (<span class="math">q</span>) et Résolution (<span class="math">N</span> bits)</div>
+              <p>Un CAN à <span class="math">N</span> bits code une tension analogique comprise dans la plage de pleine échelle <span class="math-upright">PE = <i>U</i><sub>max</sub> − <i>U</i><sub>min</sub></span> sur <span class="math">2<sup>N</sup></span> états entiers (de <span class="font-mono">0</span> à <span class="font-mono">2<sup>N</sup> − 1</span>).</p>
+              <div class="mt-2 py-2 px-3 rounded-lg bg-white dark:bg-slate-900 font-mono text-xs sm:text-sm text-center text-indigo-600 dark:text-indigo-300 border border-slate-200 dark:border-slate-700">
+                q = PE / 2<sup>N</sup> &nbsp;&nbsp;|&nbsp;&nbsp; Erreur maximale de quantification : |e<sub>q</sub>| ≤ q / 2
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200/80 dark:border-slate-800">
+              <div class="font-semibold text-slate-900 dark:text-white mb-1">2. Théorème de Shannon-Nyquist &amp; Repliement</div>
+              <p>Pour reconstruire sans perte d'information un signal continu dont le spectre est borné par la fréquence maximale <span class="math">f<sub>max</sub></span>, la fréquence d'échantillonnage <span class="math">f<sub>e</sub> = 1 / T<sub>e</sub></span> doit vérifier :</p>
+              <div class="mt-2 py-2 px-3 rounded-lg bg-white dark:bg-slate-900 font-mono text-xs sm:text-sm text-center text-emerald-600 dark:text-emerald-300 border border-slate-200 dark:border-slate-700">
+                f<sub>e</sub> ≥ 2 · f<sub>max</sub> &nbsp;&nbsp;(En pratique SII : f<sub>e</sub> ∈ [10·f<sub>max</sub> ; 20·f<sub>max</sub>])
+              </div>
+              <p class="mt-2 text-xs text-slate-500 dark:text-slate-400">
+                Si <span class="math">f<sub>e</sub> &lt; 2·f<sub>max</sub></span>, il y a <strong>repliement de spectre (aliasing)</strong> : une composante haute fréquence apparaît artificiellement à une basse fréquence apparente <span class="math">f<sub>app</sub> = |f − k·f<sub>e</sub>| ≤ f<sub>e</sub>/2</span>. On place un <strong>filtre passe-bas anti-repliement</strong> en amont du CAN.
+              </p>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200/80 dark:border-slate-800">
+              <div class="font-semibold text-slate-900 dark:text-white mb-1">3. Bloqueur d'Ordre Zéro (BOZ)</div>
+              <p>En sortie du CNA, le BOZ maintient constante la valeur numérique <span class="font-mono">y[n]</span> pendant toute la durée de la période d'échantillonnage <span class="math">T<sub>e</sub></span>. Cela introduit un retard moyen équivalent à <span class="math">T<sub>e</sub> / 2</span> dans la boucle d'asservissement.</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Fiche 2 : Schémas de discrétisation -->
+        <article class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-1 rounded-md text-xs font-mono font-semibold bg-purple-500/15 text-purple-600 dark:text-purple-300">Fiche 2 • Schémas numériques</span>
+            <span class="text-xs font-mono text-slate-400">C3-02 • B2-09</span>
+          </div>
+          <h3 class="text-lg font-bold text-slate-900 dark:text-white">Approximation de la dérivée &amp; Passage au discret</h3>
+
+          <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            On note <span class="font-mono text-indigo-400">y[n] = y(n·T<sub>e</sub>)</span> la valeur du signal à l'instant discret <span class="math">t<sub>n</sub> = n·T<sub>e</sub></span>. Pour discrétiser une équation différentielle linéaire, on remplace la dérivée première <span class="math">dy/dt</span> par un taux d'accroissement :
+          </p>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="border-b border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400">
+                  <th class="py-2.5 pr-3 font-semibold">Méthode</th>
+                  <th class="py-2.5 px-3 font-semibold">Approximation de <span class="math">ẏ(nT<sub>e</sub>)</span></th>
+                  <th class="py-2.5 pl-3 font-semibold">Propriétés SII</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 dark:divide-slate-800 font-mono text-xs">
+                <tr>
+                  <td class="py-3 pr-3 font-sans font-semibold text-amber-600 dark:text-amber-400">Euler explicite<br><span class="text-[11px] font-normal text-slate-400">(Avant / Progressive)</span></td>
+                  <td class="py-3 px-3 text-slate-800 dark:text-slate-200">(y[n+1] − y[n]) / T<sub>e</sub></td>
+                  <td class="py-3 pl-3 font-sans text-slate-600 dark:text-slate-300">Calcul direct de <span class="font-mono">y[n+1]</span>. Conditionnellement stable (<span class="font-mono">T<sub>e</sub> &lt; 2τ</span> pour un 1<sup>er</sup> ordre).</td>
+                </tr>
+                <tr>
+                  <td class="py-3 pr-3 font-sans font-semibold text-emerald-600 dark:text-emerald-400">Euler implicite<br><span class="text-[11px] font-normal text-slate-400">(Arrière / Rétrograde)</span></td>
+                  <td class="py-3 px-3 text-slate-800 dark:text-slate-200">(y[n] − y[n−1]) / T<sub>e</sub></td>
+                  <td class="py-3 pl-3 font-sans text-slate-600 dark:text-slate-300">Causal et <strong>inconditionnellement stable</strong> pour tout <span class="font-mono">T<sub>e</sub> &gt; 0</span>. Très utilisé en commande.</td>
+                </tr>
+                <tr>
+                  <td class="py-3 pr-3 font-sans font-semibold text-sky-600 dark:text-sky-400">Tustin (Bilinéaire)<br><span class="text-[11px] font-normal text-slate-400">(Trapèzes)</span></td>
+                  <td class="py-3 px-3 text-slate-800 dark:text-slate-200">p ↔ <span class="frac"><span>2</span><span>T<sub>e</sub></span></span> · <span class="frac"><span>1 − z<sup>−1</sup></span><span>1 + z<sup>−1</sup></span></span></td>
+                  <td class="py-3 pl-3 font-sans text-slate-600 dark:text-slate-300">Très précis (ordre 2), préserve la stabilité.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-indigo-500/10 border border-indigo-500/25 text-xs text-slate-700 dark:text-slate-300">
+            <strong>Astuce concours CPGE :</strong> Dans les sujets de SII, sauf mention contraire, on utilise <strong>Euler implicite (arrière)</strong> :
+            <span class="font-mono text-indigo-500 dark:text-indigo-300 block mt-1">
+              dy(t)/dt |<sub>t=nTe</sub> ≈ (y[n] − y[n−1]) / T<sub>e</sub> &nbsp;⇔&nbsp; opérateur p ≈ (1 − z<sup>−1</sup>) / T<sub>e</sub>
+            </span>
+          </div>
+        </article>
+      </div>
+
+      <!-- Méthode pas à pas + Implémentation Python -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-4">
+          <div>
+            <span class="text-xs font-mono font-semibold text-amber-500 uppercase">Savoir-faire incontournable aux concours</span>
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white">De la fonction de transfert <span class="math">H(p)</span> à l'algorithme Python</h3>
+          </div>
+          <span class="text-xs font-mono px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">Compétences A3-07 • C3-02 • F2-01</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Démonstration mathématique pas à pas -->
+          <div class="lg:col-span-7 space-y-4 text-sm text-slate-600 dark:text-slate-300">
+            <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800 space-y-2.5">
+              <div class="font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <span class="w-5 h-5 rounded-full bg-indigo-600 text-white text-xs flex items-center justify-center font-mono">A</span>
+                Exemple 1 : Filtre passe-bas du 1<sup>er</sup> ordre (Euler implicite)
+              </div>
+              <p>Soit le filtre de fonction de transfert : <span class="font-mono text-indigo-500 dark:text-indigo-300">H(p) = Y(p)/U(p) = K / (1 + τ·p)</span>.</p>
+              <ol class="list-decimal list-inside space-y-1.5 text-xs sm:text-sm pl-1">
+                <li><strong>Équation différentielle :</strong> <span class="font-mono">τ · dy(t)/dt + y(t) = K · u(t)</span></li>
+                <li><strong>Discrétisation à <span class="math">t = n·T<sub>e</sub></span> (Euler arrière) :</strong><br>
+                  <span class="font-mono text-slate-800 dark:text-slate-200">τ · (y[n] − y[n−1]) / T<sub>e</sub> + y[n] = K · u[n]</span>
+                </li>
+                <li><strong>Regroupement des termes en <span class="font-mono">y[n]</span> :</strong><br>
+                  <span class="font-mono text-slate-800 dark:text-slate-200">(1 + τ/T<sub>e</sub>) · y[n] = (τ/T<sub>e</sub>) · y[n−1] + K · u[n]</span>
+                </li>
+                <li><strong>Équation aux récurrences explicite :</strong><br>
+                  <span class="inline-block mt-1 px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 font-mono text-xs sm:text-sm text-emerald-700 dark:text-emerald-300 font-semibold">
+                    y[n] = α · y[n−1] + (1 − α) · K · u[n] &nbsp;avec&nbsp; α = τ / (τ + T<sub>e</sub>)
+                  </span>
+                </li>
+              </ol>
+            </div>
+
+            <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800 space-y-2.5">
+              <div class="font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <span class="w-5 h-5 rounded-full bg-purple-600 text-white text-xs flex items-center justify-center font-mono">B</span>
+                Exemple 2 : Correcteur Proportionnel Intégral (PI) numérique
+              </div>
+              <p>Loi de commande continue : <span class="font-mono text-purple-500 dark:text-purple-300">C(p) = U(p)/ε(p) = K<sub>p</sub> + K<sub>i</sub> / p</span>, soit <span class="font-mono">du/dt = K<sub>p</sub>·dε/dt + K<sub>i</sub>·ε</span>.</p>
+              <p class="text-xs sm:text-sm">En discrétisant par Euler implicite à l'instant <span class="font-mono">n</span> :</p>
+              <div class="px-3 py-2 rounded-lg bg-purple-500/10 border border-purple-500/30 font-mono text-xs sm:text-sm text-purple-700 dark:text-purple-300 font-semibold">
+                u[n] = u[n−1] + K<sub>p</sub> · (ε[n] − ε[n−1]) + K<sub>i</sub> · T<sub>e</sub> · ε[n]
+              </div>
+              <p class="text-xs text-slate-500 dark:text-slate-400">
+                Forme incrémentale très appréciée en embarqué car elle évite l'accumulation explicite d'une somme infinie et facilite la gestion de la saturation (anti-windup).
+              </p>
+            </div>
+          </div>
+
+          <!-- Bloc Code Python prêt à copier -->
+          <div class="lg:col-span-5 bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden shadow-lg">
+            <div class="flex items-center justify-between px-4 py-2.5 bg-slate-900 border-b border-slate-800">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                <span class="ml-1 text-xs font-mono text-slate-400">filtre_et_correcteur.py</span>
+              </div>
+              <button type="button" onclick="copyPythonCode()" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium transition flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                Copier
+              </button>
+            </div>
+            <pre id="python-snippet" class="p-4 text-xs font-mono text-slate-200 overflow-x-auto leading-relaxed"><code><span class="text-slate-500"># Simulation d'un filtre passe-bas 1er ordre</span>
+<span class="text-slate-500"># Équation : y[n] = alpha * y[n-1] + (1 - alpha) * K * u[n]</span>
+
+<span class="text-indigo-400">def</span> <span class="text-sky-300">filtrer_signal</span>(u_liste, Te, tau, K=<span class="text-amber-300">1.0</span>):
+    N = <span class="text-sky-300">len</span>(u_liste)
+    y = [<span class="text-amber-300">0.0</span>] * N
+    alpha = tau / (tau + Te)
+    beta = (<span class="text-amber-300">1.0</span> - alpha) * K
+
+    <span class="text-slate-500"># Condition initiale : y[0] = beta * u[0] (si y[-1] = 0)</span>
+    y[<span class="text-amber-300">0</span>] = beta * u_liste[<span class="text-amber-300">0</span>]
+
+    <span class="text-indigo-400">for</span> n <span class="text-indigo-400">in</span> <span class="text-sky-300">range</span>(<span class="text-amber-300">1</span>, N):
+        y[n] = alpha * y[n - <span class="text-amber-300">1</span>] + beta * u_liste[n]
+
+    <span class="text-indigo-400">return</span> y
+
+
+<span class="text-slate-500"># Implémentation d'un correcteur PI numérique</span>
+<span class="text-indigo-400">def</span> <span class="text-sky-300">correcteur_PI</span>(eps_liste, Te, Kp, Ki):
+    N = <span class="text-sky-300">len</span>(eps_liste)
+    u = [<span class="text-amber-300">0.0</span>] * N
+    u[<span class="text-amber-300">0</span>] = (Kp + Ki * Te) * eps_liste[<span class="text-amber-300">0</span>]
+
+    <span class="text-indigo-400">for</span> n <span class="text-indigo-400">in</span> <span class="text-sky-300">range</span>(<span class="text-amber-300">1</span>, N):
+        du = Kp * (eps_liste[n] - eps_liste[n - <span class="text-amber-300">1</span>]) + Ki * Te * eps_liste[n]
+        u[n] = u[n - <span class="text-amber-300">1</span>] + du
+
+    <span class="text-indigo-400">return</span> u</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- ONGLET 3 : LABO ÉQUATIONS AUX RÉCURRENCES & STABILITÉ               -->
+    <!-- =================================================================== -->
+    <section id="tab3" class="tab-panel hidden space-y-6">
+      <!-- En-tête de section -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm">
+        <div>
+          <div class="flex items-center gap-2 text-purple-600 dark:text-purple-400 text-xs font-mono font-semibold uppercase">
+            <span>Compétences C3-02 • B2-09</span> • <span>Analyse numérique &amp; Stabilité</span>
+          </div>
+          <h2 class="text-lg font-bold text-slate-900 dark:text-white mt-1">
+            Comparaison Euler Explicite vs Implicite sur un système du 1<sup>er</sup> ordre
+          </h2>
+          <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
+            Réponse à un échelon <span class="font-mono">u(t) = E<sub>0</sub></span> pour <span class="font-mono">H(p) = K / (1 + τ·p)</span>. Testez l'influence du pas <span class="math">T<sub>e</sub></span> par rapport à <span class="math">τ</span> !
+          </p>
+        </div>
+
+        <!-- Indicateur de stabilité Euler explicite -->
+        <div id="stability-banner" class="shrink-0 px-4 py-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-xs font-medium">
+          <div class="font-bold" id="stability-title">Euler Explicite : Stable</div>
+          <div class="font-mono opacity-90" id="stability-detail">Te / τ = 0.25 &lt; 2 (Pôle z = 0.75)</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Panneau de réglages -->
+        <div class="lg:col-span-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-5 shadow-sm">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800 pb-2.5">
+            Paramètres du système &amp; du pas
+          </h3>
+
+          <!-- Pas d'échantillonnage Te -->
+          <div>
+            <div class="flex justify-between text-xs mb-1.5">
+              <span class="font-semibold text-slate-700 dark:text-slate-300">Période d'échantillonnage <span class="math">T<sub>e</sub></span></span>
+              <span class="font-mono font-bold text-indigo-600 dark:text-indigo-400" id="lab-val-te">0.25 s</span>
+            </div>
+            <input id="lab-slider-te" type="range" min="0.05" max="2.50" step="0.05" value="0.25" class="w-full" />
+            <div class="flex justify-between text-[11px] text-slate-400 font-mono mt-0.5">
+              <span>0.05 s</span>
+              <span id="lab-ratio">Te / τ = 0.25</span>
+              <span>2.50 s</span>
+            </div>
+          </div>
+
+          <!-- Constante de temps tau -->
+          <div>
+            <div class="flex justify-between text-xs mb-1.5">
+              <span class="font-semibold text-slate-700 dark:text-slate-300">Constante de temps <span class="math">τ</span></span>
+              <span class="font-mono font-bold text-emerald-600 dark:text-emerald-400" id="lab-val-tau">1.00 s</span>
+            </div>
+            <input id="lab-slider-tau" type="range" min="0.20" max="2.00" step="0.05" value="1.00" class="w-full" />
+            <div class="flex justify-between text-[11px] text-slate-400 font-mono mt-0.5">
+              <span>0.20 s</span>
+              <span id="lab-tr5">tr5% ≈ 3.00 s</span>
+              <span>2.00 s</span>
+            </div>
+          </div>
+
+          <!-- Gain statique K -->
+          <div>
+            <div class="flex justify-between text-xs mb-1.5">
+              <span class="font-semibold text-slate-700 dark:text-slate-300">Gain statique <span class="math">K</span></span>
+              <span class="font-mono font-bold text-amber-600 dark:text-amber-400" id="lab-val-k">2.0</span>
+            </div>
+            <input id="lab-slider-k" type="range" min="0.5" max="4.0" step="0.1" value="2.0" class="w-full" />
+            <div class="flex justify-between text-[11px] text-slate-400 font-mono mt-0.5">
+              <span>0.5</span>
+              <span>Asymptote = K·E₀</span>
+              <span>4.0</span>
+            </div>
+          </div>
+
+          <!-- Sélection des courbes -->
+          <div class="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-2">
+            <span class="block text-xs font-semibold text-slate-700 dark:text-slate-300">Schémas affichés :</span>
+            <label class="flex items-center gap-2.5 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
+              <input id="lab-chk-exact" type="checkbox" checked class="rounded text-indigo-600" />
+              <span>Solution analytique continue <span class="math">y(t) = K·E<sub>0</sub>(1 − e<sup>−t/τ</sup>)</span></span>
+            </label>
+            <label class="flex items-center gap-2.5 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
+              <input id="lab-chk-imp" type="checkbox" checked class="rounded text-indigo-600" />
+              <span>Euler Implicite (Arrière) — Toujours stable</span>
+            </label>
+            <label class="flex items-center gap-2.5 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
+              <input id="lab-chk-exp" type="checkbox" checked class="rounded text-indigo-600" />
+              <span>Euler Explicite (Avant) — Instable si <span class="math">T<sub>e</sub> &gt; 2τ</span></span>
+            </label>
+          </div>
+
+          <!-- Scénarios rapides -->
+          <div class="pt-2 border-t border-slate-200 dark:border-slate-800">
+            <span class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">Tester les régimes numériques :</span>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" onclick="applyPresetLab('fin')" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-emerald-500/20 hover:text-emerald-400 transition">
+                Pas fin (Te = 0.1τ)
+              </button>
+              <button type="button" onclick="applyPresetLab('osc')" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-amber-500/20 hover:text-amber-400 transition">
+                Oscillant (Te = 1.6τ)
+              </button>
+              <button type="button" onclick="applyPresetLab('limite')" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-purple-500/20 hover:text-purple-400 transition">
+                Limite (Te = 2.0τ)
+              </button>
+              <button type="button" onclick="applyPresetLab('instable')" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-rose-500/20 hover:text-rose-400 transition">
+                Divergence (Te = 2.2τ)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Graphique + Équations dynamiques générées -->
+        <div class="lg:col-span-8 space-y-5">
+          <!-- Équations numériques instanciées -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="bg-white dark:bg-slate-900 border border-emerald-500/30 rounded-xl p-3.5">
+              <div class="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center justify-between">
+                <span>Euler Implicite (Arrière)</span>
+                <span class="font-mono text-[11px]" id="eq-imp-pole">z = 0.800</span>
+              </div>
+              <div class="font-mono text-xs sm:text-sm text-slate-800 dark:text-slate-200 mt-1.5" id="eq-imp-formula">
+                y[n] = 0.800·y[n-1] + 0.200·K·u[n]
+              </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 border border-rose-500/30 rounded-xl p-3.5">
+              <div class="text-xs font-bold text-rose-600 dark:text-rose-400 flex items-center justify-between">
+                <span>Euler Explicite (Avant)</span>
+                <span class="font-mono text-[11px]" id="eq-exp-pole">z = 0.750</span>
+              </div>
+              <div class="font-mono text-xs sm:text-sm text-slate-800 dark:text-slate-200 mt-1.5" id="eq-exp-formula">
+                y[n] = 0.750·y[n-1] + 0.250·K·u[n-1]
+              </div>
+            </div>
+          </div>
+
+          <!-- Canvas Réponse indicielle -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="flex flex-wrap items-center gap-4 text-xs">
+                <span class="flex items-center gap-1.5 font-medium"><span class="w-3 h-0.5 bg-sky-400 inline-block"></span> Analytique <span class="math">y(t)</span></span>
+                <span class="flex items-center gap-1.5 font-medium"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></span> Euler Implicite</span>
+                <span class="flex items-center gap-1.5 font-medium"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500 inline-block"></span> Euler Explicite</span>
+              </div>
+              <span class="text-[11px] font-mono text-slate-400">Échelon E₀ = 1.0 V • Horizon : 6 s</span>
+            </div>
+            <div class="relative w-full h-72 sm:h-80 rounded-xl overflow-hidden bg-slate-950 border border-slate-800">
+              <canvas id="canvas-lab" class="w-full h-full block"></canvas>
+            </div>
+            <p id="lab-explanation" class="text-xs text-slate-600 dark:text-slate-400 mt-3 leading-relaxed">
+              Pour Euler explicite, la suite géométrique homogène a pour raison <span class="font-mono text-rose-400">z = 1 − Te/τ</span>. La convergence nécessite <span class="font-mono">|1 − Te/τ| &lt; 1</span>, soit <span class="font-mono text-emerald-400">0 &lt; Te &lt; 2τ</span>. Si <span class="font-mono">τ &lt; Te &lt; 2τ</span>, <span class="font-mono">z &lt; 0</span> et la réponse oscille à chaque pas !
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- ONGLET 4 : QUIZ D'AUTO-ÉVALUATION (8 QCM CPGE)                      -->
+    <!-- =================================================================== -->
+    <section id="tab4" class="tab-panel hidden space-y-6">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-mono font-semibold text-indigo-500 uppercase">Entraînement DS / Concours</span>
+          <h2 class="text-lg font-bold text-slate-900 dark:text-white mt-0.5">QCM d'auto-évaluation — 8 questions ciblées PCSI / PSI</h2>
+          <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
+            Testez vos réflexes sur le calcul de quantum, le critère de Shannon, la mise en équation aux récurrences et la lecture d'algorithmes Python.
+          </p>
+        </div>
+        <div class="flex items-center gap-3 shrink-0">
+          <div class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-center">
+            <div class="text-[11px] uppercase font-mono text-slate-500 dark:text-slate-400">Score actuel</div>
+            <div class="text-lg font-mono font-extrabold text-indigo-600 dark:text-indigo-400" id="quiz-score-display">0 / 8</div>
+          </div>
+          <button type="button" onclick="resetQuiz()" class="px-3.5 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-indigo-600 hover:text-white text-xs font-semibold transition">
+            Réinitialiser
+          </button>
+        </div>
+      </div>
+
+      <!-- Conteneur des questions générées dynamiquement -->
+      <div id="quiz-container" class="space-y-4"></div>
+
+      <!-- Bilan final affiché une fois les 8 questions répondues -->
+      <div id="quiz-summary" class="hidden bg-gradient-to-r from-indigo-600 to-violet-600 text-white rounded-2xl p-6 shadow-lg">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div class="text-xs font-mono uppercase tracking-wider opacity-80">Bilan de l'entraînement</div>
+            <h3 class="text-xl font-bold mt-1" id="quiz-final-title">Score : 8 / 8 — Maîtrise parfaite !</h3>
+            <p class="text-sm opacity-90 mt-1" id="quiz-final-msg">Vous maîtrisez l'ensemble des compétences attendues sur la chaîne numérique en SII.</p>
+          </div>
+          <button type="button" onclick="resetQuiz()" class="px-5 py-2.5 rounded-xl bg-white text-indigo-700 font-semibold text-sm hover:bg-indigo-50 transition shrink-0">
+            Recommencer le test
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- PIED DE PAGE -->
+  <footer class="border-t border-slate-200 dark:border-slate-800/80 py-4 mt-8 text-center text-xs text-slate-500 dark:text-slate-400">
+    Ressource pédagogique interactive • Sciences Industrielles de l'Ingénieur (CPGE PCSI / PSI) • Compétences A3-06, A3-07, B2-09, C3-02, F2-01
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- LOGIQUE JAVASCRIPT (SIMULATEURS, CANVAS RESPONSIVES & QUIZ)           -->
+  <!-- ===================================================================== -->
+  <script>
+    // =========================================================================
+    // 1. GESTION DU THÈME, DES ONGLETS ET DES NOTIFICATIONS
+    // =========================================================================
+    const htmlEl = document.documentElement;
+    const themeToggleBtn = document.getElementById('theme-toggle');
+
+    themeToggleBtn.addEventListener('click', () => {
+      htmlEl.classList.toggle('dark');
+      drawCANCanvas();
+      drawLabCanvas();
+    });
+
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      const text = document.getElementById('toast-message');
+      text.textContent = msg;
+      box.classList.remove('opacity-0', 'translate-y-2', 'pointer-events-none');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        box.classList.add('opacity-0', 'translate-y-2', 'pointer-events-none');
+      }, 2400);
+    }
+
+    function copyPythonCode() {
+      const code = document.getElementById('python-snippet').innerText;
+      const textarea = document.createElement('textarea');
+      textarea.value = code;
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Code Python copié dans le presse-papiers !');
+      } catch (err) {
+        showToast('Impossible de copier automatiquement.');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // Navigation par onglets
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabPanels = document.querySelectorAll('.tab-panel');
+
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.getAttribute('data-tab');
+
+        tabBtns.forEach(b => {
+          b.classList.remove('bg-indigo-600', 'text-white', 'shadow-md', 'shadow-indigo-500/20');
+          b.classList.add('text-slate-600', 'dark:text-slate-300', 'hover:bg-slate-100', 'dark:hover:bg-slate-800');
+          const badge = b.querySelector('span');
+          badge.classList.remove('bg-white/20');
+          badge.classList.add('bg-slate-200', 'dark:bg-slate-700');
+        });
+
+        btn.classList.add('bg-indigo-600', 'text-white', 'shadow-md', 'shadow-indigo-500/20');
+        btn.classList.remove('text-slate-600', 'dark:text-slate-300', 'hover:bg-slate-100', 'dark:hover:bg-slate-800');
+        const activeBadge = btn.querySelector('span');
+        activeBadge.classList.remove('bg-slate-200', 'dark:bg-slate-700');
+        activeBadge.classList.add('bg-white/20');
+
+        tabPanels.forEach(panel => {
+          if (panel.id === targetId) {
+            panel.classList.remove('hidden');
+          } else {
+            panel.classList.add('hidden');
+          }
+        });
+
+        // Redessiner le canvas de l'onglet actif après affichage
+        requestAnimationFrame(() => {
+          if (targetId === 'tab1') drawCANCanvas();
+          if (targetId === 'tab3') drawLabCanvas();
+        });
+      });
+    });
+
+    // =========================================================================
+    // 2. SIMULATEUR CAN / CNA & SHANNON (ONGLET 1)
+    // =========================================================================
+    const canState = {
+      sigType: 'sine', // 'sine' ou 'harmonic'
+      f: 20,           // Hz
+      fe: 200,         // Hz
+      N: 4,            // bits
+      PE: 5.0,         // Pleine échelle [0, 5V]
+      showGridQ: true,
+      showBOZ: true,
+      showAlias: true,
+      showError: false
+    };
+
+    // Éléments DOM Onglet 1
+    const sliderF = document.getElementById('slider-f');
+    const sliderFe = document.getElementById('slider-fe');
+    const sliderN = document.getElementById('slider-n');
+    const sigBtns = document.querySelectorAll('.sig-btn');
+
+    sigBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        canState.sigType = btn.getAttribute('data-sig');
+        sigBtns.forEach(b => {
+          b.classList.remove('bg-indigo-600', 'text-white', 'shadow-sm');
+          b.classList.add('bg-slate-100', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-300');
+        });
+        btn.classList.add('bg-indigo-600', 'text-white', 'shadow-sm');
+        btn.classList.remove('bg-slate-100', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-300');
+        updateCANSimulation();
+      });
+    });
+
+    sliderF.addEventListener('input', e => { canState.f = Number(e.target.value); updateCANSimulation(); });
+    sliderFe.addEventListener('input', e => { canState.fe = Number(e.target.value); updateCANSimulation(); });
+    sliderN.addEventListener('input', e => { canState.N = Number(e.target.value); updateCANSimulation(); });
+
+    document.getElementById('chk-grid-q').addEventListener('change', e => { canState.showGridQ = e.target.checked; drawCANCanvas(); });
+    document.getElementById('chk-boz').addEventListener('change', e => { canState.showBOZ = e.target.checked; drawCANCanvas(); });
+    document.getElementById('chk-alias').addEventListener('change', e => { canState.showAlias = e.target.checked; drawCANCanvas(); });
+    document.getElementById('chk-error').addEventListener('change', e => { canState.showError = e.target.checked; drawCANCanvas(); });
+
+    function applyPresetCAN(preset) {
+      if (preset === 'nominal') {
+        canState.sigType = 'sine';
+        canState.f = 20;
+        canState.fe = 250;
+        canState.N = 5;
+      } else if (preset === 'quantif') {
+        canState.sigType = 'sine';
+        canState.f = 15;
+        canState.fe = 300;
+        canState.N = 2;
+      } else if (preset === 'aliasing') {
+        canState.sigType = 'sine';
+        canState.f = 90;
+        canState.fe = 100;
+        canState.N = 6;
+        canState.showAlias = true;
+        document.getElementById('chk-alias').checked = true;
+      }
+      sliderF.value = canState.f;
+      sliderFe.value = canState.fe;
+      sliderN.value = canState.N;
+
+      sigBtns.forEach(b => {
+        const active = b.getAttribute('data-sig') === canState.sigType;
+        b.classList.toggle('bg-indigo-600', active);
+        b.classList.toggle('text-white', active);
+        b.classList.toggle('bg-slate-100', !active);
+        b.classList.toggle('dark:bg-slate-800', !active);
+      });
+      updateCANSimulation();
+    }
+
+    // Évaluation du signal analogique continu u(t) dans [0.2V ; 4.8V]
+    function evalAnalogSignal(t) {
+      const offset = 2.5;
+      if (canState.sigType === 'sine') {
+        return offset + 2.1 * Math.sin(2 * Math.PI * canState.f * t);
+      } else {
+        // Fondamentale f + harmonique 3f
+        return offset + 1.55 * Math.sin(2 * Math.PI * canState.f * t) + 0.65 * Math.sin(2 * Math.PI * (3 * canState.f) * t);
+      }
+    }
+
+    // Calcul de la fréquence apparente repliée dans [0, fe/2]
+    function computeApparentFreq(freq, fe) {
+      const k = Math.round(freq / fe);
+      return Math.abs(freq - k * fe);
+    }
+
+    function updateCANSimulation() {
+      const { f, fe, N, PE, sigType } = canState;
+      const levels = Math.pow(2, N);
+      const q = PE / levels;
+      const Te = 1 / fe;
+      const fmax = sigType === 'sine' ? f : 3 * f;
+      const shannonOK = fe >= 2 * fmax;
+      const fApp = computeApparentFreq(f, fe);
+
+      // Mise à jour des labels des sliders
+      document.getElementById('val-f').textContent = `${f} Hz`;
+      document.getElementById('label-fmax').textContent = `f_max = ${fmax} Hz`;
+      document.getElementById('val-fe').textContent = `${fe} Hz`;
+      document.getElementById('val-te').textContent = `Te = ${(Te * 1000).toFixed(2)} ms`;
+      document.getElementById('val-n').textContent = `${N} bits (${levels} niveaux)`;
+
+      // Mise à jour des cartes métriques
+      document.getElementById('metric-q').textContent = `${q.toFixed(4)} V`;
+      document.getElementById('metric-err').textContent = `± ${(q / 2).toFixed(4)} V`;
+      document.getElementById('metric-te').textContent = `${(Te * 1000).toFixed(2)} ms`;
+      document.getElementById('metric-pts-period').textContent = `${(fe / f).toFixed(1)} pts / période`;
+      document.getElementById('metric-fapp').textContent = `${fApp.toFixed(1)} Hz`;
+      document.getElementById('metric-nyquist').textContent = `f_Nyquist = ${(fe / 2).toFixed(0)} Hz`;
+
+      // Bannière Shannon
+      const banner = document.getElementById('shannon-banner');
+      const sTitle = document.getElementById('shannon-title');
+      const sDetail = document.getElementById('shannon-detail');
+      const legendAlias = document.getElementById('legend-alias');
+      const dot = banner.querySelector('span');
+
+      if (shannonOK) {
+        banner.className = 'shrink-0 px-4 py-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-xs font-medium flex items-center gap-2.5';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse';
+        sTitle.textContent = 'Critère de Shannon respecté';
+        sDetail.textContent = `fe = ${fe} Hz ≥ 2·fmax = ${2 * fmax} Hz`;
+        legendAlias.classList.add('hidden');
+      } else {
+        banner.className = 'shrink-0 px-4 py-3 rounded-xl border border-rose-500/40 bg-rose-500/15 text-rose-700 dark:text-rose-300 text-xs font-medium flex items-center gap-2.5';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping';
+        sTitle.textContent = 'ALERTE : Repliement de spectre (Aliasing) !';
+        sDetail.textContent = `fe = ${fe} Hz < 2·fmax = ${2 * fmax} Hz → f_app = ${fApp.toFixed(1)} Hz`;
+        legendAlias.classList.remove('hidden');
+      }
+
+      // Texte explicatif contextuel
+      const exp = document.getElementById('can-explanation');
+      if (!shannonOK) {
+        exp.innerHTML = `<strong class="text-rose-400">Sous-échantillonnage détecté :</strong> La fréquence <span class="font-mono">fe = ${fe} Hz</span> est inférieure à <span class="font-mono">2·fmax = ${2 * fmax} Hz</span>. Les échantillons prélevés ne permettent plus de distinguer la sinusoïde réelle à <span class="font-mono">${f} Hz</span> d'une sinusoïde plus lente à <span class="font-mono text-rose-400">${fApp.toFixed(1)} Hz</span> (courbe pointillée rouge).`;
+      } else {
+        exp.innerHTML = `Le CAN échantillonne le signal toutes les <span class="font-mono text-emerald-400">${(Te * 1000).toFixed(2)} ms</span> et le quantifie avec un pas <span class="font-mono text-amber-400">q = ${q.toFixed(4)} V</span>. Le bloqueur d'ordre zéro (BOZ) maintient chaque échantillon constant sur <span class="font-mono">Te</span>, générant un signal en marches d'escalier.`;
+      }
+
+      drawCANCanvas();
+    }
+
+    function drawCANCanvas() {
+      const canvas = document.getElementById('canvas-can');
+      if (!canvas) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const W = rect.width;
+      const H = rect.height;
+      const padL = 46, padR = 18, padT = 18, padB = 28;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      // Fond sombre type oscilloscope
+      ctx.fillStyle = '#070b14';
+      ctx.fillRect(0, 0, W, H);
+
+      const Twindow = 0.10; // 100 ms
+      const Vmin = 0.0, Vmax = 5.0;
+
+      const xToPx = t => padL + (t / Twindow) * plotW;
+      const yToPx = v => padT + plotH - ((v - Vmin) / (Vmax - Vmin)) * plotH;
+
+      // 1. Niveaux de quantification q
+      const levels = Math.pow(2, canState.N);
+      const q = canState.PE / levels;
+      if (canState.showGridQ && canState.N <= 6) {
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.12)';
+        ctx.lineWidth = 1;
+        for (let k = 0; k <= levels; k++) {
+          const y = yToPx(k * q);
+          ctx.beginPath();
+          ctx.moveTo(padL, y);
+          ctx.lineTo(W - padR, y);
+          ctx.stroke();
+        }
+      }
+
+      // 2. Grille temporelle et tension
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.15)';
+      ctx.lineWidth = 1;
+      ctx.font = '10px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#94a3b8';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+
+      for (let v = 0; v <= 5; v += 1) {
+        const y = yToPx(v);
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(W - padR, y);
+        ctx.stroke();
+        ctx.fillText(`${v.toFixed(0)}V`, padL - 6, y);
+      }
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      for (let ms = 0; ms <= 100; ms += 20) {
+        const x = xToPx(ms / 1000);
+        ctx.beginPath();
+        ctx.moveTo(x, padT);
+        ctx.lineTo(x, H - padB);
+        ctx.stroke();
+        ctx.fillText(`${ms}ms`, x, H - padB + 6);
+      }
+
+      // Fonction de quantification CAN
+      const quantize = v => {
+        const clamped = Math.max(0, Math.min(canState.PE - 1e-9, v));
+        const code = Math.floor(clamped / q);
+        return (code + 0.5) * q; // Quantification centrée (mid-riser)
+      };
+
+      // 3. Signal analogique continu u(t)
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      const steps = 600;
+      for (let i = 0; i <= steps; i++) {
+        const t = (i / steps) * Twindow;
+        const u = evalAnalogSignal(t);
+        const px = xToPx(t);
+        const py = yToPx(u);
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // 4. Calcul des échantillons discrets
+      const Te = 1 / canState.fe;
+      const samples = [];
+      for (let n = 0; n * Te <= Twindow + 1e-9; n++) {
+        const t = n * Te;
+        const uExact = evalAnalogSignal(t);
+        const uQuant = quantize(uExact);
+        samples.push({ t, uExact, uQuant });
+      }
+
+      // 5. Signal reconstruit CNA + BOZ (marches d'escalier)
+      if (canState.showBOZ && samples.length > 0) {
+        ctx.strokeStyle = '#10b981';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let i = 0; i < samples.length; i++) {
+          const x1 = xToPx(samples[i].t);
+          const x2 = i + 1 < samples.length ? xToPx(samples[i + 1].t) : xToPx(Twindow);
+          const y = yToPx(samples[i].uQuant);
+          if (i === 0) ctx.moveTo(x1, y);
+          else ctx.lineTo(x1, y);
+          ctx.lineTo(x2, y);
+        }
+        ctx.stroke();
+      }
+
+      // 6. Signal replié (Aliasing) si Shannon non respecté
+      const fmax = canState.sigType === 'sine' ? canState.f : 3 * canState.f;
+      if (canState.showAlias && canState.fe < 2 * fmax && canState.sigType === 'sine') {
+        const k = Math.round(canState.f / canState.fe);
+        const fAlias = canState.f - k * canState.fe; // fréquence signée
+        ctx.save();
+        ctx.strokeStyle = '#f43f5e';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        for (let i = 0; i <= steps; i++) {
+          const t = (i / steps) * Twindow;
+          const uAlias = 2.5 + 2.1 * Math.sin(2 * Math.PI * fAlias * t);
+          const px = xToPx(t);
+          const py = yToPx(uAlias);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 7. Erreur instantanée e(t) = u_BOZ(t) - u(t) centrée autour de 2.5 V
+      if (canState.showError && samples.length > 0) {
+        ctx.strokeStyle = '#c084fc';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        for (let i = 0; i <= steps; i++) {
+          const t = (i / steps) * Twindow;
+          const idx = Math.min(samples.length - 1, Math.floor(t / Te));
+          const err = samples[idx].uQuant - evalAnalogSignal(t);
+          const px = xToPx(t);
+          const py = yToPx(2.5 + err);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+      }
+
+      // 8. Points d'échantillonnage u[n]
+      ctx.fillStyle = '#fbbf24';
+      for (const s of samples) {
+        const px = xToPx(s.t);
+        const py = yToPx(s.uQuant);
+        ctx.beginPath();
+        ctx.arc(px, py, 3.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // =========================================================================
+    // 3. LABO ÉQUATIONS AUX RÉCURRENCES (ONGLET 3)
+    // =========================================================================
+    const labState = {
+      Te: 0.25,
+      tau: 1.00,
+      K: 2.0,
+      E0: 1.0,
+      showExact: true,
+      showImp: true,
+      showExp: true
+    };
+
+    const labSliderTe = document.getElementById('lab-slider-te');
+    const labSliderTau = document.getElementById('lab-slider-tau');
+    const labSliderK = document.getElementById('lab-slider-k');
+
+    labSliderTe.addEventListener('input', e => { labState.Te = Number(e.target.value); updateLabSimulation(); });
+    labSliderTau.addEventListener('input', e => { labState.tau = Number(e.target.value); updateLabSimulation(); });
+    labSliderK.addEventListener('input', e => { labState.K = Number(e.target.value); updateLabSimulation(); });
+
+    document.getElementById('lab-chk-exact').addEventListener('change', e => { labState.showExact = e.target.checked; drawLabCanvas(); });
+    document.getElementById('lab-chk-imp').addEventListener('change', e => { labState.showImp = e.target.checked; drawLabCanvas(); });
+    document.getElementById('lab-chk-exp').addEventListener('change', e => { labState.showExp = e.target.checked; drawLabCanvas(); });
+
+    function applyPresetLab(mode) {
+      labState.tau = 1.0;
+      labState.K = 2.0;
+      if (mode === 'fin') labState.Te = 0.10;
+      if (mode === 'osc') labState.Te = 1.60;
+      if (mode === 'limite') labState.Te = 2.00;
+      if (mode === 'instable') labState.Te = 2.20;
+
+      labSliderTe.value = labState.Te;
+      labSliderTau.value = labState.tau;
+      labSliderK.value = labState.K;
+      updateLabSimulation();
+    }
+
+    function updateLabSimulation() {
+      const { Te, tau, K } = labState;
+      const ratio = Te / tau;
+
+      document.getElementById('lab-val-te').textContent = `${Te.toFixed(2)} s`;
+      document.getElementById('lab-ratio').textContent = `Te / τ = ${ratio.toFixed(2)}`;
+      document.getElementById('lab-val-tau').textContent = `${tau.toFixed(2)} s`;
+      document.getElementById('lab-tr5').textContent = `tr5% ≈ ${(3 * tau).toFixed(2)} s`;
+      document.getElementById('lab-val-k').textContent = `${K.toFixed(1)}`;
+
+      // Coefficients Euler Implicite : y[n] = a_imp * y[n-1] + b_imp * K * u[n]
+      const aImp = tau / (tau + Te);
+      const bImp = Te / (tau + Te);
+      document.getElementById('eq-imp-pole').textContent = `z = ${aImp.toFixed(3)}`;
+      document.getElementById('eq-imp-formula').textContent = `y[n] = ${aImp.toFixed(3)}·y[n-1] + ${(bImp * K).toFixed(3)}·u[n]`;
+
+      // Coefficients Euler Explicite : y[n] = a_exp * y[n-1] + b_exp * K * u[n-1]
+      const aExp = 1 - Te / tau;
+      const bExp = Te / tau;
+      document.getElementById('eq-exp-pole').textContent = `z = ${aExp.toFixed(3)}`;
+      document.getElementById('eq-exp-formula').textContent = `y[n] = ${aExp.toFixed(3)}·y[n-1] + ${(bExp * K).toFixed(3)}·u[n-1]`;
+
+      // Mise à jour bannière stabilité
+      const banner = document.getElementById('stability-banner');
+      const title = document.getElementById('stability-title');
+      const detail = document.getElementById('stability-detail');
+
+      if (ratio < 1.0) {
+        banner.className = 'shrink-0 px-4 py-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-xs font-medium';
+        title.textContent = 'Euler Explicite : Stable & Monotone';
+        detail.textContent = `Te / τ = ${ratio.toFixed(2)} < 1 (0 < z = ${aExp.toFixed(2)} < 1)`;
+      } else if (ratio < 2.0) {
+        banner.className = 'shrink-0 px-4 py-3 rounded-xl border border-amber-500/40 bg-amber-500/15 text-amber-700 dark:text-amber-300 text-xs font-medium';
+        title.textContent = 'Euler Explicite : Stable mais Oscillant !';
+        detail.textContent = `1 ≤ Te / τ = ${ratio.toFixed(2)} < 2 (-1 < z = ${aExp.toFixed(2)} ≤ 0)`;
+      } else if (Math.abs(ratio - 2.0) < 1e-6) {
+        banner.className = 'shrink-0 px-4 py-3 rounded-xl border border-purple-500/40 bg-purple-500/15 text-purple-700 dark:text-purple-300 text-xs font-medium';
+        title.textContent = 'Euler Explicite : Limite de stabilité';
+        detail.textContent = `Te = 2·τ → z = -1.00 (Oscillations entretenues)`;
+      } else {
+        banner.className = 'shrink-0 px-4 py-3 rounded-xl border border-rose-500/40 bg-rose-500/15 text-rose-700 dark:text-rose-300 text-xs font-medium';
+        title.textContent = 'Euler Explicite : INSTABLE (Divergence) !';
+        detail.textContent = `Te / τ = ${ratio.toFixed(2)} > 2 (|z| = ${Math.abs(aExp).toFixed(2)} > 1)`;
+      }
+
+      drawLabCanvas();
+    }
+
+    function drawLabCanvas() {
+      const canvas = document.getElementById('canvas-lab');
+      if (!canvas) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const W = rect.width;
+      const H = rect.height;
+      const padL = 46, padR = 18, padT = 18, padB = 28;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      ctx.fillStyle = '#070b14';
+      ctx.fillRect(0, 0, W, H);
+
+      const Thorizon = 6.0; // secondes
+      const { Te, tau, K, E0 } = labState;
+      const yFinal = K * E0;
+      const Ymin = -0.5 * yFinal;
+      const Ymax = 1.8 * yFinal;
+
+      const xToPx = t => padL + (t / Thorizon) * plotW;
+      const yToPx = y => {
+        const clamped = Math.max(Ymin - 2, Math.min(Ymax + 2, y));
+        return padT + plotH - ((clamped - Ymin) / (Ymax - Ymin)) * plotH;
+      };
+
+      // Grille
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+      ctx.lineWidth = 1;
+      ctx.font = '10px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#94a3b8';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+
+      const yStep = yFinal / 2;
+      for (let v = 0; v <= Ymax; v += yStep) {
+        const y = yToPx(v);
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(W - padR, y);
+        ctx.stroke();
+        ctx.fillText(v.toFixed(1), padL - 6, y);
+      }
+
+      // Ligne d'asymptote y = K * E0
+      ctx.save();
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(padL, yToPx(yFinal));
+      ctx.lineTo(W - padR, yToPx(yFinal));
+      ctx.stroke();
+      ctx.restore();
+
+      // Axe temps
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      for (let t = 0; t <= Thorizon; t += 1) {
+        const x = xToPx(t);
+        ctx.beginPath();
+        ctx.moveTo(x, padT);
+        ctx.lineTo(x, H - padB);
+        ctx.stroke();
+        ctx.fillText(`${t}s`, x, H - padB + 6);
+      }
+
+      // 1. Solution analytique continue y(t) = K * E0 * (1 - exp(-t/tau))
+      if (labState.showExact) {
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        for (let i = 0; i <= 400; i++) {
+          const t = (i / 400) * Thorizon;
+          const y = yFinal * (1 - Math.exp(-t / tau));
+          const px = xToPx(t);
+          const py = yToPx(y);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+      }
+
+      // 2. Euler Implicite : y[n] = (tau / (tau + Te)) * y[n-1] + (Te / (tau + Te)) * K * E0
+      const Nsteps = Math.floor(Thorizon / Te);
+      if (labState.showImp) {
+        const aImp = tau / (tau + Te);
+        const bImp = (Te / (tau + Te)) * yFinal;
+        let y = 0;
+        ctx.strokeStyle = '#10b981';
+        ctx.fillStyle = '#10b981';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(xToPx(0), yToPx(0));
+        for (let n = 1; n <= Nsteps; n++) {
+          y = aImp * y + bImp;
+          ctx.lineTo(xToPx(n * Te), yToPx(y));
+        }
+        ctx.stroke();
+
+        y = 0;
+        for (let n = 0; n <= Nsteps; n++) {
+          if (n > 0) y = aImp * y + bImp;
+          ctx.beginPath();
+          ctx.arc(xToPx(n * Te), yToPx(y), 3.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // 3. Euler Explicite : y[n] = (1 - Te/tau) * y[n-1] + (Te/tau) * K * E0
+      if (labState.showExp) {
+        const aExp = 1 - Te / tau;
+        const bExp = (Te / tau) * yFinal;
+        let y = 0;
+        ctx.strokeStyle = '#f43f5e';
+        ctx.fillStyle = '#f43f5e';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(xToPx(0), yToPx(0));
+        for (let n = 1; n <= Nsteps; n++) {
+          y = aExp * y + bExp;
+          ctx.lineTo(xToPx(n * Te), yToPx(y));
+        }
+        ctx.stroke();
+
+        y = 0;
+        for (let n = 0; n <= Nsteps; n++) {
+          if (n > 0) y = aExp * y + bExp;
+          const px = xToPx(n * Te);
+          const py = yToPx(y);
+          ctx.fillRect(px - 3, py - 3, 6, 6);
+        }
+      }
+    }
+
+    // =========================================================================
+    // 4. QUIZ D'AUTO-ÉVALUATION (ONGLET 4)
+    // =========================================================================
+    const quizData = [
+      {
+        comp: 'A3-06',
+        q: "Un capteur délivre une tension analogique sur la plage [-5 V ; +5 V] vers un CAN de résolution N = 10 bits. Quelle est la valeur du quantum q ?",
+        options: [
+          "q = 5 / 1024 ≈ 4,88 mV",
+          "q = 10 / 1024 ≈ 9,77 mV",
+          "q = 10 / 10 ≈ 1,00 V",
+          "q = 10 / 2048 ≈ 4,88 mV"
+        ],
+        correct: 1,
+        explanation: "La pleine échelle vaut PE = Umax − Umin = 5 − (−5) = 10 V. Avec N = 10 bits, il y a 2^10 = 1024 niveaux de quantification, d'où q = 10 / 1024 ≈ 9,77 mV."
+      },
+      {
+        comp: 'A3-06',
+        q: "Un signal vibratoire contient des harmoniques utiles jusqu'à fmax = 250 Hz. Quelle est la fréquence d'échantillonnage minimale théorique fe selon le théorème de Shannon ?",
+        options: [
+          "fe = 125 Hz",
+          "fe = 250 Hz",
+          "fe = 500 Hz",
+          "fe = 2500 Hz"
+        ],
+        correct: 2,
+        explanation: "Le critère de Shannon-Nyquist impose fe ≥ 2·fmax, soit fe ≥ 2 × 250 = 500 Hz pour éviter tout repliement de spectre."
+      },
+      {
+        comp: 'A3-06',
+        q: "Quel est le rôle principal du Bloqueur d'Ordre Zéro (BOZ) associé à un Convertisseur Numérique-Analogique (CNA) ?",
+        options: [
+          "Filtrer les hautes fréquences avant l'échantillonnage",
+          "Maintenir constante la tension analogique de sortie pendant toute la période Te",
+          "Doubler la résolution N du convertisseur",
+          "Annuler l'erreur de quantification"
+        ],
+        correct: 1,
+        explanation: "Le BOZ mémorise l'échantillon converti y[n] et maintient la tension analogique constante sur tout l'intervalle [n·Te, (n+1)·Te[, produisant un signal en marches d'escalier."
+      },
+      {
+        comp: 'C3-02',
+        q: "En utilisant le schéma d'Euler implicite (arrière), par quelle expression approche-t-on la dérivée dy(t)/dt à l'instant t = n·Te ?",
+        options: [
+          "(y[n+1] − y[n]) / Te",
+          "(y[n] − y[n−1]) / Te",
+          "(y[n] + y[n−1]) / (2·Te)",
+          "(y[n] − y[n−1]) · Te"
+        ],
+        correct: 1,
+        explanation: "Le schéma d'Euler arrière (implicite) utilise l'échantillon courant y[n] et l'échantillon passé y[n−1] : dy/dt ≈ (y[n] − y[n−1]) / Te, ce qui garantit la causalité de l'algorithme."
+      },
+      {
+        comp: 'C3-02',
+        q: "On discrétise l'équation différentielle τ·dy/dt + y(t) = K·u(t) par Euler implicite. Quelle équation aux récurrences obtient-on ?",
+        options: [
+          "y[n] = (τ / (τ + Te))·y[n−1] + (Te / (τ + Te))·K·u[n]",
+          "y[n] = (1 − Te/τ)·y[n−1] + (Te/τ)·K·u[n−1]",
+          "y[n] = (τ / Te)·y[n−1] + K·u[n]",
+          "y[n] = y[n−1] + (Te / τ)·K·u[n]"
+        ],
+        correct: 0,
+        explanation: "τ·(y[n] − y[n−1])/Te + y[n] = K·u[n] ⇒ (1 + τ/Te)·y[n] = (τ/Te)·y[n−1] + K·u[n]. En multipliant par Te/(τ + Te), on obtient bien y[n] = (τ/(τ+Te))·y[n−1] + (Te/(τ+Te))·K·u[n]."
+      },
+      {
+        comp: 'C3-02',
+        q: "Lorsqu'on intègre numériquement un système du 1er ordre de constante de temps τ avec la méthode d'Euler explicite, à quelle condition le schéma numérique reste-t-il stable ?",
+        options: [
+          "Te > 2·τ",
+          "Te < 2·τ",
+          "Te < τ / 10 uniquement",
+          "Il est toujours stable quel que soit Te"
+        ],
+        correct: 1,
+        explanation: "Euler explicite conduit à y[n] = (1 − Te/τ)·y[n−1] + (Te/τ)·K·u[n−1]. La raison de la suite géométrique z = 1 − Te/τ vérifie |z| < 1 si et seulement si 0 < Te < 2·τ."
+      },
+      {
+        comp: 'B2-09',
+        q: "Un correcteur intégral pur a pour équation du(t)/dt = Ki·ε(t). Quelle est son équation aux récurrences par Euler implicite ?",
+        options: [
+          "u[n] = Ki · ε[n]",
+          "u[n] = u[n−1] + Ki · Te · ε[n]",
+          "u[n] = u[n−1] + (Ki / Te) · ε[n]",
+          "u[n] = Ki · (ε[n] − ε[n−1]) / Te"
+        ],
+        correct: 1,
+        explanation: "(u[n] − u[n−1]) / Te = Ki · ε[n] donne directement u[n] = u[n−1] + Ki · Te · ε[n] (accumulation trapézoïdale/rectangulaire de l'erreur pondérée par Te)."
+      },
+      {
+        comp: 'A3-07',
+        q: "Dans un programme Python de filtrage temps réel exécuté à chaque interruption d'horloge Te, quelle instruction met à jour la mémoire d'état y_prec pour le pas suivant ?",
+        options: [
+          "y_prec = u_courant",
+          "y_courant = y_prec",
+          "y_prec = y_courant (en fin d'itération)",
+          "y_prec = 0"
+        ],
+        correct: 2,
+        explanation: "Une fois y_courant calculé à partir de y_prec et u_courant, il faut sauvegarder y_prec = y_courant avant de quitter la routine d'interruption pour préparer l'échantillon n+1."
+      }
+    ];
+
+    let userAnswers = new Array(quizData.length).fill(null);
+
+    function renderQuiz() {
+      const container = document.getElementById('quiz-container');
+      container.innerHTML = '';
+
+      quizData.forEach((item, qIdx) => {
+        const answered = userAnswers[qIdx] !== null;
+        const isCorrect = userAnswers[qIdx] === item.correct;
+
+        const card = document.createElement('div');
+        card.className = 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm transition';
+
+        let optionsHtml = '';
+        item.options.forEach((opt, optIdx) => {
+          let btnStyle = 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-850 hover:border-indigo-500 text-slate-700 dark:text-slate-200';
+          let iconHtml = `<span class="w-6 h-6 rounded-lg bg-slate-200 dark:bg-slate-700 text-xs font-mono flex items-center justify-center shrink-0">${String.fromCharCode(65 + optIdx)}</span>`;
+
+          if (answered) {
+            if (optIdx === item.correct) {
+              btnStyle = 'border-emerald-500 bg-emerald-500/15 text-emerald-800 dark:text-emerald-200 font-semibold';
+              iconHtml = `<span class="w-6 h-6 rounded-lg bg-emerald-500 text-white text-xs font-mono flex items-center justify-center shrink-0">✓</span>`;
+            } else if (optIdx === userAnswers[qIdx]) {
+              btnStyle = 'border-rose-500 bg-rose-500/15 text-rose-800 dark:text-rose-200';
+              iconHtml = `<span class="w-6 h-6 rounded-lg bg-rose-500 text-white text-xs font-mono flex items-center justify-center shrink-0">✕</span>`;
+            } else {
+              btnStyle = 'border-slate-200 dark:border-slate-800 opacity-55 text-slate-500';
+            }
+          }
+
+          optionsHtml += `
+            <button type="button" ${answered ? 'disabled' : ''} onclick="selectQuizOption(${qIdx}, ${optIdx})"
+              class="w-full text-left p-3 rounded-xl border text-xs sm:text-sm flex items-center gap-3 transition ${btnStyle}">
+              ${iconHtml}
+              <span>${opt}</span>
+            </button>
+          `;
+        });
+
+        const feedbackHtml = answered ? `
+          <div class="mt-3.5 p-3.5 rounded-xl text-xs leading-relaxed border ${isCorrect ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-800 dark:text-emerald-200' : 'bg-rose-500/10 border-rose-500/30 text-rose-800 dark:text-rose-200'}">
+            <strong>${isCorrect ? 'Exact !' : 'À revoir :'}</strong> ${item.explanation}
+          </div>
+        ` : '';
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <span class="text-xs font-mono font-bold text-indigo-600 dark:text-indigo-400">Question ${qIdx + 1} / ${quizData.length}</span>
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-mono bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">Compétence ${item.comp}</span>
+          </div>
+          <h3 class="text-sm sm:text-base font-semibold text-slate-900 dark:text-white mb-3.5">${item.q}</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            ${optionsHtml}
+          </div>
+          ${feedbackHtml}
+        `;
+
+        container.appendChild(card);
+      });
+
+      updateQuizScore();
+    }
+
+    function selectQuizOption(qIdx, optIdx) {
+      if (userAnswers[qIdx] !== null) return;
+      userAnswers[qIdx] = optIdx;
+      renderQuiz();
+    }
+
+    function updateQuizScore() {
+      const score = userAnswers.reduce((acc, ans, idx) => acc + (ans === quizData[idx].correct ? 1 : 0), 0);
+      const answeredCount = userAnswers.filter(a => a !== null).length;
+      document.getElementById('quiz-score-display').textContent = `${score} / ${quizData.length}`;
+
+      const summary = document.getElementById('quiz-summary');
+      if (answeredCount === quizData.length) {
+        summary.classList.remove('hidden');
+        document.getElementById('quiz-final-title').textContent = `Score final : ${score} / ${quizData.length}`;
+        if (score >= 7) {
+          document.getElementById('quiz-final-msg').textContent = "Excellente maîtrise ! Vos acquis sur la chaîne numérique et la discrétisation sont solides pour les écrits et TP de concours.";
+        } else if (score >= 5) {
+          document.getElementById('quiz-final-msg').textContent = "Bon résultat d'ensemble. Relisez les corrections des questions manquées et manipulez les simulateurs des onglets 1 et 3.";
+        } else {
+          document.getElementById('quiz-final-msg').textContent = "Prenez le temps de revoir les fiches de cours de l'onglet 2 (quantum, Shannon, Euler implicite/explicite) avant de retenter le quiz.";
+        }
+      } else {
+        summary.classList.add('hidden');
+      }
+    }
+
+    function resetQuiz() {
+      userAnswers = new Array(quizData.length).fill(null);
+      renderQuiz();
+      showToast('Quiz réinitialisé.');
+    }
+
+    // =========================================================================
+    // 5. INITIALISATION AU CHARGEMENT ET REDIMENSIONNEMENT
+    // =========================================================================
+    window.addEventListener('resize', () => {
+      drawCANCanvas();
+      drawLabCanvas();
+    });
+
+    window.onload = function () {
+      updateCANSimulation();
+      updateLabSimulation();
+      renderQuiz();
+    };
+  </script>
+</body>
+</html>
