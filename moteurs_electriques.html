@@ -1,10 +1,171 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>Atelier moteurs électriques</title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Atelier Moteurs électriques — SLCI · CPGE</title>
+<meta name="description" content="Cinq moteurs électriques animés avec leurs caractéristiques : courant continu, synchrone, asynchrone, pas à pas, brushless ; cours comparatif et quiz corrigé.">
+<script>try{var t=localStorage.getItem('sii-theme');if(t==='dark'||(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
-/* Disposition façon GeoGebra : barre violette, panneau « algèbre » (paramètres) à gauche, deux vues graphiques à droite */
+
+/* Mise en page : barre d'outils en haut, onglets d'ateliers, zone de travail blanche, panneau Activité à droite (feuille basse sur téléphone), vue Cours avec sommaire. */
+*{box-sizing:border-box}
+[hidden]{display:none!important}
 :root{
+  --font-ui:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
+  --font-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  --bg:#ffffff;--bar:#eeeeee;--panel:#ffffff;--panel2:#f1f3f6;--field:#ffffff;--line:#b9bfc7;
+  --fg:#111111;--muted:#5a6068;--accent:#2e6da4;--accent-fg:#ffffff;--accent-soft:#dcebf8;--accent-ink:#1b4a76;--run:#2e8b3a;
+  --node-stroke:#33475b;
+  --ok:#1e7a2e;--warn:#9a5b00;--bad:#c0281f;--violet:#7b4fc2;
+  color-scheme:light;
+}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 var(--font-ui)}
+button,input,select,textarea{font:inherit;color:inherit}
+.inner{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+#app{height:100%;display:flex;flex-direction:column;min-height:0}
+.band{background:var(--bar);border-bottom:1px solid var(--line);flex:none}
+.row{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;padding-block:7px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:16px;letter-spacing:.01em}
+.brand small{font-weight:400;color:var(--muted);font-size:13px}
+.files{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.btn{font-weight:500;font-size:13px;padding:6px 11px;border:1px solid var(--line);background:var(--panel);border-radius:7px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.pri{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.btn.sm{padding:3px 8px;font-size:12px}
+:is(button,input,select,textarea,summary):focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;background:var(--panel);max-width:100%;overflow-x:auto}
+.seg button{border:0;background:transparent;padding:7px 14px;font-weight:500;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg)}
+.work{flex:1;min-height:0;display:flex;gap:10px;padding-block:10px}
+#stage{flex:1;min-width:0;position:relative;border:1px solid var(--line);border-radius:10px;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+#hint{flex:none;padding:6px 12px;font-size:12.5px;color:var(--muted);border-bottom:1px solid var(--line);background:var(--bar)}
+#scroller{flex:1;min-height:0;overflow:auto}
+.phead{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line);flex:none}
+.phead b{font-size:15px}
+.phead .sub{color:var(--muted);font-size:12.5px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tabs{display:flex;gap:2px;padding:6px 8px 0;border-bottom:1px solid var(--line);overflow-x:auto;flex:none}
+.tabs button{border:0;border-bottom:2px solid transparent;background:transparent;padding:6px 10px;font-weight:500;font-size:13px;cursor:pointer;white-space:nowrap;color:var(--muted)}
+.tabs button[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--accent)}
+.pbody{overflow:auto;padding:12px;flex:1;min-height:0}
+.fld{display:flex;flex-direction:column;gap:3px;margin-bottom:9px;font-size:12.5px;color:var(--muted)}
+input[type=text],input[type=number],textarea,select{width:100%;background:var(--field);border:1px solid var(--line);border-radius:6px;padding:5px 8px;color:var(--fg)}
+input[type=range]{width:100%;padding:0;accent-color:var(--accent)}
+.mono{font-family:var(--font-mono);font-size:12.5px}
+.small{font-size:12px;color:var(--muted);margin:0 0 9px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:13px;z-index:60;max-width:90vw}
+#dlg{position:fixed;inset:0;background:rgba(10,16,22,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.dlgbox{background:var(--panel);border:1px solid var(--line);border-radius:12px;width:min(640px,100%);max-height:88%;display:flex;flex-direction:column}
+.dlgbox header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.dlgbox header b{font-size:16px}
+.dlgbox .dbody{padding:14px 16px;overflow:auto}
+.dlgbox h3{margin:14px 0 4px;font-size:14px}.dlgbox p,.dlgbox li{margin:4px 0;font-size:13.5px}
+#act{flex:none;width:clamp(280px,24vw,340px);display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;background:var(--panel);min-height:0;max-height:100%}
+#act .pbody{font-size:13.5px}
+.goal{background:var(--accent-soft);color:var(--accent-ink);border-radius:8px;padding:8px 10px;margin:0 0 10px}
+.steps{margin:0 0 10px;padding-left:20px}.steps li{margin-bottom:9px}
+.defi{border:1px dashed var(--accent);border-radius:8px;padding:8px 10px;margin:0 0 12px}.defi p{margin:6px 0}
+.defi summary{cursor:pointer;font-weight:500;color:var(--accent-ink)}
+fieldset.q{border:1px solid var(--line);border-radius:8px;padding:8px 10px 6px;margin:0 0 10px;min-width:0}
+fieldset.q legend{font-weight:600;padding:0 4px;max-width:100%}
+.opt{display:flex;gap:8px;align-items:flex-start;padding:4px 6px;border-radius:6px;cursor:pointer}
+.opt input{margin-top:3px;width:auto;flex:none}
+.opt.good{background:rgba(30,122,46,.15)}.opt.bad{background:rgba(192,40,31,.15)}
+.why{font-size:12.5px;color:var(--muted);margin:6px 4px 2px}
+.score{font-weight:600;font-size:15px;margin:4px 0 8px}
+/* cours */
+#course{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--bg)}
+.ctop,.cwrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.ctop{flex:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding-block:8px;border-bottom:1px solid var(--line);background:var(--bar)}
+.cwrap{flex:1;min-height:0;display:flex;gap:28px;padding-block:14px}
+.ctoc{flex:none;width:250px;overflow:auto;display:flex;flex-direction:column;gap:1px}
+.ctoc button{display:block;width:100%;text-align:left;padding:6px 10px;border:0;border-left:3px solid transparent;background:transparent;cursor:pointer;font-size:13.5px}
+.ctoc button:hover{background:var(--panel2)}
+.ctoc button.on{border-left-color:var(--accent);background:var(--accent-soft);color:var(--accent-ink);font-weight:600}
+.ctoc-sel{display:none;margin:8px max(16px,env(safe-area-inset-left,0px)) 0;width:auto}
+.cbody{flex:1;min-width:0;overflow:auto;max-width:860px;padding-right:6px}
+.ckick{color:var(--muted);font-size:12.5px;margin:0}
+.cbody h2{font-size:26px;margin:2px 0 12px;text-wrap:balance}
+.cbody h3{font-size:16.5px;margin:22px 0 6px}
+.cbody p,.cbody li{font-size:14.5px;line-height:1.6}
+.cbody ul,.cbody ol{padding-left:22px}.cbody li{margin-bottom:4px}
+.cbody table{display:block;overflow-x:auto;max-width:100%}
+.ctable{border-collapse:collapse;font-size:13.5px;margin:8px 0 12px}
+.ctable th,.ctable td{border:1px solid var(--line);padding:5px 9px;text-align:left;vertical-align:top}
+.ctable th{background:var(--panel2);font-weight:600}
+.retain{background:var(--accent-soft);color:var(--accent-ink);border-radius:8px;padding:9px 12px;margin:16px 0 6px;font-size:14px}
+.formula{background:var(--panel2);border-left:3px solid var(--accent);padding:8px 12px;margin:8px 0;font-size:15px;overflow-x:auto}
+pre.code{font:12.5px/1.55 var(--font-mono);margin:8px 0;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;overflow-x:auto;white-space:pre}
+.gloss{display:grid;grid-template-columns:max-content 1fr;gap:5px 18px;font-size:14px}.gloss dt{font-weight:600}.gloss dd{margin:0}
+.cpn{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:24px 0 32px}
+/* ateliers */
+#ws{padding:16px max(16px,env(safe-area-inset-left,0px)) 30px;max-width:980px}
+#ws h2{font-size:24px;margin:0 0 8px;text-wrap:balance}
+#ws h3{font-size:16.5px;margin:24px 0 6px}
+#ws p,#ws li{font-size:14.5px;line-height:1.55}
+#ws .small{font-size:12.5px}
+.opts{display:flex;gap:10px 18px;flex-wrap:wrap;align-items:flex-end;margin:6px 0 10px}.opts .fld{margin:0}
+.opts input[type=range]{width:200px;max-width:100%}
+.opts input[type=text]{font-family:var(--font-mono);min-width:240px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:4px 11px;font-size:13px;cursor:pointer}
+.chip:hover{border-color:var(--accent)}.chip.on{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.gstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}
+.stat{border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--panel);display:flex;flex-direction:column;gap:2px;min-width:0}
+.stat span{font-size:12px;color:var(--muted)}.stat b{font-size:14px;font-family:var(--font-mono);overflow-wrap:anywhere}
+.verdict{border-radius:8px;padding:9px 12px;margin:10px 0;font-size:14px;background:var(--panel2);border:1px solid var(--line)}
+.verdict.yes{background:rgba(30,122,46,.15);border-color:var(--ok)}.verdict.no{background:rgba(192,40,31,.13);border-color:var(--bad)}.verdict.warn{background:rgba(154,91,0,.13);border-color:var(--warn)}
+.dwrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;margin:8px 0}
+.dt{border-collapse:collapse;width:100%;font-size:13.5px}
+.dt th,.dt td{padding:5px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.dt thead th{background:var(--panel2);font-weight:600}
+.dt td.m{font-family:var(--font-mono);font-size:12.5px}
+.dt tr:last-child td{border-bottom:0}
+@media (max-width:820px){
+  .ctoc{display:none}.ctoc-sel{display:block}.cwrap{padding-top:8px}.cbody{padding-right:0}.gloss{grid-template-columns:1fr}.gloss dd{margin-bottom:6px}
+  #act{position:fixed;left:0;right:0;bottom:0;width:auto;height:70%;max-height:none;border-radius:14px 14px 0 0;z-index:35;box-shadow:0 -8px 30px rgba(0,0,0,.28);padding-bottom:env(safe-area-inset-bottom,0px)}
+  .work{flex-direction:column;gap:8px}
+}
+@media (prefers-reduced-motion:no-preference){.btn{transition:border-color .12s,background .12s}}
+/* --- charte commune SII : thème sombre, lien catalogue, vue Quiz, tracés --- */
+[data-theme="dark"]{
+  --bg:#14181d;--bar:#1d232a;--panel:#1a2026;--panel2:#232a32;--field:#11161b;--line:#3a434d;
+  --fg:#e8ebee;--muted:#9aa4ae;--accent:#5b9bd5;--accent-fg:#0d1620;--accent-soft:#1f3347;--accent-ink:#a9cdf0;--run:#5fbf6a;
+  --node-stroke:#a9b6c4;
+  --ok:#5fbf6a;--warn:#e0a040;--bad:#ef6b61;--violet:#b08cf0;
+  color-scheme:dark;
+}
+.spacer{flex:1}
+a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
+.btn.icon{padding:5px 8px;line-height:0}
+.btn.icon svg{width:16px;height:16px}
+#quiz{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--bg)}
+.qwrap{flex:1;min-height:0;overflow:auto;padding:14px max(16px,env(safe-area-inset-left,0px)) 30px}
+.qbody{max-width:860px}
+.qbody h2{font-size:24px;margin:2px 0 6px}
+.qbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 14px}
+.qtag{font:500 11.5px var(--font-mono);color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:1px 6px;margin-left:6px;white-space:nowrap}
+.plot{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:8px;margin:8px 0}
+.plot canvas{display:block;width:100%;height:320px}
+.leg{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:2px 2px 6px}
+.leg i{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:middle;margin-right:5px}
+.leg i.dash{border-top-style:dashed}
+.leg i.dot{width:8px;height:8px;border:0;border-radius:50%;vertical-align:0}
+.twocol{display:grid;grid-template-columns:minmax(250px,320px) 1fr;gap:16px;align-items:start}
+.twocol>.panelbox{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel)}
+.panelbox h3{margin:2px 0 8px!important;font-size:14.5px!important}
+.chk{display:flex;gap:7px;align-items:flex-start;font-size:13px;margin:5px 0;cursor:pointer}
+.chk input{margin-top:3px}
+@media (max-width:820px){.twocol{grid-template-columns:1fr}.plot canvas{height:260px}.files .btn{padding:5px 8px}.brand small{display:block}}
+
+/* --- propre à cette page --- */
+.sim{
   --bg:#eceef5; --panel:#ffffff; --view:#ffffff; --ink:#1f2030; --muted:#5d6074; --line:#d5d8e6;
   --accent:#6557d2; --accent-soft:#e9e6fb; --bar:#6557d2; --bar-ink:#ffffff;
   --grid:#e7e9f2; --axis:#8b8fa6; --iron:#e4e6f0; --iron2:#c6c9db;
@@ -12,85 +173,114 @@
   --f-ui:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
   --f-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
 }
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
+[data-theme="dark"] .sim{
     --bg:#16161d; --panel:#22222c; --view:#1c1c25; --ink:#ececf5; --muted:#a2a5ba; --line:#383847;
     --accent:#9a8ff5; --accent-soft:#2f2c52; --bar:#352f7a; --bar-ink:#f2f0ff;
     --grid:#2c2c39; --axis:#6e7189; --iron:#33333f; --iron2:#464657;
     --blue:#6aa3ff; --red:#ff7d66; --green:#54d88a; --amber:#ffc04d; --violet:#b393ff; color-scheme:dark;
   }
-}
-:root[data-theme="dark"]{
+[data-theme="dark"] .sim{
   --bg:#16161d; --panel:#22222c; --view:#1c1c25; --ink:#ececf5; --muted:#a2a5ba; --line:#383847;
   --accent:#9a8ff5; --accent-soft:#2f2c52; --bar:#352f7a; --bar-ink:#f2f0ff;
   --grid:#2c2c39; --axis:#6e7189; --iron:#33333f; --iron2:#464657;
   --blue:#6aa3ff; --red:#ff7d66; --green:#54d88a; --amber:#ffc04d; --violet:#b393ff; color-scheme:dark;
 }
-*{box-sizing:border-box}
-body{background:var(--bg);color:var(--ink);font:14px/1.45 var(--f-ui);
+.sim *, .sim{box-sizing:border-box}
+.sim{background:var(--bg);color:var(--ink);font:14px/1.45 var(--f-ui);
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px 24px}
-button,select,input{font:inherit;color:inherit}
-.app{max-width:1500px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
-.top{background:var(--bar);color:var(--bar-ink);border-radius:10px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:8px 12px}
-.brand{font-weight:600;font-size:16px;letter-spacing:.01em;white-space:nowrap}
-.brand small{font-weight:400;opacity:.8;margin-left:8px;font-size:12px}
-.tabs{display:flex;gap:2px;overflow-x:auto;flex:1;min-width:0;scrollbar-width:none}
-.tabs button{background:none;border:0;color:inherit;padding:8px 13px;border-radius:7px;cursor:pointer;white-space:nowrap;opacity:.85;font-weight:500}
-.tabs button:hover{background:rgba(255,255,255,.14);opacity:1}
-.tabs button[aria-selected="true"]{background:rgba(255,255,255,.24);opacity:1;box-shadow:inset 0 -3px 0 currentColor}
-.seg{display:flex;background:rgba(0,0,0,.2);border-radius:8px;padding:2px}
-.seg button{background:none;border:0;color:inherit;padding:5px 11px;border-radius:6px;cursor:pointer;font-size:13px;opacity:.85}
-.seg button[aria-pressed="true"]{background:rgba(255,255,255,.9);color:#2b2470;opacity:1;font-weight:600}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.main{display:grid;grid-template-columns:minmax(290px,350px) minmax(0,1fr);gap:12px;align-items:start}
-.side{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:14px;min-width:0}
-.side h2{margin:0;font-size:17px;font-weight:600;line-height:1.25}
-.side h2 small{display:block;font-size:12.5px;font-weight:400;color:var(--muted);margin-top:2px}
-.side h3{margin:0 0 6px;font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
-.prm{display:flex;flex-direction:column;gap:3px;margin-bottom:10px}
-.prm-h{display:flex;align-items:baseline;gap:7px}
-.dot{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none;align-self:center}
-.prm-h b{font-family:var(--f-mono);font-weight:500;color:var(--c)}
-.prm-h .lb{color:var(--muted);font-size:12.5px;flex:1;min-width:0}
-.prm-h output{font-family:var(--f-mono);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
-input[type=range]{width:100%;accent-color:var(--c,var(--accent));margin:2px 0}
-.chk{display:flex;gap:8px;align-items:center;cursor:pointer;font-size:13px}
-.chk input{accent-color:var(--accent);width:16px;height:16px}
-select{background:var(--view);border:1px solid var(--line);border-radius:6px;padding:5px 8px;width:100%}
-.chip{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12.5px;font-weight:500;background:var(--accent-soft);color:var(--ink)}
-.chip.ok{background:color-mix(in srgb,var(--green) 22%,var(--panel))}
-.chip.warn{background:color-mix(in srgb,var(--amber) 26%,var(--panel))}
-.chip.bad{background:color-mix(in srgb,var(--red) 24%,var(--panel))}
-.reads{display:grid;grid-template-columns:1fr auto;gap:3px 10px;font-size:13px;margin:8px 0 0}
-.reads dt{color:var(--muted)}
-.reads dd{margin:0;font-family:var(--f-mono);font-variant-numeric:tabular-nums;text-align:right}
-.notes{margin:0;padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:5px;color:var(--ink)}
-.notes li::marker{color:var(--accent)}
-.notes code{font-family:var(--f-mono);font-size:12.5px;background:var(--accent-soft);padding:0 4px;border-radius:4px}
-.views{display:grid;grid-template-rows:minmax(360px,1.25fr) minmax(250px,1fr);gap:12px;height:calc(100vh - 92px);min-height:660px;min-width:0}
-.pane{background:var(--view);border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden}
-.bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:7px 10px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
-.bar .t{font-weight:600;color:var(--ink);margin-right:auto}
-.bar button{background:var(--accent-soft);border:1px solid transparent;border-radius:6px;padding:4px 10px;cursor:pointer;font-size:12.5px}
-.bar button:hover{border-color:var(--accent)}
-.bar label{display:flex;align-items:center;gap:7px;white-space:nowrap}
-.bar input[type=range]{width:110px;--c:var(--accent)}
-.bar output{font-family:var(--f-mono);min-width:5ch;color:var(--ink)}
-canvas{display:block;width:100%;flex:1;min-height:0}
-@media (max-width:860px){
-  .main{grid-template-columns:minmax(0,1fr)}
-  .views{height:auto;min-height:0;grid-template-rows:auto auto;order:-1}
-  #pane1 canvas{height:min(96vw,420px);flex:none}
-  #pane2 canvas{height:270px;flex:none}
-}
-@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+.sim button, .sim select, .sim input{font:inherit;color:inherit}
+.sim .app{max-width:1500px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.sim .top{background:var(--bar);color:var(--bar-ink);border-radius:10px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:8px 12px}
+.sim .brand{font-weight:600;font-size:16px;letter-spacing:.01em;white-space:nowrap}
+.sim .brand small{font-weight:400;opacity:.8;margin-left:8px;font-size:12px}
+.sim .tabs{display:flex;gap:2px;overflow-x:auto;flex:1;min-width:0;scrollbar-width:none}
+.sim .tabs button{background:none;border:0;color:inherit;padding:8px 13px;border-radius:7px;cursor:pointer;white-space:nowrap;opacity:.85;font-weight:500}
+.sim .tabs button:hover{background:rgba(255,255,255,.14);opacity:1}
+.sim .tabs button[aria-selected="true"]{background:rgba(255,255,255,.24);opacity:1;box-shadow:inset 0 -3px 0 currentColor}
+.sim .seg{display:flex;background:rgba(0,0,0,.2);border-radius:8px;padding:2px}
+.sim .seg button{background:none;border:0;color:inherit;padding:5px 11px;border-radius:6px;cursor:pointer;font-size:13px;opacity:.85}
+.sim .seg button[aria-pressed="true"]{background:rgba(255,255,255,.9);color:#2b2470;opacity:1;font-weight:600}
+.sim button:focus-visible, .sim input:focus-visible, .sim select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sim .main{display:grid;grid-template-columns:minmax(290px,350px) minmax(0,1fr);gap:12px;align-items:start}
+.sim .side{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.sim .side h2{margin:0;font-size:17px;font-weight:600;line-height:1.25}
+.sim .side h2 small{display:block;font-size:12.5px;font-weight:400;color:var(--muted);margin-top:2px}
+.sim .side h3{margin:0 0 6px;font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.sim .prm{display:flex;flex-direction:column;gap:3px;margin-bottom:10px}
+.sim .prm-h{display:flex;align-items:baseline;gap:7px}
+.sim .dot{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none;align-self:center}
+.sim .prm-h b{font-family:var(--f-mono);font-weight:500;color:var(--c)}
+.sim .prm-h .lb{color:var(--muted);font-size:12.5px;flex:1;min-width:0}
+.sim .prm-h output{font-family:var(--f-mono);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sim input[type=range]{width:100%;accent-color:var(--c,var(--accent));margin:2px 0}
+.sim .chk{display:flex;gap:8px;align-items:center;cursor:pointer;font-size:13px}
+.sim .chk input{accent-color:var(--accent);width:16px;height:16px}
+.sim select{background:var(--view);border:1px solid var(--line);border-radius:6px;padding:5px 8px;width:100%}
+.sim .chip{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12.5px;font-weight:500;background:var(--accent-soft);color:var(--ink)}
+.sim .chip.ok{background:color-mix(in srgb,var(--green) 22%,var(--panel))}
+.sim .chip.warn{background:color-mix(in srgb,var(--amber) 26%,var(--panel))}
+.sim .chip.bad{background:color-mix(in srgb,var(--red) 24%,var(--panel))}
+.sim .reads{display:grid;grid-template-columns:1fr auto;gap:3px 10px;font-size:13px;margin:8px 0 0}
+.sim .reads dt{color:var(--muted)}
+.sim .reads dd{margin:0;font-family:var(--f-mono);font-variant-numeric:tabular-nums;text-align:right}
+.sim .notes{margin:0;padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:5px;color:var(--ink)}
+.sim .notes li::marker{color:var(--accent)}
+.sim .notes code{font-family:var(--f-mono);font-size:12.5px;background:var(--accent-soft);padding:0 4px;border-radius:4px}
+.sim .views{display:grid;grid-template-rows:minmax(360px,1.25fr) minmax(250px,1fr);gap:12px;height:calc(100vh - 92px);min-height:660px;min-width:0}
+.sim .pane{background:var(--view);border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden}
+.sim .bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:7px 10px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.sim .bar .t{font-weight:600;color:var(--ink);margin-right:auto}
+.sim .bar button{background:var(--accent-soft);border:1px solid transparent;border-radius:6px;padding:4px 10px;cursor:pointer;font-size:12.5px}
+.sim .bar button:hover{border-color:var(--accent)}
+.sim .bar label{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.sim .bar input[type=range]{width:110px;--c:var(--accent)}
+.sim .bar output{font-family:var(--f-mono);min-width:5ch;color:var(--ink)}
+.sim canvas{display:block;width:100%;flex:1;min-height:0}
+@media (max-width:860px){.sim .main{grid-template-columns:minmax(0,1fr)}
+.sim .views{height:auto;min-height:0;grid-template-rows:auto auto;order:-1}
+.sim #pane1 canvas{height:min(96vw,420px);flex:none}
+.sim #pane2 canvas{height:270px;flex:none}}
+@media (prefers-reduced-motion:reduce){.sim *, .sim{scroll-behavior:auto}}
+/* simulateur d'origine, encapsulé dans .sim */
+#ws.simws{max-width:none}
+.sim{background:transparent!important;padding:0!important;font-size:14.5px;--acc:var(--accent)}
+#ws .sim h2{font-size:12px;letter-spacing:.06em;margin:0 0 4px}
+#ws .sim h3{font-size:14px;margin:0 0 6px}
+#ws .sim p,#ws .sim li{font-size:inherit;line-height:1.5}
+
+.sim #tabs{display:none}
+.sim{--accent:#2e6da4;--accent-soft:#dcebf8;--bar:#2e6da4;--bg:transparent}
+[data-theme="dark"] .sim{--accent:#5b9bd5;--accent-soft:#1f3347;--bar:#1f3347;--bg:transparent}
+#ws .sim.app{height:auto;min-height:0}
+
 </style>
-<div class="app">
-  <header class="top">
-    <div class="brand">Moteurs électriques</div>
-    <nav class="tabs" id="tabs" role="tablist" aria-label="Type de moteur"></nav>
-    <div class="seg" role="group" aria-label="Thème"><button id="th-light" aria-pressed="false">Clair</button><button id="th-dark" aria-pressed="false">Sombre</button></div>
-  </header>
+</head>
+<body>
+<div id="app">
+  <header class="band"><div class="inner row">
+    <div class="brand"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="10" fill="none" stroke="var(--accent)" stroke-width="2"/><circle cx="13" cy="13" r="5" fill="none" stroke="var(--ok)" stroke-width="2"/><path d="M13 3v4M13 19v4M3 13h4M19 13h4" stroke="var(--accent)" stroke-width="2"/></svg><span>Atelier Moteurs électriques <small>SLCI · CPGE</small></span></div>
+    <span class="spacer"></span>
+    <div class="files">
+      <a class="btn" href="https://siicpgeamansur.github.io/" title="Toutes les pages du site">← Catalogue</a>
+      <button class="btn" id="bAct" type="button" aria-pressed="false">Activité</button>
+      <button class="btn" id="bCourse" type="button" aria-pressed="false">Cours</button>
+      <button class="btn" id="bQuiz" type="button" aria-pressed="false">Quiz</button>
+      <button class="btn" id="bHelp" type="button">Aide</button>
+      <button class="btn icon" id="bTheme" type="button" aria-pressed="false" aria-label="Thème sombre"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+    </div>
+  </div></header>
+  <div class="band" id="modes"><div class="inner row"><div class="seg" id="wsSeg" role="tablist" aria-label="Ateliers"></div></div></div>
+  <main class="inner work" id="work">
+    <section id="stage"><div id="hint"></div><div id="scroller"><div id="ws"></div></div></section>
+    <aside id="act" hidden aria-label="Activité"></aside>
+  </main>
+  <section id="course" hidden aria-label="Cours"></section>
+  <section id="quiz" hidden aria-label="Quiz"></section>
+</div>
+<div id="dlg" hidden></div>
+<div id="toast" hidden></div>
+<div id="hold" hidden><div class="app sim keep">
+  <nav id="tabs" hidden></nav>
   <div class="main">
     <aside class="side">
       <h2 id="mtitle"></h2>
@@ -111,15 +301,17 @@ canvas{display:block;width:100%;flex:1;min-height:0}
       </div>
     </section>
   </div>
-</div>
+</div></div>
 <script>
+(function(){
+
 (()=>{
 'use strict';
 const $=(s,r=document)=>r.querySelector(s);
 const TAU=Math.PI*2, R2D=180/Math.PI, D2R=Math.PI/180;
 const KEYS=['bg','panel','view','ink','muted','line','accent','grid','axis','iron','iron2','blue','red','green','amber','violet'];
 const C={};
-function readColors(){const cs=getComputedStyle(document.documentElement);KEYS.forEach(k=>C[k]=cs.getPropertyValue('--'+k).trim());}
+function readColors(){const cs=getComputedStyle(document.querySelector('.sim')||document.documentElement);KEYS.forEach(k=>C[k]=cs.getPropertyValue('--'+k).trim());}
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 const rpm=w=>w*60/TAU;
 const fmt=(x,d=1)=>{if(Math.abs(x)<0.5*Math.pow(10,-d))x=0;return x.toFixed(d).replace('.',',').replace('-','−');};
@@ -490,13 +682,6 @@ $('#bplay').textContent=playing?'Pause':'Lecture';
 $('#breset').addEventListener('click',()=>reset(0));
 $('#ts').addEventListener('input',e=>setScale(+e.target.value));
 
-/* thème clair / sombre */
-const root=document.documentElement,mq=matchMedia('(prefers-color-scheme: dark)');
-function setTheme(t,save){root.setAttribute('data-theme',t);$('#th-light').setAttribute('aria-pressed',String(t==='light'));$('#th-dark').setAttribute('aria-pressed',String(t==='dark'));
-  if(save){try{localStorage.setItem('moteurs-theme',t);}catch(e){}}}
-let st=null;try{st=localStorage.getItem('moteurs-theme');}catch(e){}
-setTheme(st==='light'||st==='dark'?st:(mq.matches?'dark':'light'),false);
-$('#th-light').addEventListener('click',()=>setTheme('light',true));$('#th-dark').addEventListener('click',()=>setTheme('dark',true));
 
 /* rendu */
 function updatePanel(){
@@ -517,13 +702,279 @@ function render(){
 let last=performance.now();
 function frame(now){
   const dt=Math.min(0.05,(now-last)/1000);last=now;
+  const _s=document.querySelector('#ws .sim');if(!_s||!_s.offsetWidth){requestAnimationFrame(frame);return;}   /* simulateur masqué */
   if(playing){advance(dt*scale);if((S.om!==undefined&&!isFinite(S.om))||(S.pr!==undefined&&!isFinite(S.pr)))reset(0);}
   render();requestAnimationFrame(frame);
 }
 const h0=(location.hash||'').slice(1);
 select(SIMS[h0]?h0:'mcc');
+window.SIMAPI={select:select};
 requestAnimationFrame(frame);
 })();
-</script>
 
-</body></html>
+})();
+</script>
+<script>
+
+const PAGE = {
+  key: 'atelier-moteurs-v1',
+  courseTitle: 'Cours : les moteurs électriques',
+  quizTitle: 'Moteurs électriques',
+  quizIntro: 'Huit questions sur le principe, les relations caractéristiques et le pilotage des cinq familles de moteurs.',
+  help: '<p>Cinq moteurs animés en coupe avec leurs courbes caractéristiques (SLCI, chaîne d’énergie) : machine à courant continu, machine synchrone, machine asynchrone, moteur pas à pas et moteur brushless.</p>'
+};
+const mk = k => root => { root.classList.add('simws'); root.append($('#hold .sim')); window.SIMAPI.select(k); };
+const WORKSHOPS = [
+  { id: 'mcc', title: 'Courant continu', hint: 'Tension d’induit, flux et charge : vitesse, courant et couple de la MCC.', mount: mk('mcc') },
+  { id: 'synchrone', title: 'Synchrone', hint: 'Champ tournant, angle interne δ et décrochage de la machine synchrone.', mount: mk('synchrone') },
+  { id: 'asynchrone', title: 'Asynchrone', hint: 'Glissement et caractéristique couple-vitesse de la machine asynchrone.', mount: mk('asynchrone') },
+  { id: 'pas', title: 'Pas à pas', hint: 'Séquence des phases, pas entier ou demi-pas, perte de pas.', mount: mk('pas-a-pas') },
+  { id: 'brushless', title: 'Brushless', hint: 'Capteurs à effet Hall et commutation électronique à 120°.', mount: mk('brushless') }
+];
+const qa = (q, o, a, w) => ({ q, o, a, w });
+const ACT = {
+  mcc: { title: 'Machine à courant continu', level: 'Niveau 1 · Découvrir', time: '25 min', course: 'mcc',
+    goal: 'Relier tension, vitesse, courant et couple d’une MCC.',
+    steps: ['Relancez le démarrage et observez le courant : pourquoi est-il très élevé au démarrage ?', 'En régime établi, faites varier la tension d’induit U : comment évolue la vitesse Ω ?', 'Augmentez le couple résistant : comment évoluent le courant et la vitesse ? Vérifiez C<sub>em</sub> = KΦ·I.', 'Réduisez le flux Φ : que devient la vitesse à vide ? Et le couple disponible pour un même courant ?'],
+    defi: { q: 'MCC : U = 24 V, R = 1 Ω, KΦ = 0,05 V·s/rad. À vide (I ≈ 0), quelle est la vitesse ? Quel est le courant de démarrage ?', a: 'Ω ≈ U/KΦ = 24/0,05 = <b>480 rad/s</b> (≈ 4 580 tr/min). Au démarrage E = 0 : I = U/R = <b>24 A</b>.' },
+    qcm: [qa('Dans une MCC, le couple électromagnétique est proportionnel :', ['à la tension', 'au courant d’induit', 'à la vitesse', 'à la résistance'], 1, 'C<sub>em</sub> = KΦ·I.'), qa('Pour faire varier la vitesse d’une MCC, on agit principalement sur :', ['la tension d’induit', 'la fréquence', 'le nombre de pôles', 'le glissement'], 0, 'Ω = (U − R·I)/KΦ.')] },
+  synchrone: { title: 'Machine synchrone', level: 'Niveau 2 · Analyser', time: '25 min', course: 'synchrone',
+    goal: 'Comprendre le synchronisme et le décrochage.',
+    steps: ['Relevez la vitesse en régime établi pour deux fréquences et deux nombres de paires de pôles. Vérifiez n = 60·f/p.', 'Augmentez le couple résistant : la vitesse change-t-elle ? Que fait l’angle δ ?', 'Dépassez le couple maximal : que se passe-t-il ?', 'Décochez la rampe de fréquence : le moteur démarre-t-il ? Pourquoi ?'],
+    defi: { q: 'Une machine synchrone à 2 paires de pôles est alimentée en 50 Hz. Quelle est sa vitesse en tr/min ?', a: 'n = 60·f/p = 60 × 50/2 = <b>1 500 tr/min</b>, quelle que soit la charge tant qu’elle ne décroche pas.' },
+    qcm: [qa('En régime établi, la vitesse d’une machine synchrone :', ['diminue avec la charge', 'est égale à la vitesse du champ tournant', 'dépend de la tension seule', 'est nulle'], 1, 'Le rotor tourne au synchronisme : Ω = Ω<sub>s</sub> = 2πf/p.'), qa('La machine décroche quand :', ['δ dépasse 90°', 'δ = 0', 'la fréquence est nulle', 'la charge est nulle'], 0, 'C<sub>em</sub> = C<sub>max</sub>·sin δ est maximal pour δ = 90° ; au-delà, le couple ne peut plus suivre la charge.')] },
+  asynchrone: { title: 'Machine asynchrone', level: 'Niveau 2 · Analyser', time: '25 min', course: 'asynchrone',
+    goal: 'Relier le glissement à la charge et lire la caractéristique C<sub>em</sub>(g).',
+    steps: ['À vide, comparez la vitesse du rotor et celle du champ tournant. Calculez le glissement.', 'Augmentez le couple résistant : comment évoluent la vitesse et le glissement ?', 'Repérez sur la courbe le couple de démarrage, le couple maximal et le point de fonctionnement.', 'Imposez un couple résistant supérieur au couple de démarrage : que se passe-t-il ?'],
+    defi: { q: 'Moteur asynchrone 4 pôles (p = 2), 50 Hz, vitesse 1 440 tr/min. Quel est le glissement ?', a: 'n<sub>s</sub> = 60 × 50/2 = 1 500 tr/min ; g = (1 500 − 1 440)/1 500 = <b>4 %</b>.' },
+    qcm: [qa('Le rotor d’une machine asynchrone tourne :', ['plus vite que le champ tournant', 'un peu moins vite que le champ tournant', 'exactement au synchronisme', 'à vitesse nulle'], 1, 'Il faut un glissement pour induire des courants dans le rotor, donc un couple.'), qa('Pour faire varier la vitesse d’une machine asynchrone, un variateur agit sur :', ['la résistance du rotor', 'la fréquence, en gardant U/f constant', 'le nombre de pôles en marche', 'le collecteur'], 1, 'La vitesse de synchronisme suit f ; garder U/f constant conserve le flux.')] },
+  pas: { title: 'Moteur pas à pas', level: 'Niveau 1 · Découvrir', time: '20 min', course: 'pas',
+    goal: 'Relier la fréquence des impulsions à la vitesse et comprendre la perte de pas.',
+    steps: ['Observez la séquence d’alimentation des phases en pas entier puis en demi-pas : combien de positions par tour ?', 'Doublez la fréquence des pas : comment évolue la vitesse ? Vérifiez n = α·f<sub>pas</sub>/6.', 'Augmentez la charge ou la fréquence jusqu’à perdre des pas. Pourquoi le calculateur ne s’en aperçoit-il pas ?'],
+    defi: { q: 'Moteur de 200 pas par tour (α = 1,8°), commandé à 400 pas/s. Quelle est sa vitesse ?', a: 'n = α·f<sub>pas</sub>/6 = 1,8 × 400/6 = <b>120 tr/min</b> (soit 2 tr/s).' },
+    qcm: [qa('Le moteur pas à pas est généralement commandé :', ['en boucle fermée avec codeur', 'en boucle ouverte, sans capteur', 'par un variateur U/f', 'par un collecteur'], 1, 'On compte les impulsions envoyées ; une perte de pas n’est donc pas détectée.'), qa('Le demi-pas permet :', ['de doubler la vitesse', 'de doubler la résolution angulaire', 'de supprimer les oscillations', 'd’augmenter le couple maximal'], 1, 'L’angle d’un pas est divisé par deux.')] },
+  brushless: { title: 'Moteur brushless', level: 'Niveau 2 · Analyser', time: '20 min', course: 'brushless',
+    goal: 'Comprendre l’autopilotage par capteurs à effet Hall.',
+    steps: ['Suivez les trois signaux des capteurs Hall : combien de secteurs par tour électrique ?', 'Pour chaque secteur, repérez les deux phases alimentées.', 'Augmentez la charge : la machine décroche-t-elle ? Comparez avec la machine synchrone.', 'Faites varier la tension : retrouvez le comportement d’une MCC.'],
+    defi: { q: 'Pourquoi dit-on que le brushless est une « MCC sans balais » ?', a: 'L’onduleur, piloté par les capteurs Hall, joue le rôle du collecteur : il commute le courant pour garder les champs en quadrature. On obtient C<sub>em</sub> = K<sub>t</sub>·I et Ω ≈ U/K<sub>e</sub> comme pour une MCC, <b>sans contact glissant</b>.' },
+    qcm: [qa('Dans un moteur brushless, la commutation du courant est réalisée par :', ['un collecteur à balais', 'un onduleur piloté par des capteurs de position', 'le glissement', 'un réducteur'], 1, 'L’électronique remplace le collecteur mécanique.'), qa('Un moteur brushless ne décroche pas car :', ['il tourne lentement', 'le champ du stator est toujours placé en fonction de la position du rotor', 'il n’a pas d’aimant', 'il est alimenté en continu'], 1, 'C’est une machine synchrone autopilotée : l’angle entre les champs reste voisin de 90°.')] }
+};
+const COURSE = [
+  { id: 'mcc', t: 'Machine à courant continu', h: '<div class="formula">U = E + R·I &nbsp;&nbsp; E = KΦ·Ω &nbsp;&nbsp; C<sub>em</sub> = KΦ·I</div>'
+    + '<p>Le collecteur et les balais inversent le courant dans les spires du rotor à chaque demi-tour : le couple garde le même sens. La vitesse se règle par la tension d’induit (Ω = (U − R·I)/KΦ) ; le couple est proportionnel au courant.</p>'
+    + '<p>Au démarrage, Ω = 0 donc E = 0 : le courant U/R est très élevé, d’où un démarrage progressif (rampe de tension) ou une limitation de courant.</p>' },
+  { id: 'synchrone', t: 'Machine synchrone', h: '<p>Le stator triphasé crée un <b>champ tournant</b> à la vitesse Ω<sub>s</sub> = 2πf/p (n<sub>s</sub> = 60·f/p en tr/min). Le rotor à aimants s’accroche à ce champ et tourne exactement à Ω<sub>s</sub>.</p>'
+    + '<div class="formula">C<sub>em</sub> = C<sub>max</sub> · sin δ</div><p>δ est l’angle interne entre les champs du stator et du rotor. Si le couple résistant dépasse C<sub>max</sub>, la machine <b>décroche</b>. Elle ne peut pas démarrer seule sur le réseau : il faut une rampe de fréquence (variateur) ou un autopilotage.</p>' },
+  { id: 'asynchrone', t: 'Machine asynchrone', h: '<p>Le champ tournant induit des courants dans la cage du rotor ; ces courants créent le couple. Le rotor tourne un peu moins vite que le champ :</p>'
+    + '<div class="formula">g = (Ω<sub>s</sub> − Ω) / Ω<sub>s</sub></div><p>Le glissement nominal vaut quelques pour cent. La caractéristique C<sub>em</sub>(g) présente un couple de démarrage (g = 1), un couple maximal (g = g<sub>m</sub>) et s’annule au synchronisme (g = 0). Machine robuste et peu coûteuse, la plus répandue dans l’industrie ; sa vitesse se règle par un variateur à U/f constant.</p>' },
+  { id: 'pas', t: 'Moteur pas à pas', h: '<p>Chaque impulsion de commande modifie l’alimentation des phases ; le rotor s’aligne sur le nouveau champ et tourne d’un angle α (pas entier α = 90°/Z<sub>r</sub>, demi-pas α = 45°/Z<sub>r</sub> pour ce modèle).</p>'
+    + '<div class="formula">n = α · f<sub>pas</sub> / 6 &nbsp;&nbsp; (n en tr/min, α en degrés, f<sub>pas</sub> en pas/s)</div>'
+    + '<p>Commandé en <b>boucle ouverte</b>, il positionne sans capteur. Si la fréquence ou la charge est trop grande, il perd des pas sans que la commande le sache. Après chaque pas, le rotor oscille avant de se stabiliser.</p>' },
+  { id: 'brushless', t: 'Moteur brushless', h: '<p>C’est une machine synchrone à aimants <b>autopilotée</b> : trois capteurs à effet Hall repèrent la position du rotor (6 secteurs de 60° électriques) ; un onduleur alimente deux phases à la fois selon le secteur (commutation à 120°).</p>'
+    + '<p>Le champ du stator reste voisin de la quadrature avec celui du rotor : C<sub>em</sub> = K<sub>t</sub>·I, sans décrochage, et Ω ≈ (U − R·I)/K<sub>e</sub> comme une MCC, mais sans balais ni collecteur (pas d’usure, meilleur refroidissement).</p>' },
+  { id: 'choix', t: 'Comparer et choisir', h: '<table class="ctable"><thead><tr><th>Moteur</th><th>Réglage de la vitesse</th><th>Points forts</th><th>Limites</th></tr></thead><tbody>'
+    + '<tr><td>MCC</td><td>tension</td><td>commande simple, couple au démarrage</td><td>balais et collecteur (usure)</td></tr>'
+    + '<tr><td>Synchrone</td><td>fréquence</td><td>vitesse imposée, bon rendement</td><td>décrochage, démarrage par variateur</td></tr>'
+    + '<tr><td>Asynchrone</td><td>fréquence (U/f)</td><td>robuste, peu coûteux</td><td>vitesse dépend de la charge</td></tr>'
+    + '<tr><td>Pas à pas</td><td>fréquence des pas</td><td>positionnement en boucle ouverte</td><td>perte de pas, vibrations</td></tr>'
+    + '<tr><td>Brushless</td><td>tension (onduleur)</td><td>sans usure, compact, performant</td><td>électronique de commande</td></tr></tbody></table>' }
+];
+const QUIZ = [
+  qa('MCC : U = 12 V, R = 2 Ω, E = 10 V en régime établi. Le courant vaut :', ['1 A', '5 A', '6 A', '11 A'], 0, 'I = (U − E)/R = 2/2 = 1 A.'),
+  qa('Si l’on double le courant d’une MCC à flux constant, le couple :', ['est divisé par 2', 'double', 'est inchangé', 'quadruple'], 1, 'C<sub>em</sub> = KΦ·I.'),
+  qa('Une machine synchrone à 3 paires de pôles alimentée en 60 Hz tourne à :', ['1 200 tr/min', '1 800 tr/min', '3 600 tr/min', '20 tr/min'], 0, 'n = 60·f/p = 3 600/3 = 1 200 tr/min.'),
+  qa('Le glissement d’une machine asynchrone à vide est :', ['proche de 0', 'égal à 1', 'négatif', 'de 50 %'], 0, 'À vide le rotor tourne presque au synchronisme.'),
+  qa('Au démarrage d’une machine asynchrone, le glissement vaut :', ['0', '1', '0,05', 'il n’est pas défini'], 1, 'Ω = 0 donne g = (Ω<sub>s</sub> − 0)/Ω<sub>s</sub> = 1.'),
+  qa('Un moteur pas à pas de 1,8° par pas fait un tour en :', ['100 pas', '180 pas', '200 pas', '360 pas'], 2, '360/1,8 = 200 pas.'),
+  qa('Lequel de ces moteurs n’a pas de collecteur mais se pilote comme une MCC ?', ['asynchrone', 'pas à pas', 'brushless', 'synchrone sur le réseau'], 2, 'Le brushless remplace le collecteur par une commutation électronique.'),
+  qa('Lequel de ces moteurs a une vitesse indépendante de la charge (tant qu’il ne décroche pas) ?', ['MCC', 'asynchrone', 'synchrone', 'aucun'], 2, 'Le rotor de la machine synchrone tourne au synchronisme.')
+];
+
+/* ===================== CHARTE COMMUNE SII — moteur des pages =====================
+   La page définit PAGE, WORKSHOPS, ACT, COURSE et QUIZ ; ce moteur gère le bandeau
+   (Catalogue, Activité, Cours, Quiz, Aide, thème), les ateliers, le panneau Activité,
+   la vue Cours et la vue Quiz. */
+const $ = s => document.querySelector(s);
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  if (attrs) for (const k in attrs) {
+    const v = attrs[k];
+    if (v == null || v === false) continue;
+    if (k === 'html') e.innerHTML = v;
+    else if (k.startsWith('on') && typeof v === 'function') e.addEventListener(k.slice(2), v);
+    else if (k === 'class') e.className = v;
+    else if (v === true) e.setAttribute(k, '');
+    else e.setAttribute(k, v);
+  }
+  kids.flat(Infinity).forEach(c => { if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(String(c))); });
+  return e;
+}
+function isSmall() { try { return window.matchMedia('(max-width:820px)').matches; } catch (e) { return false; } }
+function lsGet(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* stockage indisponible */ } }
+function cssVar(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.tm); toast.tm = setTimeout(() => { t.hidden = true; }, 2200); }
+
+/* ---- thème clair / sombre (choix mémorisé pour tout le site) ---- */
+const THEME_KEY = 'sii-theme';
+function themeCur() { return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'; }
+function themeSet(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  try { localStorage.setItem(THEME_KEY, t); } catch (e) { /* stockage indisponible */ }
+  const b = $('#bTheme');
+  if (b) { b.setAttribute('aria-pressed', t === 'dark' ? 'true' : 'false'); b.title = t === 'dark' ? 'Passer en thème clair' : 'Passer en thème sombre'; }
+  window.dispatchEvent(new Event('themechange'));
+}
+
+/* ---- ateliers ---- */
+const UI = { cur: WORKSHOPS[0].id };
+const AS = { key: WORKSHOPS[0].id, tab: 'steps', open: false, st: lsGet(PAGE.key + '-act', {}), arm: null };
+const CS = { open: false, id: COURSE[0].id };
+const QS = { open: false, st: lsGet(PAGE.key + '-quiz', { a: {}, checked: false, shown: false }) };
+function wsById(id) { return WORKSHOPS.find(w => w.id === id) || WORKSHOPS[0]; }
+function renderSeg() {
+  const seg = $('#wsSeg'); seg.innerHTML = '';
+  WORKSHOPS.forEach((w, i) => seg.append(h('button', { type: 'button', role: 'tab', 'aria-pressed': w.id === UI.cur ? 'true' : 'false', 'aria-selected': w.id === UI.cur ? 'true' : 'false', onclick: () => gotoWs(w.id) }, (i + 1) + '. ' + w.title)));
+}
+function mountWs() {
+  const w = wsById(UI.cur), root = $('#ws');
+  $('#hint').textContent = w.hint;
+  root.querySelectorAll(':scope > .keep').forEach(k => $('#hold').append(k));   /* simulateurs persistants : mis de côté, jamais détruits */
+  root.innerHTML = '';
+  w.mount(root);
+  const sc = $('#scroller'); if (sc) sc.scrollTop = 0;
+}
+function gotoWs(id) {
+  const old = wsById(UI.cur); if (old.leave) old.leave();
+  closeViews();
+  UI.cur = id; AS.key = id; AS.tab = 'steps';
+  renderSeg(); mountWs(); renderAct();
+}
+/* une seule vue plein écran à la fois : Cours ou Quiz */
+function closeViews() { if (CS.open) { CS.open = false; renderCourse(); } if (QS.open) { QS.open = false; renderQuiz(); } }
+
+/* ---- QCM partagé (Activité et Quiz) ---- */
+function qcmBlock(list, s, save, rerender, tags) {
+  const frag = h('div'), show = s.checked || s.shown, n = list.length;
+  list.forEach((q, i) => {
+    const fs = h('fieldset', { class: 'q' }, h('legend', null, (i + 1) + '. ', h('span', { html: q.q }), tags && q.c ? h('span', { class: 'qtag' }, q.c) : null));
+    q.o.forEach((o, j) => {
+      const good = show && j === q.a, bad = s.checked && !s.shown && s.a[i] === j && j !== q.a;
+      const inp = h('input', { type: 'radio', name: (tags ? 'qz' : 'qa') + i, checked: show && s.shown ? j === q.a : s.a[i] === j, disabled: show });
+      inp.addEventListener('change', () => { s.a[i] = j; save(); rerender(); });
+      fs.append(h('label', { class: 'opt' + (good ? ' good' : '') + (bad ? ' bad' : '') }, inp, h('span', { html: o + (good ? '  ✓' : '') + (bad ? '  ✗' : '') })));
+    });
+    if (show) { const miss = s.a[i] == null && !s.shown; fs.append(h('p', { class: 'why', html: (miss ? 'Sans réponse. ' : '') + q.w })); }
+    frag.append(fs);
+  });
+  const done = Object.keys(s.a).length, score = list.filter((q, i) => s.a[i] === q.a).length;
+  frag.append(h('p', { class: 'small' }, s.shown ? 'Réponses affichées.' : s.checked ? '' : done + ' réponse(s) sur ' + n + '.'));
+  if (s.checked && !s.shown) frag.append(h('p', { class: 'score' }, 'Score : ' + score + ' / ' + n));
+  const row = h('div', { class: 'files' });
+  if (!show) row.append(h('button', { class: 'btn pri', type: 'button', onclick: () => { s.checked = true; save(); rerender(); } }, 'Corriger'));
+  row.append(h('button', { class: 'btn', type: 'button', onclick: () => { s.shown = true; save(); rerender(); } }, 'Afficher les réponses'));
+  if (show) row.append(h('button', { class: 'btn', type: 'button', onclick: () => { s.a = {}; s.checked = false; s.shown = false; save(); rerender(); } }, 'Recommencer'));
+  frag.append(row);
+  return frag;
+}
+
+/* ---- panneau Activité ---- */
+function actSave() { lsSet(PAGE.key + '-act', AS.st); }
+function actState() { return AS.st[AS.key] || (AS.st[AS.key] = { a: {}, checked: false, shown: false }); }
+function renderAct() {
+  const box = $('#act'), btn = $('#bAct');
+  btn.setAttribute('aria-pressed', AS.open ? 'true' : 'false'); btn.classList.toggle('pri', AS.open);
+  box.hidden = !AS.open;
+  if (!AS.open) { box.innerHTML = ''; return; }
+  const oldB = box.querySelector('.pbody'), tag = AS.key + '|' + AS.tab, keep = oldB && box.dataset.k === tag ? oldB.scrollTop : 0;
+  box.dataset.k = tag; box.innerHTML = '';
+  const a = ACT[AS.key];
+  const close = h('button', { class: 'btn sm', type: 'button', onclick: () => { AS.open = false; renderAct(); } }, 'Fermer');
+  box.append(h('div', { class: 'phead' }, h('b', null, 'Activité'), h('span', { class: 'sub' }, a.title), close));
+  box.append(h('div', { class: 'tabs', role: 'tablist' },
+    h('button', { type: 'button', role: 'tab', 'aria-selected': AS.tab === 'steps' ? 'true' : 'false', onclick: () => { AS.tab = 'steps'; renderAct(); } }, 'Consignes'),
+    h('button', { type: 'button', role: 'tab', 'aria-selected': AS.tab === 'qcm' ? 'true' : 'false', onclick: () => { AS.tab = 'qcm'; renderAct(); } }, 'Questions (' + a.qcm.length + ')')));
+  const body = h('div', { class: 'pbody' });
+  if (AS.tab === 'steps') {
+    body.append(h('p', { class: 'small' }, a.level + ' · environ ' + a.time), h('div', { class: 'goal' }, h('b', null, 'Objectif. '), h('span', { html: a.goal })));
+    body.append(h('ol', { class: 'steps' }, a.steps.map(s => h('li', { html: s }))));
+    if (a.defi) body.append(h('div', { class: 'defi' }, h('b', null, 'Défi'), h('p', { html: a.defi.q }), h('details', null, h('summary', null, 'Voir la réponse'), h('p', { html: a.defi.a }))));
+    if (a.course) body.append(h('p', null, h('button', { class: 'btn', type: 'button', onclick: () => openCourse(a.course) }, 'Voir le cours : ' + courseSection(a.course).t)));
+    body.append(h('p', null, h('button', { class: 'btn', type: 'button', onclick: ev => {
+      const b = ev.currentTarget;
+      if (!AS.arm) { b.textContent = 'Confirmer ? Les réglages seront effacés'; AS.arm = setTimeout(() => { b.textContent = 'Recommencer l’atelier'; AS.arm = null; }, 3500); return; }
+      clearTimeout(AS.arm); AS.arm = null; const w = wsById(UI.cur); if (w.reset) w.reset(); mountWs(); renderAct(); } }, 'Recommencer l’atelier')));
+    body.append(h('p', null, h('button', { class: 'btn pri', type: 'button', onclick: () => { AS.tab = 'qcm'; renderAct(); } }, 'Passer aux questions')));
+  } else body.append(qcmBlock(a.qcm, actState(), actSave, renderAct, false));
+  box.append(body); body.scrollTop = keep;
+}
+
+/* ---- vue Cours ---- */
+function courseSection(id) { return COURSE.find(s => s.id === id) || COURSE[0]; }
+function renderCourse() {
+  const box = $('#course'), btn = $('#bCourse');
+  btn.setAttribute('aria-pressed', CS.open ? 'true' : 'false'); btn.classList.toggle('pri', CS.open);
+  box.hidden = !CS.open; syncWork();
+  if (!CS.open) { box.innerHTML = ''; return; }
+  box.innerHTML = '';
+  const cur = courseSection(CS.id), idx = COURSE.indexOf(cur), go = id => { CS.id = id; renderCourse(); };
+  const nav = h('nav', { class: 'ctoc', 'aria-label': 'Sommaire du cours' }, COURSE.map((s, i) => h('button', { type: 'button', class: s.id === cur.id ? 'on' : '', 'aria-current': s.id === cur.id ? 'true' : 'false', onclick: () => go(s.id) }, (i + 1) + '. ' + s.t)));
+  const sel = h('select', { class: 'ctoc-sel', 'aria-label': 'Choisir une section', onchange: e => go(e.target.value) }, COURSE.map((s, i) => h('option', { value: s.id, selected: s.id === cur.id }, (i + 1) + '. ' + s.t)));
+  const art = h('article', { class: 'cbody' });
+  art.append(h('p', { class: 'ckick' }, 'Cours · section ' + (idx + 1) + ' sur ' + COURSE.length), h('h2', null, cur.t), h('div', { html: cur.h }));
+  art.append(h('div', { class: 'cpn' },
+    idx > 0 ? h('button', { class: 'btn', type: 'button', onclick: () => go(COURSE[idx - 1].id) }, '← ' + COURSE[idx - 1].t) : h('span'),
+    idx < COURSE.length - 1 ? h('button', { class: 'btn pri', type: 'button', onclick: () => go(COURSE[idx + 1].id) }, COURSE[idx + 1].t + ' →') : h('span')));
+  box.append(h('div', { class: 'ctop' }, h('b', null, PAGE.courseTitle), h('button', { class: 'btn pri sm', type: 'button', onclick: () => { CS.open = false; renderCourse(); } }, 'Retour à l’atelier')),
+    sel, h('div', { class: 'cwrap' }, nav, art));
+  if (cur.after) cur.after(art);
+}
+function openCourse(id) { if (QS.open) { QS.open = false; renderQuiz(); } if (id) CS.id = id; CS.open = true; renderCourse(); }
+
+/* ---- vue Quiz (QCM de synthèse de la page) ---- */
+function quizSave() { lsSet(PAGE.key + '-quiz', QS.st); }
+function renderQuiz() {
+  const box = $('#quiz'), btn = $('#bQuiz');
+  btn.setAttribute('aria-pressed', QS.open ? 'true' : 'false'); btn.classList.toggle('pri', QS.open);
+  box.hidden = !QS.open; syncWork();
+  if (!QS.open) { box.innerHTML = ''; return; }
+  const keep = box.querySelector('.qwrap') ? box.querySelector('.qwrap').scrollTop : 0;
+  box.innerHTML = '';
+  const body = h('div', { class: 'qbody' }, h('p', { class: 'ckick' }, 'Quiz de synthèse · ' + QUIZ.length + ' questions'), h('h2', null, PAGE.quizTitle || 'Quiz'),
+    PAGE.quizIntro ? h('p', { class: 'small', html: PAGE.quizIntro }) : null);
+  body.append(qcmBlock(QUIZ, QS.st, quizSave, renderQuiz, true));
+  const wrap = h('div', { class: 'qwrap' }, body);
+  box.append(h('div', { class: 'ctop' }, h('b', null, 'Quiz'), h('button', { class: 'btn pri sm', type: 'button', onclick: () => { QS.open = false; renderQuiz(); } }, 'Retour à l’atelier')), wrap);
+  wrap.scrollTop = keep;
+}
+function syncWork() {
+  const full = CS.open || QS.open;
+  $('#work').hidden = full; $('#modes').hidden = full;
+  if (!full) { const w = wsById(UI.cur); if (w.show) w.show(); }
+}
+
+/* ---- aide ---- */
+function closeDlg() { $('#dlg').hidden = true; $('#dlg').innerHTML = ''; }
+function openDlg(title, body) {
+  const d = $('#dlg'); d.innerHTML = ''; d.hidden = false;
+  d.append(h('div', { class: 'dlgbox', role: 'dialog', 'aria-label': title }, h('header', null, h('b', null, title), h('button', { class: 'btn sm', type: 'button', onclick: closeDlg }, 'Fermer')), h('div', { class: 'dbody' }, body)));
+  d.onclick = ev => { if (ev.target === d) closeDlg(); };
+}
+const HELP_COMMON = '<h3>Utilisation</h3><ul><li>Choisissez un atelier dans la barre sous le titre.</li>'
+  + '<li><b>Activité</b> : consignes guidées, un défi et quelques questions corrigées pour l’atelier en cours.</li>'
+  + '<li><b>Cours</b> : le cours complet, section par section.</li>'
+  + '<li><b>Quiz</b> : un QCM de synthèse sur toute la page, avec correction.</li>'
+  + '<li>Le bouton ☾ / ☀ bascule entre thème clair et thème sombre ; <b>← Catalogue</b> ramène à la liste de toutes les pages.</li></ul>'
+  + '<h3>Vos données</h3><p>Vos réponses et le thème choisi sont mémorisés dans ce navigateur uniquement.</p>';
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#dlg').hidden) closeDlg(); });
+$('#bAct').addEventListener('click', () => { closeViews(); AS.open = !AS.open; renderAct(); });
+$('#bCourse').addEventListener('click', () => { if (CS.open) { CS.open = false; renderCourse(); } else openCourse(); });
+$('#bQuiz').addEventListener('click', () => { if (CS.open) { CS.open = false; renderCourse(); } QS.open = !QS.open; renderQuiz(); });
+$('#bHelp').addEventListener('click', () => openDlg('Aide', h('div', { html: PAGE.help + HELP_COMMON })));
+$('#bTheme').addEventListener('click', () => themeSet(themeCur() === 'dark' ? 'light' : 'dark'));
+(function init() { themeSet(themeCur()); AS.open = !isSmall(); renderSeg(); mountWs(); renderAct(); renderCourse(); renderQuiz(); })();
+
+</script>
+</body>
+</html>
