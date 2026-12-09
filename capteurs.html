@@ -1,0 +1,2113 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Atelier Capteurs — SLCI · CPGE</title>
+<meta name="description" content="Trois capteurs de position angulaire en onglets : potentiomètre rotatif, codeur incrémental et codeur absolu. Simulateurs, activités guidées, cours et quiz corrigé.">
+<script>(function(){try{var t=localStorage.getItem('sii-theme');if(t==='dark'||(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+
+/* Mise en page : barre d'outils en haut, onglets d'ateliers, zone de travail blanche, panneau Activité à droite (feuille basse sur téléphone), vue Cours avec sommaire. */
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{
+  --font-ui:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
+  --font-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  --bg:#ffffff;--bar:#eeeeee;--panel:#ffffff;--panel2:#f1f3f6;--field:#ffffff;--line:#b9bfc7;
+  --fg:#111111;--muted:#5a6068;--accent:#2e6da4;--accent-fg:#ffffff;--accent-soft:#dcebf8;--accent-ink:#1b4a76;--run:#2e8b3a;
+  --node-stroke:#33475b;
+  --ok:#1e7a2e;--warn:#9a5b00;--bad:#c0281f;--violet:#7b4fc2;
+  color-scheme:light;
+}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 var(--font-ui)}
+button,input,select,textarea{font:inherit;color:inherit}
+.inner{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+#app{height:100%;display:flex;flex-direction:column;min-height:0}
+.band{background:var(--bar);border-bottom:1px solid var(--line);flex:none}
+.row{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;padding-block:7px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:16px;letter-spacing:.01em}
+.brand small{font-weight:400;color:var(--muted);font-size:13px}
+.files{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.btn{font-weight:500;font-size:13px;padding:6px 11px;border:1px solid var(--line);background:var(--panel);border-radius:7px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.pri{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.btn.sm{padding:3px 8px;font-size:12px}
+:is(button,input,select,textarea,summary):focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;background:var(--panel);max-width:100%;overflow-x:auto}
+.seg button{border:0;background:transparent;padding:7px 14px;font-weight:500;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg)}
+.work{flex:1;min-height:0;display:flex;gap:10px;padding-block:10px}
+#stage{flex:1;min-width:0;position:relative;border:1px solid var(--line);border-radius:10px;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+#hint{flex:none;padding:6px 12px;font-size:12.5px;color:var(--muted);border-bottom:1px solid var(--line);background:var(--bar)}
+#scroller{flex:1;min-height:0;overflow:auto}
+.phead{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line);flex:none}
+.phead b{font-size:15px}
+.phead .sub{color:var(--muted);font-size:12.5px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tabs{display:flex;gap:2px;padding:6px 8px 0;border-bottom:1px solid var(--line);overflow-x:auto;flex:none}
+.tabs button{border:0;border-bottom:2px solid transparent;background:transparent;padding:6px 10px;font-weight:500;font-size:13px;cursor:pointer;white-space:nowrap;color:var(--muted)}
+.tabs button[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--accent)}
+.pbody{overflow:auto;padding:12px;flex:1;min-height:0}
+.fld{display:flex;flex-direction:column;gap:3px;margin-bottom:9px;font-size:12.5px;color:var(--muted)}
+input[type=text],input[type=number],textarea,select{width:100%;background:var(--field);border:1px solid var(--line);border-radius:6px;padding:5px 8px;color:var(--fg)}
+input[type=range]{width:100%;padding:0;accent-color:var(--accent)}
+.mono{font-family:var(--font-mono);font-size:12.5px}
+.small{font-size:12px;color:var(--muted);margin:0 0 9px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:13px;z-index:60;max-width:90vw}
+#dlg{position:fixed;inset:0;background:rgba(10,16,22,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.dlgbox{background:var(--panel);border:1px solid var(--line);border-radius:12px;width:min(640px,100%);max-height:88%;display:flex;flex-direction:column}
+.dlgbox header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.dlgbox header b{font-size:16px}
+.dlgbox .dbody{padding:14px 16px;overflow:auto}
+.dlgbox h3{margin:14px 0 4px;font-size:14px}.dlgbox p,.dlgbox li{margin:4px 0;font-size:13.5px}
+#act{flex:none;width:clamp(280px,24vw,340px);display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;background:var(--panel);min-height:0;max-height:100%}
+#act .pbody{font-size:13.5px}
+.goal{background:var(--accent-soft);color:var(--accent-ink);border-radius:8px;padding:8px 10px;margin:0 0 10px}
+.steps{margin:0 0 10px;padding-left:20px}.steps li{margin-bottom:9px}
+.defi{border:1px dashed var(--accent);border-radius:8px;padding:8px 10px;margin:0 0 12px}.defi p{margin:6px 0}
+.defi summary{cursor:pointer;font-weight:500;color:var(--accent-ink)}
+fieldset.q{border:1px solid var(--line);border-radius:8px;padding:8px 10px 6px;margin:0 0 10px;min-width:0}
+fieldset.q legend{font-weight:600;padding:0 4px;max-width:100%}
+.opt{display:flex;gap:8px;align-items:flex-start;padding:4px 6px;border-radius:6px;cursor:pointer}
+.opt input{margin-top:3px;width:auto;flex:none}
+.opt.good{background:rgba(30,122,46,.15)}.opt.bad{background:rgba(192,40,31,.15)}
+.why{font-size:12.5px;color:var(--muted);margin:6px 4px 2px}
+.score{font-weight:600;font-size:15px;margin:4px 0 8px}
+/* cours */
+#course{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--bg)}
+.ctop,.cwrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.ctop{flex:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding-block:8px;border-bottom:1px solid var(--line);background:var(--bar)}
+.cwrap{flex:1;min-height:0;display:flex;gap:28px;padding-block:14px}
+.ctoc{flex:none;width:250px;overflow:auto;display:flex;flex-direction:column;gap:1px}
+.ctoc button{display:block;width:100%;text-align:left;padding:6px 10px;border:0;border-left:3px solid transparent;background:transparent;cursor:pointer;font-size:13.5px}
+.ctoc button:hover{background:var(--panel2)}
+.ctoc button.on{border-left-color:var(--accent);background:var(--accent-soft);color:var(--accent-ink);font-weight:600}
+.ctoc-sel{display:none;margin:8px max(16px,env(safe-area-inset-left,0px)) 0;width:auto}
+.cbody{flex:1;min-width:0;overflow:auto;max-width:860px;padding-right:6px}
+.ckick{color:var(--muted);font-size:12.5px;margin:0}
+.cbody h2{font-size:26px;margin:2px 0 12px;text-wrap:balance}
+.cbody h3{font-size:16.5px;margin:22px 0 6px}
+.cbody p,.cbody li{font-size:14.5px;line-height:1.6}
+.cbody ul,.cbody ol{padding-left:22px}.cbody li{margin-bottom:4px}
+.cbody table{display:block;overflow-x:auto;max-width:100%}
+.ctable{border-collapse:collapse;font-size:13.5px;margin:8px 0 12px}
+.ctable th,.ctable td{border:1px solid var(--line);padding:5px 9px;text-align:left;vertical-align:top}
+.ctable th{background:var(--panel2);font-weight:600}
+.retain{background:var(--accent-soft);color:var(--accent-ink);border-radius:8px;padding:9px 12px;margin:16px 0 6px;font-size:14px}
+.formula{background:var(--panel2);border-left:3px solid var(--accent);padding:8px 12px;margin:8px 0;font-size:15px;overflow-x:auto}
+pre.code{font:12.5px/1.55 var(--font-mono);margin:8px 0;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;overflow-x:auto;white-space:pre}
+.gloss{display:grid;grid-template-columns:max-content 1fr;gap:5px 18px;font-size:14px}.gloss dt{font-weight:600}.gloss dd{margin:0}
+.cpn{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:24px 0 32px}
+/* ateliers */
+#ws{padding:16px max(16px,env(safe-area-inset-left,0px)) 30px;max-width:980px}
+#ws h2{font-size:24px;margin:0 0 8px;text-wrap:balance}
+#ws h3{font-size:16.5px;margin:24px 0 6px}
+#ws p,#ws li{font-size:14.5px;line-height:1.55}
+#ws .small{font-size:12.5px}
+.opts{display:flex;gap:10px 18px;flex-wrap:wrap;align-items:flex-end;margin:6px 0 10px}.opts .fld{margin:0}
+.opts input[type=range]{width:200px;max-width:100%}
+.opts input[type=text]{font-family:var(--font-mono);min-width:240px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:4px 11px;font-size:13px;cursor:pointer}
+.chip:hover{border-color:var(--accent)}.chip.on{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.gstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}
+.stat{border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--panel);display:flex;flex-direction:column;gap:2px;min-width:0}
+.stat span{font-size:12px;color:var(--muted)}.stat b{font-size:14px;font-family:var(--font-mono);overflow-wrap:anywhere}
+.verdict{border-radius:8px;padding:9px 12px;margin:10px 0;font-size:14px;background:var(--panel2);border:1px solid var(--line)}
+.verdict.yes{background:rgba(30,122,46,.15);border-color:var(--ok)}.verdict.no{background:rgba(192,40,31,.13);border-color:var(--bad)}.verdict.warn{background:rgba(154,91,0,.13);border-color:var(--warn)}
+.dwrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;margin:8px 0}
+.dt{border-collapse:collapse;width:100%;font-size:13.5px}
+.dt th,.dt td{padding:5px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.dt thead th{background:var(--panel2);font-weight:600}
+.dt td.m{font-family:var(--font-mono);font-size:12.5px}
+.dt tr:last-child td{border-bottom:0}
+@media (max-width:820px){
+  .ctoc{display:none}.ctoc-sel{display:block}.cwrap{padding-top:8px}.cbody{padding-right:0}.gloss{grid-template-columns:1fr}.gloss dd{margin-bottom:6px}
+  #act{position:fixed;left:0;right:0;bottom:0;width:auto;height:70%;max-height:none;border-radius:14px 14px 0 0;z-index:35;box-shadow:0 -8px 30px rgba(0,0,0,.28);padding-bottom:env(safe-area-inset-bottom,0px)}
+  .work{flex-direction:column;gap:8px}
+}
+@media (prefers-reduced-motion:no-preference){.btn{transition:border-color .12s,background .12s}}
+/* --- charte commune SII : thème sombre, lien catalogue, vue Quiz, tracés --- */
+[data-theme="dark"]{
+  --bg:#14181d;--bar:#1d232a;--panel:#1a2026;--panel2:#232a32;--field:#11161b;--line:#3a434d;
+  --fg:#e8ebee;--muted:#9aa4ae;--accent:#5b9bd5;--accent-fg:#0d1620;--accent-soft:#1f3347;--accent-ink:#a9cdf0;--run:#5fbf6a;
+  --node-stroke:#a9b6c4;
+  --ok:#5fbf6a;--warn:#e0a040;--bad:#ef6b61;--violet:#b08cf0;
+  color-scheme:dark;
+}
+.spacer{flex:1}
+a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
+.btn.icon{padding:5px 8px;line-height:0}
+.btn.icon svg{width:16px;height:16px}
+#quiz{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--bg)}
+.qwrap{flex:1;min-height:0;overflow:auto;padding:14px max(16px,env(safe-area-inset-left,0px)) 30px}
+.qbody{max-width:860px}
+.qbody h2{font-size:24px;margin:2px 0 6px}
+.qbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 14px}
+.qtag{font:500 11.5px var(--font-mono);color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:1px 6px;margin-left:6px;white-space:nowrap}
+.plot{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:8px;margin:8px 0}
+.plot canvas{display:block;width:100%;height:320px}
+.leg{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:2px 2px 6px}
+.leg i{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:middle;margin-right:5px}
+.leg i.dash{border-top-style:dashed}
+.leg i.dot{width:8px;height:8px;border:0;border-radius:50%;vertical-align:0}
+.twocol{display:grid;grid-template-columns:minmax(250px,320px) 1fr;gap:16px;align-items:start}
+.twocol>.panelbox{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel)}
+.panelbox h3{margin:2px 0 8px!important;font-size:14.5px!important}
+.chk{display:flex;gap:7px;align-items:flex-start;font-size:13px;margin:5px 0;cursor:pointer}
+.chk input{margin-top:3px}
+@media (max-width:820px){.twocol{grid-template-columns:1fr}.plot canvas{height:260px}.files .btn{padding:5px 8px}.brand small{display:block}}
+
+/* --- propre à cette page --- */
+.sim{
+  --bg:#e8ecf0; --panel:#f6f8fa; --ink:#16202a; --muted:#5a6672; --line:#cbd3db; --grid:#dde3e9;
+  --disk:#2c3642; --body:#46515d; --bl:40%;
+  --a:#1b66e0; --b:#e06a00; --k:#0b8a66; --rev:#c2255c; --beam:#f5c400; --acc:#1b66e0;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+[data-theme="dark"] .sim{
+    --bg:#11161c; --panel:#192027; --ink:#e6ebf0; --muted:#9aa7b4; --line:#2d3843; --grid:#26303a;
+    --disk:#556372; --body:#7a8998; --bl:66%;
+    --a:#6ea8ff; --b:#ffa04d; --k:#3ed3a3; --rev:#ff6b9a; --beam:#ffd84d; --acc:#6ea8ff;
+    color-scheme:dark;
+  }
+[data-theme="dark"] .sim{
+  --bg:#11161c; --panel:#192027; --ink:#e6ebf0; --muted:#9aa7b4; --line:#2d3843; --grid:#26303a;
+  --disk:#556372; --body:#7a8998; --bl:66%;
+  --a:#6ea8ff; --b:#ffa04d; --k:#3ed3a3; --rev:#ff6b9a; --beam:#ffd84d; --acc:#6ea8ff;
+  color-scheme:dark;
+}
+.sim *, .sim{box-sizing:border-box}
+.sim{
+  background:var(--bg); color:var(--ink); font:15px/1.5 var(--sans);
+  padding-block:20px 32px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+.sim .wrap{max-width:1200px;margin:0 auto}
+.sim .top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px 28px;flex-wrap:wrap}
+.sim .top>div:first-child{min-width:0;flex:1 1 360px}
+.sim header h1{font-size:1.7rem;line-height:1.15;margin:0 0 6px;font-weight:600;letter-spacing:-.01em;text-wrap:balance}
+.sim header p{margin:0;color:var(--muted);max-width:65ch}
+.sim .themes{width:250px;max-width:100%}
+.sim .layout{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:16px;margin-top:18px;align-items:start}
+@media (max-width:900px){.sim .layout{grid-template-columns:minmax(0,1fr)}}
+.sim .col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.sim .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;min-width:0}
+.sim h2{font-size:.76rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:0 0 4px;font-weight:600}
+.sim .sub{margin:0 0 10px;font-size:.88rem;color:var(--muted);max-width:70ch}
+.sim canvas{display:block;width:100%}
+/* Potentiomètre */
+.sim.s-pot #pot-dial{aspect-ratio:1/1.15;max-width:460px;margin:0 auto;cursor:grab;touch-action:none}
+.sim.s-pot #pot-dial:active{cursor:grabbing}
+.sim.s-pot #pot-schem{height:380px}
+.sim.s-pot #pot-char{height:250px}
+.sim.s-pot .wires{display:flex;align-items:center;gap:14px;margin-top:12px;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.sim.s-pot .wires-pic{display:flex;align-items:flex-end;gap:6px;flex:none}
+.sim.s-pot .wires .w{display:block;width:7px;height:34px;border-radius:2px}
+.sim.s-pot .wires .wa{background:var(--a)}
+.sim.s-pot .wires .ww{background:var(--ink);height:42px}
+.sim.s-pot .wires .wb{background:var(--b)}
+.sim.s-pot .wires p{margin:0;font-size:.86rem;color:var(--muted);min-width:0}
+.sim.s-pot .wires strong{display:block;font-size:1.06rem;line-height:1.3;color:var(--ink);font-weight:600;margin-bottom:2px}
+.sim.s-pot .seg input:focus-visible+label{outline:2px solid var(--a);outline-offset:-3px}
+.sim.s-pot button:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+.sim.s-pot button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.sim.s-pot .tile.ta{border-color:var(--a)}
+.sim.s-pot .tile.tb{border-color:var(--b)}
+.sim.s-pot .dot.a{background:var(--a)}
+.sim.s-pot .dot.b{background:var(--b)}
+/* Codeur incrémental */
+.sim.s-inc #inc-disk{aspect-ratio:1;max-width:460px;margin:0 auto}
+.sim.s-inc #inc-chrono{height:270px}
+.sim.s-inc #inc-stairs{height:210px}
+.sim.s-inc .seg input:focus-visible+label{outline:2px solid var(--a);outline-offset:-3px}
+.sim.s-inc button:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+.sim.s-inc .toolbar{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;margin:0 0 12px}
+.sim.s-inc .grp{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.sim.s-inc .chk{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:600}
+.sim.s-inc .chk input{width:17px;height:17px;margin:0}
+.sim.s-inc .chk.a{color:var(--a)}
+.sim.s-inc .chk.b{color:var(--b)}
+.sim.s-inc .chk.a input{accent-color:var(--a)}
+.sim.s-inc .chk.b input{accent-color:var(--b)}
+.sim.s-inc .chk.off{opacity:.45;cursor:not-allowed}
+.sim.s-inc .toolbar .seg{min-width:210px}
+.sim.s-inc .zoom{display:grid;gap:2px;flex:1 1 230px;min-width:200px}
+.sim.s-inc .zoom .t{font-size:.88rem;font-weight:500}
+.sim.s-inc .tile.ta{border-color:var(--a)}
+.sim.s-inc .tile.tb{border-color:var(--b)}
+.sim.s-inc .tile .s{font-family:var(--mono);font-size:.78rem;color:var(--muted);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;margin-top:2px}
+.sim.s-inc .dot.a{background:var(--a)}
+.sim.s-inc .dot.b{background:var(--b)}
+.sim.s-inc .dot.r{background:var(--rev)}
+/* Codeur absolu */
+.sim.s-abs #abs-disk{aspect-ratio:1;max-width:460px;margin:0 auto}
+.sim.s-abs #abs-chrono{height:200px}
+.sim.s-abs #abs-pos{height:220px}
+.sim.s-abs .seg input:focus-visible+label{outline:2px solid var(--acc);outline-offset:-3px}
+.sim.s-abs button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.sim.s-abs .toolbar{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;margin:0 0 12px}
+.sim.s-abs .zoom{display:grid;gap:2px;flex:1 1 260px;min-width:200px}
+.sim.s-abs .zoom .t{font-size:.88rem;font-weight:500}
+.sim.s-abs .word{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.sim.s-abs .bit{display:inline-flex;flex-direction:column;align-items:center;font-family:var(--mono);font-weight:600;font-size:1.3rem;line-height:1.2;min-width:34px;padding:4px 6px;border:2px solid currentColor;border-radius:6px}
+.sim.s-abs .bit small{font-size:.65rem;font-weight:500;opacity:.85}
+.sim.s-abs .wordinfo{text-align:center;margin-top:8px;font-family:var(--mono);font-size:.88rem;color:var(--muted)}
+.sim.s-abs .tile.ta{border-color:var(--acc)}
+.sim.s-abs .tile.tr{border-color:var(--rev)}
+.sim.s-abs .tile .l.nowrap{white-space:nowrap;font-size:.7rem;letter-spacing:-.01em}
+.sim.s-abs .tile .v.bad{color:var(--rev)}
+.sim.s-abs .tile.tr .v{min-height:3em;min-height:2lh}
+.sim.s-abs .dot.r{background:var(--rev)}
+.sim.s-abs .dot.m{background:var(--muted)}
+.sim .ctl{display:grid;gap:6px}
+.sim .ctl+.ctl{margin-top:16px}
+.sim .ctl-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.sim .ctl-head .t{font-weight:500}
+.sim output{font-family:var(--mono);font-weight:600;font-variant-numeric:tabular-nums}
+.sim input[type=range]{width:100%;margin:0;height:28px;accent-color:var(--ink)}
+.sim .hint{font-size:.8rem;color:var(--muted);font-family:var(--mono)}
+.sim .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--line);border-radius:8px;overflow:hidden;position:relative}
+.sim .seg input{position:absolute;opacity:0;pointer-events:none}
+.sim .seg label{padding:8px 10px;text-align:center;cursor:pointer;font-size:.9rem;background:var(--panel);border-left:1px solid var(--line)}
+.sim .seg label:first-of-type{border-left:0}
+.sim .seg input:checked+label{background:var(--ink);color:var(--panel)}
+.sim .btns{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.sim button{font:inherit;padding:8px 14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;cursor:pointer}
+.sim button:hover{border-color:var(--muted)}
+.sim .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:12px}
+.sim .tile{border-left:3px solid var(--line);padding:2px 0 2px 10px;min-width:0}
+.sim .tile.tk{border-color:var(--k)}
+.sim .tile .l{font-size:.74rem;color:var(--muted)}
+.sim .tile .v{font-family:var(--mono);font-size:1.12rem;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.sim .legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 0 0;font-size:.82rem;color:var(--muted)}
+.sim .legend span{display:inline-flex;align-items:center;gap:6px}
+.sim .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.sim .dot.k{background:var(--k)}
+.sim .note{margin:10px 0 0;font-size:.86rem;color:var(--muted);max-width:75ch}
+.sim .formulas{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:18px 22px;margin-top:6px}
+.sim .f{border-top:1px solid var(--line);padding-top:10px;min-width:0}
+.sim .f h3{margin:0 0 6px;font-size:.88rem;font-weight:600}
+.sim .math{font-family:Georgia,"Times New Roman",serif;font-size:1.2rem;font-style:italic;overflow-x:auto;padding-bottom:2px}
+.sim .math .u{font-style:normal}
+.sim .frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .2em;line-height:1.15}
+.sim .frac>span:first-child{border-bottom:1px solid currentColor;padding:0 .25em}
+.sim .num{margin-top:4px;font-family:var(--mono);font-size:.82rem;color:var(--muted);overflow-wrap:anywhere}
+.sim .f p{margin:4px 0 0;font-size:.82rem;color:var(--muted)}
+/* simulateur d'origine, encapsulé dans .sim */
+#ws.simws{max-width:none}
+.sim{background:transparent!important;padding:0!important;font-size:14.5px;--acc:var(--accent)}
+#ws .sim h2{font-size:12px;letter-spacing:.06em;margin:0 0 4px}
+#ws .sim h3{font-size:14px;margin:0 0 6px}
+#ws .sim p,#ws .sim li{font-size:inherit;line-height:1.5}
+.sim .layout{margin-top:10px}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="band"><div class="inner row">
+    <div class="brand"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11" fill="none" stroke="var(--accent)" stroke-width="2"/><path d="M13 13V2A11 11 0 0 1 24 13z" fill="var(--accent)"/><path d="M13 13V7A6 6 0 0 1 19 13z" fill="var(--ok)"/></svg><span>Atelier Capteurs <small>SLCI · CPGE</small></span></div>
+    <span class="spacer"></span>
+    <div class="files">
+      <a class="btn" href="https://siicpgeamansur.github.io/" title="Toutes les pages du site">← Catalogue</a>
+      <button class="btn" id="bAct" type="button" aria-pressed="false">Activité</button>
+      <button class="btn" id="bCourse" type="button" aria-pressed="false">Cours</button>
+      <button class="btn" id="bQuiz" type="button" aria-pressed="false">Quiz</button>
+      <button class="btn" id="bHelp" type="button">Aide</button>
+      <button class="btn icon" id="bTheme" type="button" aria-pressed="false" aria-label="Thème sombre"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+    </div>
+  </div></header>
+  <div class="band" id="modes"><div class="inner row"><div class="seg" id="wsSeg" role="tablist" aria-label="Ateliers"></div></div></div>
+  <main class="inner work" id="work">
+    <section id="stage"><div id="hint"></div><div id="scroller"><div id="ws"></div></div></section>
+    <aside id="act" hidden aria-label="Activité"></aside>
+  </main>
+  <section id="course" hidden aria-label="Cours"></section>
+  <section id="quiz" hidden aria-label="Quiz"></section>
+</div>
+<div id="dlg" hidden></div>
+<div id="toast" hidden></div>
+<div id="hold" hidden><div class="wrap sim keep s-pot">
+  
+
+  <div class="layout">
+    <div class="col">
+      <section class="panel" aria-label="Réglages">
+        <h2>Réglages</h2>
+        <div class="ctl">
+          <div class="ctl-head"><label class="t" for="pot-alpha">Angle du curseur <i>α</i></label><output id="pot-alphaOut" for="pot-alpha">90°</output></div>
+          <input type="range" id="pot-alpha" min="0" max="270" step="0.5" value="90">
+          <div class="hint" id="pot-alphaHint"></div>
+        </div>
+        <div class="ctl">
+          <div class="ctl-head"><label class="t" for="pot-aMax">Plage angulaire <i>α</i><sub>max</sub></label><output id="pot-aMaxOut" for="pot-aMax">270°</output></div>
+          <input type="range" id="pot-aMax" min="90" max="330" step="5" value="270">
+          <div class="hint">Course utile de la piste résistive.</div>
+        </div>
+        <div class="ctl">
+          <div class="ctl-head"><label class="t" for="pot-Ve">Tension d'entrée <i>V</i><sub>e</sub> (entre A et B)</label><output id="pot-VeOut" for="pot-Ve">5,0 V</output></div>
+          <input type="range" id="pot-Ve" min="1" max="24" step="0.5" value="5">
+        </div>
+        <div class="ctl">
+          <div class="ctl-head"><label class="t" for="pot-R">Résistance totale <i>R</i> = R1 + R2</label><output id="pot-ROut" for="pot-R">10 kΩ</output></div>
+          <input type="range" id="pot-R" min="0" max="6" step="1" value="3">
+          <div class="hint">Valeurs usuelles : 1 · 2,2 · 4,7 · 10 · 22 · 47 · 100 kΩ.</div>
+        </div>
+        <div class="btns">
+          <button type="button" id="pot-sweep" aria-pressed="false">Balayage automatique</button>
+        </div>
+      </section>
+
+      <section class="panel" aria-label="Potentiomètre rotatif à trois pattes">
+        <h2>Le composant et ses trois pattes</h2>
+        <p class="sub">Faites tourner le curseur à la souris ou au doigt. La piste résistive relie les pattes A et B. En bleu, R1 va de A au curseur. En orange, R2 va du curseur à B. L'angle α se compte depuis B.</p>
+        <canvas id="pot-dial" role="img" aria-label="Potentiomètre rotatif vu de dessus avec ses trois pattes A, W et B : la piste résistive est partagée en R1 et R2 par le curseur"></canvas>
+        <div class="wires" role="note">
+          <div class="wires-pic" aria-hidden="true"><i class="w wa"></i><i class="w ww"></i><i class="w wb"></i></div>
+          <p><strong>Trois fils = potentiomètre rotatif</strong>A et B aux deux extrémités de la piste, W sur le curseur.</p>
+        </div>
+      </section>
+    </div>
+
+    <div class="col">
+      <section class="panel" aria-label="Mesures">
+        <h2>Mesures en direct</h2>
+        <div class="tiles">
+          <div class="tile tk"><div class="l">Angle α</div><div class="v" id="pot-rA">—</div></div>
+          <div class="tile ta"><div class="l">R1 (de A à C)</div><div class="v" id="pot-rR1">—</div></div>
+          <div class="tile tb"><div class="l">R2 (de C à B)</div><div class="v" id="pot-rR2">—</div></div>
+          <div class="tile ta"><div class="l">U1 aux bornes de R1</div><div class="v" id="pot-rU1">—</div></div>
+          <div class="tile tb"><div class="l">Vs aux bornes de R2</div><div class="v" id="pot-rVs">—</div></div>
+          <div class="tile tk"><div class="l">Courant I</div><div class="v" id="pot-rI">—</div></div>
+        </div>
+      </section>
+
+      <section class="panel" aria-label="Pont diviseur de tension">
+        <h2>Pont diviseur de tension</h2>
+        <p class="sub">Le curseur partage la résistance totale R en deux résistances en série, R1 entre A et C, R2 entre C et B, traversées par le même courant I. Sur le schéma, leur hauteur suit leur valeur.</p>
+        <canvas id="pot-schem" role="img" aria-label="Schéma de deux résistances R1 et R2 en série entre A et B, avec la tension d'entrée Ve, le courant I, la tension U1 aux bornes de R1 et la tension de sortie Vs aux bornes de R2"></canvas>
+        <div class="legend">
+          <span><i class="dot k"></i>entrée Ve et courant I</span>
+          <span><i class="dot a"></i>R1 et U1 (de A au curseur)</span>
+          <span><i class="dot b"></i>R2 et Vs (du curseur à B)</span>
+          <span>C : le curseur (fil W)</span>
+        </div>
+      </section>
+
+      <section class="panel" aria-label="Tensions en fonction de l'angle">
+        <h2>Tensions en fonction de l'angle</h2>
+        <p class="sub">Vs est une droite qui passe par l'origine : elle est proportionnelle à α. U1 en est le complément à Ve.</p>
+        <canvas id="pot-char" role="img" aria-label="Courbes de Vs et U1 en fonction de l'angle alpha"></canvas>
+        <p class="note">Le montage est étudié à vide, sans charge sur la sortie, et la résistance de contact du curseur est négligée. Le potentiomètre donne l'angle absolu α : aucune remise à zéro ni comptage, il suffit de mesurer Vs.</p>
+      </section>
+    </div>
+  </div>
+
+  <section class="panel" style="margin-top:16px" aria-label="Formules">
+    <h2>Formules</h2>
+    <p class="sub">Avec <i>R</i> la résistance totale, <i>α</i> l'angle du curseur depuis la patte B et <i>α</i><sub>max</sub> la plage angulaire. Les lignes en dessous reprennent vos réglages.</p>
+    <div class="formulas">
+      <div class="f">
+        <h3>Résistances du potentiomètre</h3>
+        <div class="math">R<sub>2</sub> = R × <span class="frac"><span>α</span><span>α<sub>max</sub></span></span> &nbsp;;&nbsp; R<sub>1</sub> = R − R<sub>2</sub></div>
+        <div class="num" id="pot-f1"></div>
+        <p>La résistance de la piste est proportionnelle à la longueur parcourue, donc à l'angle.</p>
+      </div>
+      <div class="f">
+        <h3>Courant dans le pont</h3>
+        <div class="math">I = <span class="frac"><span>V<sub>e</sub></span><span>R<sub>1</sub> + R<sub>2</sub></span></span> = <span class="frac"><span>V<sub>e</sub></span><span>R</span></span></div>
+        <div class="num" id="pot-f2"></div>
+        <p>R1 + R2 reste égale à R, donc I ne dépend pas de la position du curseur.</p>
+      </div>
+      <div class="f">
+        <h3>Tension de sortie</h3>
+        <div class="math">V<sub>s</sub> = V<sub>e</sub> × <span class="frac"><span>R<sub>2</sub></span><span>R<sub>1</sub> + R<sub>2</sub></span></span> = V<sub>e</sub> × <span class="frac"><span>α</span><span>α<sub>max</sub></span></span></div>
+        <div class="num" id="pot-f3"></div>
+        <p>Formule du pont diviseur : Vs est proportionnelle à α et à Ve.</p>
+      </div>
+      <div class="f">
+        <h3>Tension aux bornes de R1</h3>
+        <div class="math">U<sub>1</sub> = V<sub>e</sub> − V<sub>s</sub> = V<sub>e</sub> × <span class="frac"><span>R<sub>1</sub></span><span>R</span></span></div>
+        <div class="num" id="pot-f4"></div>
+        <p>La somme U1 + Vs vaut toujours Ve.</p>
+      </div>
+      <div class="f">
+        <h3>Mesure de l'angle</h3>
+        <div class="math">α = α<sub>max</sub> × <span class="frac"><span>V<sub>s</sub></span><span>V<sub>e</sub></span></span></div>
+        <div class="num" id="pot-f5"></div>
+        <p>On déduit l'angle d'une simple mesure de tension, rapportée à la tension d'entrée.</p>
+      </div>
+      <div class="f">
+        <h3>Sensibilité du capteur</h3>
+        <div class="math">k = <span class="frac"><span>dV<sub>s</sub></span><span>dα</span></span> = <span class="frac"><span>V<sub>e</sub></span><span>α<sub>max</sub></span></span></div>
+        <div class="num" id="pot-f6"></div>
+        <p>Une plage plus courte ou une tension plus grande donne plus de volts par degré.</p>
+      </div>
+    </div>
+  </section>
+</div><div class="wrap sim keep s-inc">
+  
+
+  <div class="layout">
+    <div class="col">
+      <section class="panel" aria-label="Réglages">
+        <h2>Réglages</h2>
+        <div class="ctl">
+          <div class="ctl-head"><label class="t" for="inc-n">Nombre de fentes <i>n</i></label><output id="inc-nOut" for="inc-n">8</output></div>
+          <input type="range" id="inc-n" min="2" max="64" step="1" value="8">
+          <div class="hint" id="inc-nHint"></div>
+        </div>
+        <div class="ctl">
+          <div class="ctl-head"><label class="t" for="inc-N">Vitesse de rotation <i>N</i></label><output id="inc-NOut" for="inc-N">15 tr/min</output></div>
+          <input type="range" id="inc-N" min="1" max="120" step="1" value="15">
+          <div class="hint" id="inc-NHint"></div>
+        </div>
+        <div class="ctl">
+          <div class="ctl-head"><span class="t">Capteurs optiques</span></div>
+          <div class="seg" role="radiogroup" aria-label="Nombre de capteurs">
+            <input type="radio" name="inc-cap" id="inc-capA" value="1"><label for="inc-capA">A seul</label>
+            <input type="radio" name="inc-cap" id="inc-capB" value="2" checked><label for="inc-capB">A et B (quadrature)</label>
+          </div>
+        </div>
+        <div class="ctl">
+          <div class="ctl-head"><span class="t">Sens de rotation du disque</span></div>
+          <div class="seg" role="radiogroup" aria-label="Sens de rotation">
+            <input type="radio" name="inc-dir" id="inc-dirCW" value="1" checked><label for="inc-dirCW">↻ Horaire</label>
+            <input type="radio" name="inc-dir" id="inc-dirCCW" value="-1"><label for="inc-dirCCW">↺ Antihoraire</label>
+          </div>
+        </div>
+        <div class="btns">
+          <button type="button" id="inc-pause">Pause</button>
+          <button type="button" id="inc-reset">Remise à zéro de k</button>
+        </div>
+      </section>
+
+      <section class="panel" aria-label="Disque et capteurs">
+        <h2>Disque et capteurs</h2>
+        <p class="sub">Chaque capteur associe une LED sous le disque et une photodiode au-dessus. Quand une fente passe devant, la lumière arrive à la photodiode et la tension vaut 5 V. B est placé un quart de pas après A (90° électriques).</p>
+        <p class="sub"><b>Pourquoi un deuxième capteur ?</b> Avec A seul, on sait qu'une fente est passée, mais pas dans quel sens : une impulsion vers la droite et une impulsion vers la gauche sont identiques, et le compteur ne peut qu'augmenter. Le second capteur, décalé d'un quart de pas, lève l'ambiguïté : au front montant de A, B vaut 0 ou 1 selon le sens de rotation. Le compteur k devient alors signé (k + 1 ou k − 1) et, en comptant aussi les fronts descendants, on quadruple la résolution (décodage ×4 : 360°/(4n)).</p>
+        <canvas id="inc-disk" role="img" aria-label="Disque à fentes en rotation avec les capteurs A et B"></canvas>
+      </section>
+    </div>
+
+    <div class="col">
+      <section class="panel" aria-label="Mesures">
+        <h2>Mesures en direct</h2>
+        <div class="tiles">
+          <div class="tile ta"><div class="l">Période T mesurée (A)</div><div class="v" id="inc-rT">—</div></div>
+          <div class="tile ta"><div class="l">Fréquence f mesurée</div><div class="v" id="inc-rF">—</div></div>
+          <div class="tile ta"><div class="l">Vitesse angulaire ω</div><div class="v" id="inc-rOm">—</div><div class="s" id="inc-rOms"></div></div>
+          <div class="tile tk"><div class="l" id="inc-rKl">k (signé)</div><div class="v" id="inc-rK">0</div></div>
+          <div class="tile tk"><div class="l">Δθ depuis la remise à zéro</div><div class="v" id="inc-rD">0 °</div></div>
+          <div class="tile tb"><div class="l">Sens détecté</div><div class="v" id="inc-rS">—</div></div>
+        </div>
+        <p class="note"><b>k</b> est le nombre de fronts montants de A comptés depuis la remise à zéro. Il est signé dès qu'il y a deux capteurs : <b>k + 1</b> quand B = 0 au front montant de A, <b>k − 1</b> quand B = 1. Avec A seul, on ajoute 1 à chaque front et le sens n'est pas connu.</p>
+      </section>
+
+      <section class="panel" aria-label="Chronogramme">
+        <h2>Chronogramme des capteurs</h2>
+        <p class="sub">Tension V de chaque photodiode en fonction du temps. La période des créneaux est l'image de la vitesse : plus le disque tourne vite, plus elle est courte.</p>
+        <div class="toolbar">
+          <div class="grp" role="group" aria-label="Signaux affichés">
+            <label class="chk a" for="inc-chkA"><input type="checkbox" id="inc-chkA" checked><span>Signal A</span></label>
+            <label class="chk b" id="inc-chkBlab" for="inc-chkB"><input type="checkbox" id="inc-chkB" checked><span>Signal B</span></label>
+          </div>
+          <div class="seg" role="radiogroup" aria-label="Disposition des signaux">
+            <input type="radio" name="inc-view" id="inc-viewSep" value="sep" checked><label for="inc-viewSep">Séparés</label>
+            <input type="radio" name="inc-view" id="inc-viewSup" value="sup"><label for="inc-viewSup">Superposés</label>
+          </div>
+          <div class="zoom">
+            <div class="ctl-head"><label class="t" for="inc-zoom">Échelle de temps</label><output id="inc-zoomOut" for="inc-zoom">6 s</output></div>
+            <input type="range" id="inc-zoom" min="0" max="100" step="1" value="80">
+            <div class="hint" id="inc-zoomHint"></div>
+          </div>
+        </div>
+        <canvas id="inc-chrono" role="img" aria-label="Chronogramme des tensions des capteurs A et B"></canvas>
+        <div class="legend">
+          <span><i class="dot a"></i>Capteur A</span>
+          <span id="inc-lgB"><i class="dot b"></i>Capteur B</span>
+          <span id="inc-lgP"><i class="dot k"></i>front montant de A avec B = 0 : k + 1</span>
+          <span id="inc-lgM"><i class="dot r"></i>front montant de A avec B = 1 : k − 1</span>
+        </div>
+      </section>
+
+      <section class="panel" aria-label="Position et vitesse angulaires">
+        <h2>Position / vitesse angulaire</h2>
+        <p class="sub">Un codeur incrémental est un capteur relatif : il donne la variation d'angle Δθ depuis la remise à zéro, jamais la position absolue. Choisissez d'afficher la position relative (escalier de k) ou la vitesse angulaire estimée avec son incertitude.</p>
+        <div style="max-width:340px;margin:0 0 12px">
+          <div class="seg" role="radiogroup" aria-label="Grandeur affichée">
+            <input type="radio" name="inc-plot" id="inc-plotPos" value="pos" checked><label for="inc-plotPos">Position Δθ</label>
+            <input type="radio" name="inc-plot" id="inc-plotVel" value="vel"><label for="inc-plotVel">Vitesse ω</label>
+          </div>
+        </div>
+        <canvas id="inc-stairs" role="img" aria-label="Position angulaire relative ou vitesse angulaire selon le choix"></canvas>
+        <p class="note" id="inc-note"></p>
+      </section>
+    </div>
+  </div>
+
+  <section class="panel" style="margin-top:16px" aria-label="Formules">
+    <h2>Formules</h2>
+    <p class="sub">Avec <i>n</i> le nombre de fentes, <i>N</i> la vitesse en tr/min et <i>k</i> le nombre de fronts montants comptés. Les lignes en dessous reprennent vos réglages.</p>
+    <div class="formulas">
+      <div class="f">
+        <h3>Pas angulaire (résolution)</h3>
+        <div class="math">Δθ<sub class="u">min</sub> = <span class="frac"><span><span class="u">360°</span></span><span>n</span></span></div>
+        <div class="num" id="inc-f1"></div>
+        <p>Un front montant de A correspond à un pas. Une fente et une zone pleine occupent chacune 180°/n.</p>
+      </div>
+      <div class="f">
+        <h3>Fréquence des créneaux</h3>
+        <div class="math">f = <span class="frac"><span>n · N</span><span class="u">60</span></span></div>
+        <div class="num" id="inc-f2"></div>
+        <p>Chaque tour fait défiler n fentes devant le capteur.</p>
+      </div>
+      <div class="f">
+        <h3>Période des créneaux</h3>
+        <div class="math">T = <span class="frac"><span class="u">1</span><span>f</span></span> = <span class="frac"><span class="u">60</span><span>n · N</span></span></div>
+        <div class="num" id="inc-f3"></div>
+        <p>C'est la durée mesurée entre deux fronts montants de A sur le chronogramme.</p>
+      </div>
+      <div class="f">
+        <h3>Vitesse déduite de la mesure</h3>
+        <div class="math">N = <span class="frac"><span class="u">60</span><span>n · T</span></span></div>
+        <div class="num" id="inc-f4"></div>
+        <p>On retrouve N à partir de la période lue sur le chronogramme.</p>
+      </div>
+      <div class="f">
+        <h3>Vitesse angulaire</h3>
+        <div class="math">ω = <span class="frac"><span class="u">360°</span><span>n · T</span></span> = <span class="frac"><span class="u">2π</span><span>n · T</span></span> <span class="u">rad/s</span></div>
+        <div class="num" id="inc-f8"></div>
+        <p>Un tour complet (360°) correspond à n périodes T.</p>
+      </div>
+      <div class="f">
+        <h3>Incertitude sur la vitesse</h3>
+        <div class="math">δω = <span class="frac"><span>Δθ<sub class="u">min</sub></span><span>τ</span></span> = <span class="frac"><span class="u">360°</span><span>n · τ</span></span></div>
+        <div class="num" id="inc-f7"></div>
+        <p>Sur une durée d'observation τ, le codeur ne délivre que n·N·τ/60 impulsions : l'incertitude relative vaut 1/(nombre d'impulsions). Plus n est grand, plus la mesure est précise.</p>
+      </div>
+      <div class="f">
+        <h3>Variation angulaire relative</h3>
+        <div class="math">Δθ = k × <span class="frac"><span class="u">360°</span><span>n</span></span></div>
+        <div class="num" id="inc-f5"></div>
+        <p>k est signé avec deux capteurs. Avec A seul, k ne fait que croître.</p>
+      </div>
+      <div class="f">
+        <h3>Quadrature et sens de rotation</h3>
+        <div class="math">φ<sub>B</sub> − φ<sub>A</sub> = 90° &nbsp;⇔&nbsp; Δt = <span class="frac"><span>T</span><span class="u">4</span></span></div>
+        <div class="num" id="inc-f6"></div>
+        <p>Au front montant de A : B = 0 donne k + 1, B = 1 donne k − 1. Le sens vient de l'ordre des fronts.</p>
+      </div>
+    </div>
+  </section>
+</div><div class="wrap sim keep s-abs">
+  
+
+  <div class="layout">
+    <div class="col">
+      <section class="panel" aria-label="Réglages">
+        <h2>Réglages</h2>
+        <div class="ctl">
+          <div class="ctl-head"><label class="t" for="abs-n">Nombre de pistes (bits) <i>n</i></label><output id="abs-nOut" for="abs-n">4</output></div>
+          <input type="range" id="abs-n" min="2" max="8" step="1" value="4">
+          <div class="hint" id="abs-nHint"></div>
+        </div>
+        <div class="ctl">
+          <div class="ctl-head"><span class="t">Code du disque</span></div>
+          <div class="seg" role="radiogroup" aria-label="Code du disque">
+            <input type="radio" name="abs-code" id="abs-codeBin" value="bin" checked><label for="abs-codeBin">Binaire naturel</label>
+            <input type="radio" name="abs-code" id="abs-codeGray" value="gray"><label for="abs-codeGray">Gray (binaire réfléchi)</label>
+          </div>
+        </div>
+        <div class="ctl">
+          <div class="ctl-head"><label class="t" for="abs-mis">Désalignement des capteurs</label><output id="abs-misOut" for="abs-mis">0 %</output></div>
+          <input type="range" id="abs-mis" min="0" max="50" step="1" value="0">
+          <div class="hint" id="abs-misHint">Essayez 40 % en binaire, puis passez en Gray.</div>
+        </div>
+        <div class="ctl">
+          <div class="ctl-head"><label class="t" for="abs-N">Vitesse de rotation <i>N</i></label><output id="abs-NOut" for="abs-N">15 tr/min</output></div>
+          <input type="range" id="abs-N" min="1" max="120" step="1" value="15">
+          <div class="hint" id="abs-NHint"></div>
+        </div>
+        <div class="ctl">
+          <div class="ctl-head"><span class="t">Sens de rotation du disque</span></div>
+          <div class="seg" role="radiogroup" aria-label="Sens de rotation">
+            <input type="radio" name="abs-dir" id="abs-dirCW" value="1" checked><label for="abs-dirCW">↻ Horaire</label>
+            <input type="radio" name="abs-dir" id="abs-dirCCW" value="-1"><label for="abs-dirCCW">↺ Antihoraire</label>
+          </div>
+        </div>
+        <div class="btns">
+          <button type="button" id="abs-pause">Pause</button>
+          <button type="button" id="abs-power">Couper l'alimentation</button>
+        </div>
+      </section>
+
+      <section class="panel" aria-label="Disque et capteurs">
+        <h2>Disque et capteurs</h2>
+        <p class="sub">Une piste par bit : la plus proche du centre porte le bit de poids fort (MSB), la plus externe le bit de poids faible (LSB). Zone transparente = bit 1 (5 V), zone opaque = bit 0 (0 V). Le trait clair du moyeu marque θ = 0.</p>
+        <canvas id="abs-disk" role="img" aria-label="Disque à pistes codées en rotation avec la rangée de capteurs"></canvas>
+        <div class="word" id="abs-word" aria-label="Mot lu par les capteurs"></div>
+        <div class="wordinfo" id="abs-wordInfo"></div>
+      </section>
+    </div>
+
+    <div class="col">
+      <section class="panel" aria-label="Mesures">
+        <h2>Mesures en direct</h2>
+        <div class="tiles">
+          <div class="tile tk"><div class="l">Mot lu (code)</div><div class="v" id="abs-rW">—</div></div>
+          <div class="tile tk"><div class="l">Position N décodée</div><div class="v" id="abs-rN">—</div></div>
+          <div class="tile tk"><div class="l nowrap">Angle lu θ = N · 360°/2ⁿ</div><div class="v" id="abs-rA">—</div></div>
+          <div class="tile ta"><div class="l">Angle réel du disque</div><div class="v" id="abs-rR">—</div></div>
+          <div class="tile tr"><div class="l">Erreur de lecture</div><div class="v" id="abs-rE">—</div></div>
+        </div>
+      </section>
+
+      <section class="panel" aria-label="Chronogramme">
+        <h2>Chronogramme des capteurs</h2>
+        <p class="sub">Une ligne par piste : tension de la photodiode (0 V ou 5 V), bit de poids fort en haut. La ligne N est la valeur décodée, en rouge quand elle diffère de la position réelle.</p>
+        <div class="toolbar">
+          <div class="zoom">
+            <div class="ctl-head"><label class="t" for="abs-zoom">Échelle de temps</label><output id="abs-zoomOut" for="abs-zoom">6 s</output></div>
+            <input type="range" id="abs-zoom" min="0" max="100" step="1" value="92">
+            <div class="hint" id="abs-zoomHint"></div>
+          </div>
+        </div>
+        <canvas id="abs-chrono" role="img" aria-label="Chronogramme des tensions des capteurs de chaque piste et valeur décodée"></canvas>
+        <div class="legend">
+          <span><i class="dot k"></i>valeur décodée exacte</span>
+          <span><i class="dot r"></i>valeur décodée fausse</span>
+          <span><i class="dot m"></i>hors tension</span>
+        </div>
+      </section>
+
+      <section class="panel" aria-label="Position angulaire absolue">
+        <h2>Position angulaire absolue θ</h2>
+        <p class="sub">Contrairement au codeur incrémental, le codeur absolu donne θ elle-même et pas une variation Δθ. Elle revient à 0 à chaque tour. Coupez l'alimentation puis rallumez : la bonne position est lue aussitôt.</p>
+        <canvas id="abs-pos" role="img" aria-label="Position angulaire lue en fonction du temps, en dents de scie"></canvas>
+        <p class="note" id="abs-note"></p>
+      </section>
+    </div>
+  </div>
+
+  <section class="panel" style="margin-top:16px" aria-label="Formules">
+    <h2>Formules</h2>
+    <p class="sub">Avec <i>n</i> le nombre de pistes, <i>N</i> la position décodée (entier de 0 à 2ⁿ − 1). Les lignes en dessous reprennent vos réglages.</p>
+    <div class="formulas">
+      <div class="f">
+        <h3>Nombre de positions</h3>
+        <div class="math">M = 2<sup>n</sup></div>
+        <div class="num" id="abs-f1"></div>
+        <p>Chaque piste ajoute un bit, donc double le nombre de secteurs distincts.</p>
+      </div>
+      <div class="f">
+        <h3>Résolution angulaire</h3>
+        <div class="math">Δθ<sub class="u">min</sub> = <span class="frac"><span class="u">360°</span><span>2<sup>n</sup></span></span></div>
+        <div class="num" id="abs-f2"></div>
+        <p>C'est la largeur d'un secteur : toutes les positions à l'intérieur donnent le même mot.</p>
+      </div>
+      <div class="f">
+        <h3>Angle absolu</h3>
+        <div class="math">θ = N × <span class="frac"><span class="u">360°</span><span>2<sup>n</sup></span></span></div>
+        <div class="num" id="abs-f3"></div>
+        <p>θ est mesuré depuis la référence du disque (trait clair du moyeu).</p>
+      </div>
+      <div class="f">
+        <h3>Binaire vers Gray</h3>
+        <div class="math">g = b ⊕ (b ≫ 1)</div>
+        <div class="num" id="abs-f4"></div>
+        <p>⊕ est le OU exclusif, ≫ 1 décale le mot d'un rang vers la droite.</p>
+      </div>
+      <div class="f">
+        <h3>Gray vers binaire</h3>
+        <div class="math">b<sub>n−1</sub> = g<sub>n−1</sub> &nbsp;;&nbsp; b<sub>i</sub> = b<sub>i+1</sub> ⊕ g<sub>i</sub></div>
+        <div class="num" id="abs-f5"></div>
+        <p>Le décodage se fait bit par bit, du poids fort vers le poids faible.</p>
+      </div>
+      <div class="f">
+        <h3>Pourquoi le code Gray</h3>
+        <div class="math">Gray : 1 bit change &nbsp;/&nbsp; binaire : jusqu'à n</div>
+        <div class="num" id="abs-f6"></div>
+        <p>Si les capteurs ne commutent pas exactement ensemble, un mot binaire intermédiaire peut être très faux. En Gray l'erreur reste d'un secteur au plus.</p>
+      </div>
+    </div>
+  </section>
+</div></div>
+<script>
+(function(){
+
+(function(){
+'use strict';
+var $=function(id){return document.getElementById('pot-'+id);};
+var PI=Math.PI, RL=[1,2.2,4.7,10,22,47,100];
+var S={aMax:270,alpha:90,Ve:5,ri:3,sweep:false,ph:0,drag:false};
+var G={cx:0,cy:0};
+function mod(x,p){return ((x%p)+p)%p;}
+function fmt(x,d){return x.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});}
+function fmtI(i){return i<0.1?fmt(i*1000,1)+' µA':fmt(i,2)+' mA';}
+/* α se compte depuis la patte B : R2 (curseur → B) est proportionnelle à α, R1 (A → curseur) est le reste. */
+function vals(){
+  var x=S.alpha/S.aMax,R=RL[S.ri],Ve=S.Ve;
+  return {x:x,R:R,R2:R*x,R1:R*(1-x),I:Ve/R,Vs:Ve*x,U1:Ve*(1-x)};
+}
+function niceStep(range,maxTicks){
+  var st=[1,2,5,10,15,20,30,45,60,90],i;
+  for(i=0;i<st.length;i++){if(range/st[i]<=maxTicks)return st[i];}
+  return 90;
+}
+function tok(){
+  var cs=getComputedStyle(document.querySelector('.sim')||document.documentElement);
+  var g=function(n){return cs.getPropertyValue(n).trim();};
+  return {bg:g('--bg'),panel:g('--panel'),ink:g('--ink'),muted:g('--muted'),line:g('--line'),grid:g('--grid'),a:g('--a'),b:g('--b'),k:g('--k'),mono:g('--mono'),sans:g('--sans')};
+}
+function fit(c){
+  var dpr=Math.min(window.devicePixelRatio||1,2);
+  var w=c.clientWidth,h=c.clientHeight;
+  var pw=Math.round(w*dpr),ph=Math.round(h*dpr);
+  if(c.width!==pw||c.height!==ph){c.width=pw;c.height=ph;}
+  var ctx=c.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,w,h);
+  return {ctx:ctx,w:w,h:h};
+}
+var dc=$('dial'),sch=$('schem'),ch=$('char');
+
+function rr(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.arcTo(x+w,y,x+w,y+r,r);
+  ctx.lineTo(x+w,y+h-r);ctx.arcTo(x+w,y+h,x+w-r,y+h,r);
+  ctx.lineTo(x+r,y+h);ctx.arcTo(x,y+h,x,y+h-r,r);
+  ctx.lineTo(x,y+r);ctx.arcTo(x,y,x+r,y,r);ctx.closePath();
+}
+function arrowUp(ctx,x,yTip,col,s){
+  ctx.fillStyle=col;ctx.beginPath();
+  ctx.moveTo(x,yTip);ctx.lineTo(x-s*0.55,yTip+s*1.5);ctx.lineTo(x+s*0.55,yTip+s*1.5);
+  ctx.closePath();ctx.fill();
+}
+
+/* Potentiomètre vu de dessus : boîtier, piste en arc, curseur, trois pattes A (gauche), W (centre), B (droite). */
+function drawDial(T){
+  var f=fit(dc),ctx=f.ctx,w=f.w,h=f.h;
+  var hs=Math.min(w-8,h-74),hx=(w-hs)/2,hy=4,cx=hx+hs/2,cy=hy+hs/2;
+  G.cx=cx;G.cy=cy;
+  var Rt=hs*0.33,lw=Math.max(10,hs*0.07),kr=hs*0.095,gap=360-S.aMax;
+  /* angle écran (canvas) du curseur pour un angle α : α = aMax sur la patte A, α = 0 sur la patte B */
+  var A=function(al){return (90+gap/2+(S.aMax-al))*PI/180;};
+  var pinLen=Math.max(16,Math.min(26,h*0.05)),pw=Math.max(9,hs*0.03),sp=hs*0.233;
+  var xA=cx-sp,xW=cx,xB=cx+sp,yBot=hy+hs,yEnd=yBot+pinLen,yJ=cy+Rt+hs*0.03;
+  var PA={x:cx+Rt*Math.cos(A(S.aMax)),y:cy+Rt*Math.sin(A(S.aMax))};
+  var PB={x:cx+Rt*Math.cos(A(0)),y:cy+Rt*Math.sin(A(0))};
+  var i,a;
+
+  // boîtier
+  rr(ctx,hx,hy,hs,hs,12);ctx.fillStyle=T.bg;ctx.fill();
+  ctx.strokeStyle=T.ink;ctx.lineWidth=3;ctx.stroke();
+
+  // pistes de connexion des trois pattes
+  ctx.lineJoin='round';ctx.lineCap='butt';ctx.lineWidth=6;
+  var tr=function(col,pts){
+    ctx.strokeStyle=col;ctx.beginPath();ctx.moveTo(pts[0],pts[1]);
+    for(var k=2;k<pts.length;k+=2)ctx.lineTo(pts[k],pts[k+1]);
+    ctx.stroke();
+  };
+  tr(T.a,[PA.x,PA.y,xA,yJ,xA,yBot]);
+  tr(T.b,[PB.x,PB.y,xB,yJ,xB,yBot]);
+  tr(T.ink,[cx,cy,xW,yBot]);
+
+  // piste résistive : contour, puis R1 (bleu, de A au curseur) et R2 (orange, du curseur à B)
+  ctx.lineCap='butt';
+  ctx.strokeStyle=T.ink;ctx.lineWidth=lw+4;
+  ctx.beginPath();ctx.arc(cx,cy,Rt,A(S.aMax),A(0));ctx.stroke();
+  ctx.lineWidth=lw;
+  if(S.alpha<S.aMax){ctx.strokeStyle=T.a;ctx.beginPath();ctx.arc(cx,cy,Rt,A(S.aMax),A(S.alpha));ctx.stroke();}
+  if(S.alpha>0){ctx.strokeStyle=T.b;ctx.beginPath();ctx.arc(cx,cy,Rt,A(S.alpha),A(0));ctx.stroke();}
+
+  // graduations
+  var maj=niceStep(S.aMax,8),minor=maj/5;
+  ctx.font='11px '+T.mono;ctx.textAlign='center';ctx.textBaseline='middle';
+  for(a=0;a<=S.aMax+1e-6;a+=minor){
+    var isMaj=Math.abs(a/maj-Math.round(a/maj))<1e-6,r0=Rt+lw/2+5,r1=r0+(isMaj?9:5),an=A(a);
+    ctx.strokeStyle=T.muted;ctx.lineWidth=isMaj?1.6:1;
+    ctx.beginPath();ctx.moveTo(cx+r0*Math.cos(an),cy+r0*Math.sin(an));ctx.lineTo(cx+r1*Math.cos(an),cy+r1*Math.sin(an));ctx.stroke();
+    if(isMaj){
+      var rl=r1+13;ctx.fillStyle=T.muted;ctx.fillText(Math.round(a)+'°',cx+rl*Math.cos(an),cy+rl*Math.sin(an));
+    }
+  }
+
+  // repère de l'angle α : trait de référence sur B et arc jusqu'au curseur
+  var ra=Rt-lw/2-14;
+  ctx.strokeStyle=T.muted;ctx.lineWidth=1.2;ctx.setLineDash([4,4]);
+  ctx.beginPath();ctx.moveTo(cx+kr*Math.cos(A(0)),cy+kr*Math.sin(A(0)));ctx.lineTo(cx+(Rt-lw/2-4)*Math.cos(A(0)),cy+(Rt-lw/2-4)*Math.sin(A(0)));ctx.stroke();
+  ctx.setLineDash([]);
+  if(S.alpha>0){
+    ctx.strokeStyle=T.ink;ctx.lineWidth=1.6;
+    ctx.beginPath();ctx.arc(cx,cy,ra,A(S.alpha),A(0));ctx.stroke();
+    if(S.alpha>=22){
+      var am=(A(S.alpha)+A(0))/2;
+      ctx.fillStyle=T.ink;ctx.font='italic 600 15px '+T.sans;ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText('α',cx+(ra-13)*Math.cos(am),cy+(ra-13)*Math.sin(am));
+    }
+  }
+
+  // curseur : bras, contact sur la piste, anneau central relié à la patte W
+  var ang=A(S.alpha),ca=Math.cos(ang),sa=Math.sin(ang);
+  ctx.strokeStyle=T.ink;ctx.lineWidth=Math.max(5,lw*0.38);ctx.lineCap='butt';
+  ctx.beginPath();ctx.moveTo(cx+kr*ca,cy+kr*sa);ctx.lineTo(cx+Rt*ca,cy+Rt*sa);ctx.stroke();
+  ctx.fillStyle=T.ink;ctx.strokeStyle=T.panel;ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(cx+Rt*ca,cy+Rt*sa,lw*0.6,0,2*PI);ctx.fill();ctx.stroke();
+  ctx.fillStyle=T.panel;ctx.strokeStyle=T.ink;ctx.lineWidth=Math.max(4,hs*0.012);
+  ctx.beginPath();ctx.arc(cx,cy,kr,0,2*PI);ctx.fill();ctx.stroke();
+
+  // les trois pattes et leur rôle
+  var pins=[[xA,T.a,'A','+Ve'],[xW,T.ink,'W','Vs'],[xB,T.b,'B','0 V']];
+  for(i=0;i<pins.length;i++){
+    var p=pins[i];
+    ctx.fillStyle=p[1];ctx.strokeStyle=T.ink;ctx.lineWidth=1.5;
+    ctx.fillRect(p[0]-pw/2,yBot-2,pw,pinLen+2);ctx.strokeRect(p[0]-pw/2,yBot-2,pw,pinLen+2);
+    ctx.fillStyle=T.ink;ctx.font='600 15px '+T.sans;ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(p[2],p[0],yEnd+14);
+    ctx.fillStyle=T.muted;ctx.font='11px '+T.mono;
+    ctx.fillText(p[3],p[0],yEnd+31);
+  }
+}
+
+/* Schéma : deux résistances en série, R1 entre A et C, R2 entre C et B, avec Ve, I, U1 et Vs. */
+function drawSchem(T,v){
+  var f=fit(sch),ctx=f.ctx,w=f.w,h=f.h,x=v.x;
+  var xe=62,xr=w<460?162:190,rw=34,xv=Math.min(w-70,xr+170);
+  var ox=Math.max(0,(w-(xv+62))/2);
+  var yT=30,yA=62,yB=h-62,yG=yB+28,L=yB-yA,yC=yA+L*(1-x);
+  var h1=yC-yA,h2=yB-yC;
+  ctx.translate(ox,0);
+  var tx=function(s,x0,y0,font,col,al){ctx.font=font;ctx.fillStyle=col;ctx.textAlign=al;ctx.textBaseline='middle';ctx.fillText(s,x0,y0);};
+
+  // fils
+  ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=T.ink;ctx.lineWidth=2;
+  ctx.beginPath();
+  ctx.moveTo(xe-12,yT);ctx.lineTo(xr,yT);ctx.lineTo(xr,yA);
+  ctx.moveTo(xr,yB);ctx.lineTo(xr,yG);
+  ctx.moveTo(xe-12,yG);ctx.lineTo(xv+24,yG);
+  ctx.stroke();
+
+  // résistances en série
+  var box=function(y,hh,col){
+    if(hh<1.5){ctx.strokeStyle=col;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(xr-rw/2,y);ctx.lineTo(xr+rw/2,y);ctx.stroke();return;}
+    ctx.globalAlpha=0.25;ctx.fillStyle=col;ctx.fillRect(xr-rw/2,y,rw,hh);ctx.globalAlpha=1;
+    ctx.strokeStyle=col;ctx.lineWidth=2.5;ctx.strokeRect(xr-rw/2,y,rw,hh);
+  };
+  box(yA,h1,T.a);
+  box(yC,h2,T.b);
+
+  // niveaux de potentiel A, C, B
+  ctx.strokeStyle=T.muted;ctx.lineWidth=1;ctx.setLineDash([4,4]);
+  ctx.beginPath();ctx.moveTo(xr+rw/2,yA);ctx.lineTo(xv+8,yA);ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.strokeStyle=T.ink;ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(xr,yC);ctx.lineTo(xv+8,yC);ctx.stroke();
+  ctx.fillStyle=T.ink;ctx.beginPath();ctx.arc(xr,yC,4.5,0,2*PI);ctx.fill();
+
+  // tension d'entrée Ve
+  ctx.strokeStyle=T.k;ctx.lineWidth=2.5;
+  ctx.beginPath();ctx.moveTo(xe,yG);ctx.lineTo(xe,yT+10);ctx.stroke();
+  arrowUp(ctx,xe,yT,T.k,8);
+  var ym=(yT+yG)/2;
+  tx('Ve',xe-10,ym-9,'600 15px '+T.sans,T.k,'right');
+  tx(fmt(S.Ve,1)+' V',xe-10,ym+9,'12px '+T.mono,T.k,'right');
+
+  // courant I
+  var xa=(xe+xr)/2;
+  ctx.fillStyle=T.k;ctx.beginPath();ctx.moveTo(xa+6,yT);ctx.lineTo(xa-5,yT-5);ctx.lineTo(xa-5,yT+5);ctx.closePath();ctx.fill();
+  tx('I = '+fmtI(v.I),xa,yT-15,'600 12px '+T.mono,T.k,'center');
+
+  // tensions U1 (aux bornes de R1) et Vs (aux bornes de R2)
+  if(yC-yA>16){
+    ctx.strokeStyle=T.a;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(xv,yC);ctx.lineTo(xv,yA+10);ctx.stroke();
+    arrowUp(ctx,xv,yA,T.a,8);
+  }
+  if(yG-yC>16){
+    ctx.strokeStyle=T.b;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(xv,yG);ctx.lineTo(xv,yC+10);ctx.stroke();
+    arrowUp(ctx,xv,yC,T.b,8);
+  }
+  var rx=xv+12;
+  var yu=Math.max(yA+18,Math.min((yA+yC)/2,yC-18));
+  var ys=Math.min(yG-18,Math.max((yC+yG)/2,yC+18));
+  tx('U1',rx,yu-8,'600 15px '+T.sans,T.a,'left');
+  tx(fmt(v.U1,2)+' V',rx,yu+9,'12px '+T.mono,T.a,'left');
+  tx('Vs',rx,ys-8,'600 15px '+T.sans,T.b,'left');
+  tx(fmt(v.Vs,2)+' V',rx,ys+9,'12px '+T.mono,T.b,'left');
+  tx('0 V',xv+24,yG+14,'11px '+T.mono,T.muted,'right');
+
+  // noms des nœuds
+  tx('A',xr-10,yA-12,'600 15px '+T.sans,T.ink,'right');
+  tx('C',xr+rw/2+8,yC-12,'600 15px '+T.sans,T.ink,'left');
+  tx('B',xr-10,yB+14,'600 15px '+T.sans,T.ink,'right');
+
+  // noms et valeurs de R1 et R2
+  var lx=xr-rw/2-10;
+  var y1=Math.max(yA+18,Math.min(yA+h1/2,yC-18));
+  var y2=Math.min(yB-18,Math.max(yC+h2/2,yC+18));
+  tx('R1',lx,y1-8,'600 15px '+T.sans,T.a,'right');
+  tx(fmt(v.R1,2)+' kΩ',lx,y1+9,'12px '+T.mono,T.a,'right');
+  tx('R2',lx,y2-8,'600 15px '+T.sans,T.b,'right');
+  tx(fmt(v.R2,2)+' kΩ',lx,y2+9,'12px '+T.mono,T.b,'right');
+}
+
+function drawChar(T,v){
+  var f=fit(ch),ctx=f.ctx,w=f.w,h=f.h;
+  var ml=48,mr=16,mt=16,mb=36,pw=w-ml-mr,ph=h-mt-mb;
+  var X=function(a){return ml+a/S.aMax*pw;};
+  var Y=function(u){return mt+ph-u/S.Ve*ph;};
+  var st=niceStep(S.aMax,Math.max(3,Math.floor(pw/48))),a,g;
+  ctx.font='11px '+T.mono;ctx.textBaseline='alphabetic';
+  for(a=0;a<=S.aMax+1e-6;a+=st){
+    var xx=X(a);
+    ctx.strokeStyle=T.grid;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(xx,mt);ctx.lineTo(xx,mt+ph);ctx.stroke();
+    ctx.fillStyle=T.muted;ctx.textAlign='center';ctx.fillText(Math.round(a)+'°',xx,h-18);
+  }
+  ctx.textBaseline='middle';
+  for(g=0;g<=4;g++){
+    var u=g*S.Ve/4,yy=Y(u);
+    ctx.strokeStyle=T.grid;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(ml,yy);ctx.lineTo(ml+pw,yy);ctx.stroke();
+    ctx.fillStyle=T.muted;ctx.textAlign='right';ctx.fillText(fmt(u,u%1?2:0).replace(/,00$/,''),ml-6,yy);
+  }
+  ctx.fillStyle=T.muted;ctx.textAlign='left';ctx.textBaseline='alphabetic';
+  ctx.fillText('V',6,12);
+  ctx.textAlign='right';ctx.fillText('α (°)',w-4,h-4);
+  // Ve
+  ctx.strokeStyle=T.k;ctx.lineWidth=1.4;ctx.setLineDash([5,4]);
+  ctx.beginPath();ctx.moveTo(ml,Y(S.Ve));ctx.lineTo(ml+pw,Y(S.Ve));ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle=T.k;ctx.font='600 11px '+T.mono;ctx.textAlign='left';ctx.fillText('Ve',ml+6,Y(S.Ve)-7);
+  // droites : U1 décroît, Vs croît
+  ctx.lineWidth=2.6;ctx.lineCap='round';
+  ctx.strokeStyle=T.a;ctx.beginPath();ctx.moveTo(X(0),Y(S.Ve));ctx.lineTo(X(S.aMax),Y(0));ctx.stroke();
+  ctx.strokeStyle=T.b;ctx.beginPath();ctx.moveTo(X(0),Y(0));ctx.lineTo(X(S.aMax),Y(S.Ve));ctx.stroke();
+  ctx.font='600 12px '+T.mono;
+  ctx.fillStyle=T.b;ctx.textAlign='right';ctx.fillText('Vs',X(S.aMax)-6,Y(S.Ve)+16);
+  ctx.fillStyle=T.a;ctx.textAlign='left';ctx.fillText('U1',X(0)+6,Y(S.Ve)+16);
+  // point courant
+  var xc=X(S.alpha);
+  ctx.strokeStyle=T.ink;ctx.lineWidth=1.3;ctx.setLineDash([3,3]);
+  ctx.beginPath();ctx.moveTo(xc,mt+ph);ctx.lineTo(xc,mt);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(ml,Y(v.U1));ctx.lineTo(xc,Y(v.U1));ctx.moveTo(ml,Y(v.Vs));ctx.lineTo(xc,Y(v.Vs));ctx.stroke();ctx.setLineDash([]);
+  ctx.strokeStyle=T.panel;ctx.lineWidth=2;
+  ctx.fillStyle=T.a;ctx.beginPath();ctx.arc(xc,Y(v.U1),5.5,0,2*PI);ctx.fill();ctx.stroke();
+  ctx.fillStyle=T.b;ctx.beginPath();ctx.arc(xc,Y(v.Vs),5.5,0,2*PI);ctx.fill();ctx.stroke();
+}
+
+var cache={};
+function setT(id,s){if(cache[id]!==s){cache[id]=s;$(id).textContent=s;}}
+function info(v){
+  var Ve=S.Ve;
+  setT('rA',fmt(S.alpha,1)+' °');
+  setT('rR1',fmt(v.R1,2)+' kΩ');
+  setT('rR2',fmt(v.R2,2)+' kΩ');
+  setT('rU1',fmt(v.U1,2)+' V');
+  setT('rVs',fmt(v.Vs,2)+' V');
+  setT('rI',fmtI(v.I));
+  setT('f1','R2 = '+fmt(v.R,1)+' × '+fmt(S.alpha,1)+' / '+S.aMax+' = '+fmt(v.R2,2)+' kΩ · R1 = '+fmt(v.R,1)+' − '+fmt(v.R2,2)+' = '+fmt(v.R1,2)+' kΩ');
+  setT('f2','I = '+fmt(Ve,1)+' V / '+fmt(v.R,1)+' kΩ = '+fmtI(v.I));
+  setT('f3','Vs = '+fmt(Ve,1)+' × '+fmt(S.alpha,1)+' / '+S.aMax+' = '+fmt(v.Vs,2)+' V');
+  setT('f4','U1 = '+fmt(Ve,1)+' − '+fmt(v.Vs,2)+' = '+fmt(v.U1,2)+' V');
+  setT('f5','α = '+S.aMax+' × '+fmt(v.Vs,2)+' / '+fmt(Ve,1)+' = '+fmt(S.aMax*v.Vs/Ve,1)+' °');
+  setT('f6','k = '+fmt(Ve,1)+' / '+S.aMax+' = '+fmt(Ve/S.aMax,4)+' V/° (soit '+fmt(Ve/(S.aMax*PI/180),3)+' V/rad)');
+}
+function sync(){
+  var al=$('alpha');
+  if(String(al.max)!==String(S.aMax))al.max=S.aMax;
+  if(Number(al.value)!==S.alpha)al.value=S.alpha;
+  setT('alphaOut',fmt(S.alpha,1)+'°');
+  setT('aMaxOut',S.aMax+'°');
+  setT('VeOut',fmt(S.Ve,1)+' V');
+  setT('ROut',fmt(RL[S.ri],RL[S.ri]%1?1:0)+' kΩ');
+  setT('alphaHint','α = 0 : curseur sur B (0 V) · α = '+S.aMax+'° : curseur sur A (+Ve) · '+fmt(S.alpha/S.aMax*100,1)+' % de la course');
+}
+
+
+
+$('alpha').addEventListener('input',function(e){S.alpha=+e.target.value;S.sweep=false;$('sweep').setAttribute('aria-pressed','false');});
+$('aMax').addEventListener('input',function(e){S.aMax=+e.target.value;if(S.alpha>S.aMax)S.alpha=S.aMax;});
+$('Ve').addEventListener('input',function(e){S.Ve=+e.target.value;});
+$('R').addEventListener('input',function(e){S.ri=+e.target.value;});
+$('sweep').addEventListener('click',function(){
+  S.sweep=!S.sweep;
+  $('sweep').setAttribute('aria-pressed',S.sweep?'true':'false');
+  if(S.sweep)S.ph=S.alpha/S.aMax/2;
+});
+
+/* Le curseur suit le pointeur : α = angle écran de la patte B moins angle du pointeur (α croît dans le sens trigonométrique). */
+function fromPointer(e){
+  var r=dc.getBoundingClientRect();
+  var x=e.clientX-r.left-G.cx,y=e.clientY-r.top-G.cy;
+  var a=Math.atan2(y,x)*180/PI,gap=360-S.aMax,s0=90-gap/2;
+  var rel=mod(s0-a,360);
+  if(rel>S.aMax)rel=(rel<S.aMax+gap/2)?S.aMax:0;
+  S.alpha=Math.round(rel*2)/2;
+}
+dc.addEventListener('pointerdown',function(e){
+  S.drag=true;S.sweep=false;$('sweep').setAttribute('aria-pressed','false');
+  try{dc.setPointerCapture(e.pointerId);}catch(err){}
+  fromPointer(e);
+});
+dc.addEventListener('pointermove',function(e){if(S.drag)fromPointer(e);});
+function endDrag(){S.drag=false;}
+dc.addEventListener('pointerup',endDrag);
+dc.addEventListener('pointercancel',endDrag);
+
+var last=performance.now();
+function frame(now){
+  var dt=Math.min((now-last)/1000,0.05);last=now;
+  if(S.sweep&&!S.drag){
+    S.ph=(S.ph+dt/6)%1;
+    var tri=S.ph<0.5?2*S.ph:2-2*S.ph;
+    S.alpha=Math.round(S.aMax*tri*2)/2;
+  }
+  var _sim=document.querySelector('#ws .s-pot');if(!_sim||!_sim.offsetWidth){requestAnimationFrame(frame);return;}   /* simulateur masqué */
+  var T=tok(),v=vals();
+  sync();
+  drawDial(T);drawSchem(T,v);drawChar(T,v);info(v);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+})();
+
+})();
+</script>
+<script>
+(function(){
+
+(function(){
+'use strict';
+var $=function(id){return document.getElementById('inc-'+id);};
+var WMAX=20, DT=0.0005;
+function zoomToW(v){return Number((0.05*Math.pow(400,v/100)).toPrecision(2));}
+var W=zoomToW(80);
+var V={A:true,B:true,sup:false,plot:'pos'};
+var S={n:8,N:15,dir:1,two:true,run:true,phi:0,t:0,k:0,prevA:0,prevB:0,lastRise:null,prevRise:null,Tm:null,lastDir:null};
+var ts=[],As=[],Bs=[],Ks=[],head=0,evts=[];
+function mod(x,p){return ((x%p)+p)%p;}
+function P(){return 360/S.n;}
+function sep(){return P()/4;}
+var aA=-90;
+function aB(){return aA+sep();}
+function lvl(a){return mod(a-S.phi,P())<P()/2?1:0;}
+function fmt(x,d){return x.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});}
+function fmtDeg(x){return Math.abs(x)>=100?fmt(x,0):Number(x.toFixed(1)).toLocaleString('fr-FR');}
+function fmtW(x){return x<1?fmt(x*1000,0)+' ms':fmt(x,x<10?1:0)+' s';}
+
+function reset(){
+  ts=[];As=[];Bs=[];Ks=[];head=0;evts=[];
+  S.k=0;S.t=0;S.lastRise=null;S.prevRise=null;S.Tm=null;S.lastDir=null;
+  S.prevA=lvl(aA);S.prevB=S.two?lvl(aB()):0;
+  ts.push(0);As.push(S.prevA);Bs.push(S.prevB);Ks.push(0);
+}
+function step(h){
+  S.phi=mod(S.phi+S.dir*6*S.N*h,360);
+  S.t+=h;
+  var a=lvl(aA), b=S.two?lvl(aB()):0;
+  if(a===1&&S.prevA===0){
+    var d=S.two?(b?-1:1):0;
+    S.k+=S.two?d:1;
+    S.lastDir=d;
+    evts.push({t:S.t,d:d,b:b});
+    S.prevRise=S.lastRise;S.lastRise=S.t;
+    if(S.prevRise!==null)S.Tm=S.lastRise-S.prevRise;
+  }
+  S.prevA=a;S.prevB=b;
+  ts.push(S.t);As.push(a);Bs.push(b);Ks.push(S.k);
+}
+function prune(){
+  var lim=S.t-WMAX-0.05;
+  while(head<ts.length-1&&ts[head+1]<lim)head++;
+  if(head>20000){ts=ts.slice(head);As=As.slice(head);Bs=Bs.slice(head);Ks=Ks.slice(head);head=0;}
+  while(evts.length&&evts[0].t<lim)evts.shift();
+}
+function startIdx(t0){
+  var lo=head,hi=ts.length-1;
+  while(lo<hi){var mid=(lo+hi+1)>>1;if(ts[mid]<=t0)lo=mid;else hi=mid-1;}
+  return lo;
+}
+
+function tok(){
+  var cs=getComputedStyle(document.querySelector('.sim')||document.documentElement);
+  var g=function(n){return cs.getPropertyValue(n).trim();};
+  return {panel:g('--panel'),ink:g('--ink'),muted:g('--muted'),line:g('--line'),grid:g('--grid'),disk:g('--disk'),body:g('--body'),
+    a:g('--a'),b:g('--b'),k:g('--k'),rev:g('--rev'),beam:g('--beam'),mono:g('--mono')};
+}
+function fit(c){
+  var dpr=Math.min(window.devicePixelRatio||1,2);
+  var w=c.clientWidth,h=c.clientHeight;
+  var pw=Math.round(w*dpr),ph=Math.round(h*dpr);
+  if(c.width!==pw||c.height!==ph){c.width=pw;c.height=ph;}
+  var ctx=c.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,w,h);
+  return {ctx:ctx,w:w,h:h};
+}
+
+var dc=$('disk'),cc=$('chrono'),sc=$('stairs');
+
+function sensor(ctx,cx,cy,rin,rout,alpha,col,on,label,T,hw,inside){
+  var ar=alpha*Math.PI/180, rm=(rin+rout)/2, pd=Math.min(3.5,hw*0.65);
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(ar);
+  ctx.fillStyle=T.body;ctx.globalAlpha=0.9;
+  ctx.beginPath();ctx.rect(rin-8,-hw,rout-rin+16,2*hw);ctx.fill();
+  ctx.globalAlpha=1;ctx.strokeStyle=col;ctx.lineWidth=hw<5?1.5:2;ctx.stroke();
+  if(on){ctx.fillStyle=T.beam;ctx.globalAlpha=0.6;ctx.beginPath();ctx.arc(rm,0,Math.min(11,hw+3),0,2*Math.PI);ctx.fill();ctx.globalAlpha=1;}
+  ctx.fillStyle=on?col:T.panel;ctx.strokeStyle=col;ctx.lineWidth=hw<5?1.2:2;
+  ctx.beginPath();ctx.rect(rm-7,-pd,14,2*pd);ctx.fill();ctx.stroke();
+  ctx.restore();
+  var lr=inside?(rin-24):(rout+28);
+  var lx=cx+lr*Math.cos(ar), ly=cy+lr*Math.sin(ar);
+  ctx.fillStyle=col;ctx.font='600 17px '+T.mono;ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText(label,lx,ly);
+}
+function drawDisk(T){
+  var f=fit(dc),ctx=f.ctx,cx=f.w/2,cy=f.h/2,half=Math.min(f.w,f.h)/2;
+  var Rd=half*0.78,rin=Rd*0.66,rout=Rd*0.95,p=P(),n=S.n,k;
+  ctx.fillStyle=T.disk;ctx.beginPath();ctx.arc(cx,cy,Rd,0,2*Math.PI);ctx.fill();
+  ctx.fillStyle=T.panel;
+  for(k=0;k<n;k++){
+    var a0=(S.phi+k*p)*Math.PI/180,a1=(S.phi+k*p+p/2)*Math.PI/180;
+    ctx.beginPath();ctx.arc(cx,cy,rout,a0,a1);ctx.arc(cx,cy,rin,a1,a0,true);ctx.closePath();ctx.fill();
+  }
+  ctx.strokeStyle=T.line;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(cx,cy,Rd,0,2*Math.PI);ctx.stroke();
+  ctx.fillStyle=T.body;ctx.beginPath();ctx.arc(cx,cy,Rd*0.18,0,2*Math.PI);ctx.fill();
+  var ar=S.phi*Math.PI/180;
+  ctx.strokeStyle=T.panel;ctx.lineWidth=3;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(cx+Rd*0.2*Math.cos(ar),cy+Rd*0.2*Math.sin(ar));ctx.lineTo(cx+Rd*0.5*Math.cos(ar),cy+Rd*0.5*Math.sin(ar));ctx.stroke();
+  ctx.fillStyle=T.panel;ctx.beginPath();ctx.arc(cx+Rd*0.5*Math.cos(ar),cy+Rd*0.5*Math.sin(ar),4,0,2*Math.PI);ctx.fill();
+  ctx.fillStyle=T.muted;ctx.font='500 13px '+T.mono;ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText(S.dir>0?'↻':'↺',cx,cy);
+  var rm=(rin+rout)/2, sepPx=rm*(p/4)*Math.PI/180;
+  var hw=S.two?Math.max(2.5,Math.min(11,sepPx*0.42)):11;
+  sensor(ctx,cx,cy,rin,rout,aA,T.a,lvl(aA)===1,'A',T,hw,false);
+  if(S.two)sensor(ctx,cx,cy,rin,rout,aB(),T.b,lvl(aB())===1,'B',T,hw,true);
+}
+
+function vgrid(ctx,T,ml,pw,top,bottom,labelY,t0){
+  var steps=[0.001,0.002,0.005,0.01,0.02,0.05,0.1,0.2,0.5,1,2,5,10,20],st=20,i;
+  var maxTicks=Math.max(3,Math.floor(pw/72));
+  for(i=0;i<steps.length;i++){if(W/steps[i]<=maxTicks){st=steps[i];break;}}
+  var d=st>=1?0:(st>=0.1?1:(st>=0.01?2:3));
+  ctx.font='11px '+T.mono;ctx.textAlign='center';ctx.textBaseline='alphabetic';
+  for(var j=Math.max(0,Math.ceil(t0/st-1e-9));j*st<=S.t+1e-9;j++){
+    var tv=j*st,x=ml+(tv-t0)/W*pw;
+    if(x<ml-0.5||x>ml+pw+0.5)continue;
+    ctx.strokeStyle=T.grid;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x,bottom);ctx.stroke();
+    ctx.fillStyle=T.muted;ctx.fillText(fmt(tv,d)+' s',x,labelY);
+  }
+}
+function drawChrono(T){
+  var f=fit(cc),ctx=f.ctx,w=f.w,h=f.h;
+  var ml=46,mr=12,mt=6,mb=26,gap=12,pw=w-ml-mr,t0=S.t-W;
+  var X=function(t){return ml+(t-t0)/W*pw;};
+  vgrid(ctx,T,ml,pw,mt,h-mb,h-8,t0);
+  var sigs=[];
+  if(V.A)sigs.push({sig:As,col:T.a,name:'A'});
+  if(V.B&&S.two)sigs.push({sig:Bs,col:T.b,name:'B'});
+  if(!sigs.length){
+    ctx.fillStyle=T.muted;ctx.font='13px '+T.mono;ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText('Cochez A ou B pour afficher un signal',ml+pw/2,(mt+h-mb)/2);
+    return;
+  }
+  var lanes=V.sup?[sigs]:sigs.map(function(s){return [s];});
+  var L=lanes.length,lh=(h-mt-mb-gap*(L-1))/L,pos={};
+  lanes.forEach(function(ln,i){
+    var top=mt+i*(lh+gap),yHi=top+30,yLo=top+lh-8;
+    ctx.strokeStyle=T.line;ctx.lineWidth=1;ctx.setLineDash([2,4]);
+    ctx.beginPath();ctx.moveTo(ml,yHi);ctx.lineTo(ml+pw,yHi);ctx.moveTo(ml,yLo);ctx.lineTo(ml+pw,yLo);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle=T.muted;ctx.font='11px '+T.mono;ctx.textAlign='right';ctx.textBaseline='middle';
+    ctx.fillText('5 V',ml-6,yHi);ctx.fillText('0 V',ml-6,yLo);
+    ln.forEach(function(s,j){
+      pos[s.name]={hi:yHi,lo:yLo};
+      ctx.fillStyle=s.col;ctx.font='600 14px '+T.mono;ctx.textAlign='left';ctx.textBaseline='middle';
+      ctx.fillText('V'+s.name,4,(yHi+yLo)/2-14+j*17);
+    });
+    ctx.save();ctx.beginPath();ctx.rect(ml,top,pw,lh);ctx.clip();
+    ctx.lineJoin='miter';
+    ln.forEach(function(s){
+      ctx.strokeStyle=s.col;
+      ctx.lineWidth=V.sup&&ln.length>1?(s.name==='A'?4.6:2.2):2.3;
+      var Y=function(v){return v?yHi:yLo;},started=false,pv=null,q;
+      ctx.beginPath();
+      for(q=startIdx(t0);q<ts.length;q++){
+        var x=X(ts[q]),v=s.sig[q];
+        if(!started){ctx.moveTo(x,Y(v));started=true;pv=v;continue;}
+        if(v!==pv){ctx.lineTo(x,Y(pv));ctx.lineTo(x,Y(v));pv=v;}
+      }
+      ctx.lineTo(X(S.t),Y(pv));ctx.stroke();
+    });
+    ctx.restore();
+  });
+  if(S.lastRise!==null&&S.prevRise!==null&&S.prevRise>=t0){
+    var x1=X(S.prevRise),x2=X(S.lastRise),ya=mt+18;
+    ctx.strokeStyle=T.ink;ctx.fillStyle=T.ink;ctx.lineWidth=1.3;
+    ctx.beginPath();ctx.moveTo(x1,ya);ctx.lineTo(x2,ya);
+    ctx.moveTo(x1,ya-4);ctx.lineTo(x1,ya+4);ctx.moveTo(x2,ya-4);ctx.lineTo(x2,ya+4);ctx.stroke();
+    ctx.font='600 11px '+T.mono;ctx.textAlign='center';ctx.textBaseline='alphabetic';
+    ctx.fillText('T = '+(S.Tm<1?fmt(S.Tm*1000,1)+' ms':fmt(S.Tm,3)+' s'),(x1+x2)/2,ya-7);
+  }
+  ctx.save();ctx.beginPath();ctx.rect(ml-6,0,pw+12,h);ctx.clip();
+  evts.forEach(function(e){
+    if(e.t<t0)return;
+    var x=X(e.t),pa=pos.A,pb=pos.B,ymid=pa?(pa.hi+pa.lo)/2:0;
+    if(pa&&pb){
+      var yb0=e.b?pb.hi:pb.lo;
+      ctx.strokeStyle=T.muted;ctx.globalAlpha=0.6;ctx.lineWidth=1;ctx.setLineDash([3,3]);
+      ctx.beginPath();ctx.moveTo(x,ymid);ctx.lineTo(x,yb0);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
+    }
+    if(pb){
+      var yb=e.b?pb.hi:pb.lo;
+      ctx.fillStyle=e.d>0?T.k:T.rev;ctx.strokeStyle=T.panel;ctx.lineWidth=1.5;
+      ctx.beginPath();ctx.arc(x,yb,4.5,0,2*Math.PI);ctx.fill();ctx.stroke();
+    }
+    if(pa){
+      ctx.fillStyle=T.a;ctx.strokeStyle=T.panel;ctx.lineWidth=1.5;
+      ctx.beginPath();ctx.arc(x,ymid,3.8,0,2*Math.PI);ctx.fill();ctx.stroke();
+    }
+  });
+  ctx.restore();
+}
+
+function omegaInfo(){
+  var om=(S.Tm!==null&&S.Tm>1e-9)?360/(S.n*S.Tm):6*S.N;
+  var dw=360/(S.n*W);
+  return {om:om,dw:dw};
+}
+
+function drawStairs(T){
+  if(V.plot==='vel'){drawVel(T);return;}
+  var f=fit(sc),ctx=f.ctx,w=f.w,h=f.h;
+  var ml=46,mr=62,mt=22,mb=26,pw=w-ml-mr,ph=h-mt-mb,t0=S.t-W,i,i0=startIdx(t0);
+  var lo=Infinity,hi=-Infinity;
+  for(i=i0;i<ts.length;i++){if(Ks[i]<lo)lo=Ks[i];if(Ks[i]>hi)hi=Ks[i];}
+  if(!isFinite(lo)){lo=0;hi=0;}
+  lo=Math.floor(lo)-1;hi=Math.ceil(hi)+1;
+  if(hi-lo<4){var c=Math.round((hi+lo)/2);lo=c-2;hi=c+2;}
+  var range=hi-lo,steps=[1,2,5,10,20,50,100,200,500,1000,2000,5000,10000],st=10000,s;
+  for(i=0;i<steps.length;i++){s=steps[i];if(range/s<=6){st=s;break;}}
+  var X=function(t){return ml+(t-t0)/W*pw;};
+  var Y=function(k){return mt+ph-(k-lo)/range*ph;};
+  vgrid(ctx,T,ml,pw,mt,h-mb,h-8,t0);
+  ctx.font='11px '+T.mono;ctx.textBaseline='middle';
+  for(var g=Math.ceil(lo/st)*st;g<=hi;g+=st){
+    var y=Y(g);
+    ctx.strokeStyle=g===0?T.muted:T.grid;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(ml,y);ctx.lineTo(ml+pw,y);ctx.stroke();
+    ctx.fillStyle=T.muted;ctx.textAlign='right';ctx.fillText(String(g),ml-6,y);
+    ctx.textAlign='left';ctx.fillText(fmtDeg(g*360/S.n),ml+pw+6,y);
+  }
+  ctx.fillStyle=T.k;ctx.font='600 11px '+T.mono;ctx.textBaseline='alphabetic';
+  ctx.textAlign='right';ctx.fillText('k',ml-6,12);
+  ctx.textAlign='left';ctx.fillText('Δθ (°)',ml+pw+6,12);
+  ctx.save();ctx.beginPath();ctx.rect(ml,mt-4,pw,ph+8);ctx.clip();
+  ctx.strokeStyle=T.k;ctx.lineWidth=2.5;ctx.lineJoin='miter';ctx.beginPath();
+  var started=false,pv=0;
+  for(i=i0;i<ts.length;i++){
+    var x=X(ts[i]),v=Ks[i];
+    if(!started){ctx.moveTo(x,Y(v));started=true;pv=v;continue;}
+    if(v!==pv){ctx.lineTo(x,Y(pv));ctx.lineTo(x,Y(v));pv=v;}
+  }
+  ctx.lineTo(X(S.t),Y(pv));ctx.stroke();ctx.restore();
+  ctx.fillStyle=T.k;ctx.strokeStyle=T.panel;ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(X(S.t),Y(S.k),4.5,0,2*Math.PI);ctx.fill();ctx.stroke();
+}
+
+function drawVel(T){
+  var f=fit(sc),ctx=f.ctx,w=f.w,h=f.h;
+  var ml=64,mr=16,mt=22,mb=26,pw=w-ml-mr,ph=h-mt-mb,t0=S.t-W;
+  var oi=omegaInfo(),om=oi.om,dw=oi.dw;
+  var half=Math.max(4*dw,0.12*om,0.5);
+  var lo=Math.max(0,om-half),hi=om+half;
+  var X=function(t){return ml+(t-t0)/W*pw;};
+  var Y=function(v){return mt+ph-(v-lo)/(hi-lo)*ph;};
+  vgrid(ctx,T,ml,pw,mt,h-mb,h-8,t0);
+  var steps=[0.5,1,2,5,10,20,25,50,100,200,250,500,1000,2000,5000],st=5000,i;
+  for(i=0;i<steps.length;i++){if((hi-lo)/steps[i]<=6){st=steps[i];break;}}
+  ctx.font='11px '+T.mono;ctx.textBaseline='middle';
+  for(var g=Math.ceil(lo/st)*st;g<=hi+1e-9;g+=st){
+    var y=Y(g);
+    ctx.strokeStyle=g===0?T.muted:T.grid;ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(ml,y);ctx.lineTo(ml+pw,y);ctx.stroke();
+    ctx.fillStyle=T.muted;ctx.textAlign='right';ctx.fillText(fmt(g,st<1?1:0),ml-6,y);
+  }
+  ctx.fillStyle=T.k;ctx.font='600 11px '+T.mono;ctx.textBaseline='alphabetic';
+  ctx.textAlign='left';ctx.fillText('ω (°/s)',4,12);
+  var vTop=Math.min(hi,om+dw),vBot=Math.max(lo,om-dw);
+  ctx.fillStyle=T.k;ctx.globalAlpha=0.15;
+  ctx.fillRect(ml,Y(vTop),pw,Y(vBot)-Y(vTop));
+  ctx.globalAlpha=1;
+  ctx.save();ctx.beginPath();ctx.rect(ml,mt-2,pw,ph+4);ctx.clip();
+  ctx.strokeStyle=T.k;ctx.lineWidth=2.5;
+  ctx.beginPath();ctx.moveTo(ml,Y(om));ctx.lineTo(ml+pw,Y(om));ctx.stroke();
+  ctx.restore();
+  ctx.fillStyle=T.k;ctx.strokeStyle=T.panel;ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(ml+pw-6,Y(om),4.5,0,2*Math.PI);ctx.fill();ctx.stroke();
+  ctx.fillStyle=T.k;ctx.font='600 12px '+T.mono;ctx.textAlign='left';ctx.textBaseline='alphabetic';
+  ctx.fillText('ω = '+fmt(om,1)+' ± '+fmt(dw,1)+' °/s',ml+8,mt+16);
+}
+
+var cache={};
+function setT(id,s){if(cache[id]!==s){cache[id]=s;$(id).textContent=s;}}
+function info(){
+  var n=S.n,N=S.N,p=P(),f=n*N/60,T=60/(n*N),dd=S.k*p;
+  var oi=omegaInfo();
+  setT('rT',S.Tm===null?'—':(S.Tm<1?fmt(S.Tm*1000,1)+' ms':fmt(S.Tm,3)+' s'));
+  setT('rF',S.Tm===null?'—':fmt(1/S.Tm,2)+' Hz');
+  setT('rOm',fmt(oi.om,1)+' ± '+fmt(oi.dw,1)+' °/s');
+  setT('rOms','± '+fmt(100*oi.dw/oi.om,0)+' % sur '+fmtW(W));
+  setT('rKl',S.two?'k (signé)':'k (impulsions)');
+  setT('rK',(S.k>0?'+':'')+S.k);
+  setT('rD',(S.k>0?'+':'')+fmt(dd,1)+' °');
+  setT('rS',S.two?(S.lastDir===null?'—':(S.lastDir>0?'↻ horaire':'↺ antihoraire')):'indéterminé');
+  setT('zoomHint','≈ '+fmt(W*f,1)+' périodes affichées');
+  setT('f1','360° / '+n+' = '+fmt(p,2)+'°');
+  setT('f2',n+' × '+N+' / 60 = '+fmt(f,2)+' Hz');
+  setT('f3','60 / ('+n+' × '+N+') = '+fmt(T,3)+' s');
+  setT('f4',S.Tm===null?'En attente de deux fronts montants de A':'60 / ('+n+' × '+fmt(S.Tm,3)+') = '+fmt(60/(n*S.Tm),1)+' tr/min');
+  setT('f8','360° / ('+n+' × '+fmt(T,3)+' s) = '+fmt(360/(n*T),1)+' °/s = '+fmt(2*Math.PI/(n*T),2)+' rad/s');
+  setT('f7','360° / ('+n+' × '+fmtW(W)+') = '+fmt(oi.dw,1)+' °/s');
+  setT('f5',S.k+' × '+fmt(p,2)+'° = '+fmt(dd,1)+'°');
+  setT('f6',S.two?('T/4 = '+fmt(T/4,3)+' s · B décalé de 360°/(4n) = '+fmt(sep(),2)+'° (un quart de pas)'):'Capteur B absent : pas de quadrature');
+  setT('note',V.plot==='vel'
+    ?'La vitesse angulaire se déduit de la période : ω = Δθ/T. La bande claire représente l\'incertitude due à la résolution du codeur, ±360°/(n·τ) : elle se resserre quand n augmente ou quand on observe plus longtemps.'
+    :(S.two
+      ?'Avec A et B, k augmente dans un sens et diminue dans l\'autre : le sens se lit sur B au moment du front montant de A.'
+      :'Avec A seul, le sens est inconnu et k ne peut que croître. Passez en antihoraire pour voir l\'erreur : Δθ continue d\'augmenter.'));
+}
+function ctrlText(){
+  $('nOut').textContent=S.n;
+  $('nHint').textContent='Fente : '+fmt(180/S.n,1)+'° · pas : '+fmt(360/S.n,1)+'° · rapport cyclique 1/2';
+  $('NOut').textContent=S.N+' tr/min';
+  $('NHint').textContent='ω = '+fmt(2*Math.PI*S.N/60,2)+' rad/s · '+fmt(6*S.N,0)+' °/s';
+  $('zoomOut').textContent=fmtW(W);
+  $('lgB').hidden=!S.two;$('lgP').hidden=!S.two;$('lgM').hidden=!S.two;
+  $('chkB').disabled=!S.two;
+  $('chkBlab').className='chk b'+(S.two?'':' off');
+  $('pause').textContent=S.run?'Pause':'Reprendre';
+}
+
+
+
+$('n').addEventListener('input',function(e){S.n=+e.target.value;reset();ctrlText();});
+$('N').addEventListener('input',function(e){S.N=+e.target.value;ctrlText();});
+$('capA').addEventListener('change',function(){S.two=false;reset();ctrlText();});
+$('capB').addEventListener('change',function(){S.two=true;reset();ctrlText();});
+$('dirCW').addEventListener('change',function(){S.dir=1;});
+$('dirCCW').addEventListener('change',function(){S.dir=-1;});
+$('pause').addEventListener('click',function(){S.run=!S.run;ctrlText();});
+$('reset').addEventListener('click',function(){reset();});
+$('chkA').addEventListener('change',function(e){V.A=e.target.checked;});
+$('chkB').addEventListener('change',function(e){V.B=e.target.checked;});
+$('viewSep').addEventListener('change',function(){V.sup=false;});
+$('viewSup').addEventListener('change',function(){V.sup=true;});
+$('zoom').addEventListener('input',function(e){W=zoomToW(+e.target.value);ctrlText();});
+$('plotPos').addEventListener('change',function(){V.plot='pos';});
+$('plotVel').addEventListener('change',function(){V.plot='vel';});
+
+reset();
+var i0,warm=Math.round(WMAX/DT);
+for(i0=0;i0<warm;i0++)step(DT);
+prune();
+if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)S.run=false;
+ctrlText();
+
+var last=performance.now();
+function frame(now){
+  var dt=Math.min((now-last)/1000,0.05);last=now;
+  if(S.run){
+    var rem=dt;
+    while(rem>1e-9){var h=Math.min(DT,rem);step(h);rem-=h;}
+    prune();
+  }
+  var _sim=document.querySelector('#ws .s-inc');if(!_sim||!_sim.offsetWidth){requestAnimationFrame(frame);return;}   /* simulateur masqué */
+  var T=tok();
+  drawDisk(T);drawChrono(T);drawStairs(T);info();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+})();
+
+})();
+</script>
+<script>
+(function(){
+
+(function(){
+'use strict';
+var $=function(id){return document.getElementById('abs-'+id);};
+var WMAX=10, DT=0.00025, PI=Math.PI;
+function zoomToW(v){return Number((0.02*Math.pow(500,v/100)).toPrecision(2));}
+var W=zoomToW(92);
+var S={n:4,N:15,dir:1,gray:false,mis:0,power:true,run:true,phi:270,t:0,cread:0,Nread:0,st:0,valid:true};
+var ts=[],Cr=[],Nr=[],Nt=[],head=0,runs=[];
+var aA=-90;
+function mod(x,p){return ((x%p)+p)%p;}
+function M(){return 1<<S.n;}
+function sec(){return 360/M();}
+function code(s){return S.gray?(s^(s>>1)):s;}
+function g2b(g){var b=0;while(g){b^=g;g>>=1;}return b;}
+function pop(x){var c=0;while(x){c+=x&1;x>>=1;}return c;}
+function bin(x,n){var s=x.toString(2);while(s.length<n)s='0'+s;return s;}
+function off(j){return (S.mis/100)*sec()*Math.sin(j*12.9898+1.7);}
+function fmt(x,d){return x.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});}
+function fmtW(x){return x<1?fmt(x*1000,0)+' ms':fmt(x,x<10?1:0)+' s';}
+function bitColor(j,l){return 'hsl('+((210+j*47)%360)+',72%,'+l+')';}
+
+function buildRuns(){
+  runs=[];
+  var n=S.n,m=M(),j,s;
+  for(j=0;j<n;j++){
+    var r=[],bit=n-1-j,start=-1;
+    for(s=0;s<m;s++){
+      var v=(code(s)>>bit)&1;
+      if(v&&start<0)start=s;
+      if(!v&&start>=0){r.push([start,s]);start=-1;}
+    }
+    if(start>=0)r.push([start,m]);
+    runs.push(r);
+  }
+}
+function sample(){
+  var n=S.n,m=M(),sc=sec(),th=mod(S.phi-aA,360),j;
+  S.st=Math.min(m-1,Math.floor(th/sc));
+  if(!S.power){S.cread=0;S.Nread=-1;S.valid=false;return;}
+  var c=0;
+  for(j=0;j<n;j++){
+    var tj=mod(S.phi-aA-off(j),360),sj=Math.min(m-1,Math.floor(tj/sc));
+    c|=((code(sj)>>(n-1-j))&1)<<(n-1-j);
+  }
+  S.cread=c;S.Nread=S.gray?g2b(c):c;S.valid=true;
+}
+function push(){ts.push(S.t);Cr.push(S.cread);Nr.push(S.Nread);Nt.push(S.st);}
+function reset(){
+  ts=[];Cr=[];Nr=[];Nt=[];head=0;S.t=0;
+  sample();push();
+}
+function step(h){
+  S.phi=mod(S.phi+S.dir*6*S.N*h,360);
+  S.t+=h;
+  sample();push();
+}
+function prune(){
+  var lim=S.t-WMAX-0.05;
+  while(head<ts.length-1&&ts[head+1]<lim)head++;
+  if(head>20000){ts=ts.slice(head);Cr=Cr.slice(head);Nr=Nr.slice(head);Nt=Nt.slice(head);head=0;}
+}
+function startIdx(t0){
+  var lo=head,hi=ts.length-1;
+  while(lo<hi){var mid=(lo+hi+1)>>1;if(ts[mid]<=t0)lo=mid;else hi=mid-1;}
+  return lo;
+}
+
+function tok(){
+  var cs=getComputedStyle(document.querySelector('.sim')||document.documentElement);
+  var g=function(n){return cs.getPropertyValue(n).trim();};
+  return {panel:g('--panel'),ink:g('--ink'),muted:g('--muted'),line:g('--line'),grid:g('--grid'),disk:g('--disk'),body:g('--body'),
+    k:g('--k'),rev:g('--rev'),beam:g('--beam'),acc:g('--acc'),bl:g('--bl')||'40%',mono:g('--mono')};
+}
+function fit(c){
+  var dpr=Math.min(window.devicePixelRatio||1,2);
+  var w=c.clientWidth,h=c.clientHeight;
+  var pw=Math.round(w*dpr),ph=Math.round(h*dpr);
+  if(c.width!==pw||c.height!==ph){c.width=pw;c.height=ph;}
+  var ctx=c.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,w,h);
+  return {ctx:ctx,w:w,h:h};
+}
+var dc=$('disk'),cc=$('chrono'),pc=$('pos');
+
+function tag(ctx,text,x,y,T){
+  ctx.font='600 11px '+T.mono;
+  var tw=ctx.measureText(text).width+10;
+  ctx.fillStyle=T.panel;ctx.strokeStyle=T.line;ctx.lineWidth=1;
+  ctx.beginPath();ctx.rect(x-tw/2,y-9,tw,18);ctx.fill();ctx.stroke();
+  ctx.fillStyle=T.ink;ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText(text,x,y);
+}
+function drawDisk(T){
+  var f=fit(dc),ctx=f.ctx,cx=f.w/2,cy=f.h/2,half=Math.min(f.w,f.h)/2;
+  var Rd=half*0.80,rin=Rd*0.32,rout=Rd*0.97,n=S.n,tw=(rout-rin)/n,sc=sec(),j;
+  ctx.fillStyle=T.disk;ctx.beginPath();ctx.arc(cx,cy,Rd,0,2*PI);ctx.fill();
+  ctx.fillStyle=T.panel;
+  for(j=0;j<n;j++){
+    var r0=rin+j*tw+0.5,r1=rin+(j+1)*tw-0.5;
+    runs[j].forEach(function(r){
+      var a0=(S.phi-r[1]*sc)*PI/180,a1=(S.phi-r[0]*sc)*PI/180;
+      ctx.beginPath();ctx.arc(cx,cy,r1,a0,a1);ctx.arc(cx,cy,r0,a1,a0,true);ctx.closePath();ctx.fill();
+    });
+  }
+  ctx.strokeStyle=T.line;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(cx,cy,Rd,0,2*PI);ctx.stroke();
+  ctx.fillStyle=T.body;ctx.beginPath();ctx.arc(cx,cy,rin*0.55,0,2*PI);ctx.fill();
+  var ar=S.phi*PI/180;
+  ctx.strokeStyle=T.panel;ctx.lineWidth=3;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(cx+rin*0.1*Math.cos(ar),cy+rin*0.1*Math.sin(ar));ctx.lineTo(cx+(rin-3)*Math.cos(ar),cy+(rin-3)*Math.sin(ar));ctx.stroke();
+  // rangée de capteurs
+  var sa=aA*PI/180,maxoff=0,y;
+  for(j=0;j<n;j++){y=Math.abs((rin+(j+0.5)*tw)*off(j)*PI/180);if(y>maxoff)maxoff=y;}
+  var hw=Math.max(9,maxoff+6);
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(sa);
+  ctx.fillStyle=T.body;ctx.globalAlpha=0.45;ctx.beginPath();ctx.rect(rin-6,-hw,rout-rin+12,2*hw);ctx.fill();
+  ctx.globalAlpha=1;ctx.strokeStyle=T.muted;ctx.lineWidth=1;ctx.stroke();
+  for(j=0;j<n;j++){
+    var xm=rin+(j+0.5)*tw,yy=xm*off(j)*PI/180,lit=S.power&&((S.cread>>(n-1-j))&1)===1,col=bitColor(j,T.bl);
+    var bw=tw*0.72,bh=Math.min(8,tw*0.72);
+    if(lit){ctx.fillStyle=T.beam;ctx.globalAlpha=0.6;ctx.beginPath();ctx.arc(xm,yy,Math.max(4,tw*0.5),0,2*PI);ctx.fill();ctx.globalAlpha=1;}
+    ctx.fillStyle=lit?col:T.panel;ctx.strokeStyle=col;ctx.lineWidth=1.8;
+    ctx.beginPath();ctx.rect(xm-bw/2,yy-bh/2,bw,bh);ctx.fill();ctx.stroke();
+  }
+  ctx.restore();
+  tag(ctx,'MSB',cx+(rin-22)*Math.cos(sa),cy+(rin-22)*Math.sin(sa),T);
+  tag(ctx,'LSB',cx+(rout+22)*Math.cos(sa),cy+(rout+22)*Math.sin(sa),T);
+}
+
+function vgrid(ctx,T,ml,pw,top,bottom,labelY,t0){
+  var steps=[0.001,0.002,0.005,0.01,0.02,0.05,0.1,0.2,0.5,1,2,5,10,20],st=20,i;
+  var maxTicks=Math.max(3,Math.floor(pw/72));
+  for(i=0;i<steps.length;i++){if(W/steps[i]<=maxTicks){st=steps[i];break;}}
+  var d=st>=1?0:(st>=0.1?1:(st>=0.01?2:3));
+  ctx.font='11px '+T.mono;ctx.textAlign='center';ctx.textBaseline='alphabetic';
+  for(var j=Math.max(0,Math.ceil(t0/st-1e-9));j*st<=S.t+1e-9;j++){
+    var tv=j*st,x=ml+(tv-t0)/W*pw;
+    if(x<ml-0.5||x>ml+pw+0.5)continue;
+    ctx.strokeStyle=T.grid;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x,bottom);ctx.stroke();
+    ctx.fillStyle=T.muted;ctx.fillText(fmt(tv,d)+' s',x,labelY);
+  }
+}
+function drawChrono(T){
+  var f=fit(cc),ctx=f.ctx,w=f.w,h=f.h,n=S.n;
+  var ml=46,mr=12,mt=6,mb=26,lh=26,gap=6,pw=w-ml-mr,t0=S.t-W;
+  var X=function(t){return ml+(t-t0)/W*pw;};
+  vgrid(ctx,T,ml,pw,mt,h-mb,h-8,t0);
+  var j,q,i0=startIdx(t0);
+  for(j=0;j<n;j++){
+    var top=mt+j*(lh+gap),yHi=top+4,yLo=top+lh-4,col=bitColor(j,T.bl),bit=n-1-j;
+    ctx.strokeStyle=T.line;ctx.lineWidth=1;ctx.setLineDash([2,4]);
+    ctx.beginPath();ctx.moveTo(ml,yHi);ctx.lineTo(ml+pw,yHi);ctx.moveTo(ml,yLo);ctx.lineTo(ml+pw,yLo);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle=col;ctx.font='600 13px '+T.mono;ctx.textAlign='left';ctx.textBaseline='middle';
+    ctx.fillText('b'+bit,6,(yHi+yLo)/2);
+    ctx.save();ctx.beginPath();ctx.rect(ml,top-1,pw,lh+2);ctx.clip();
+    ctx.strokeStyle=col;ctx.lineWidth=2.2;ctx.lineJoin='miter';ctx.beginPath();
+    var started=false,pv=0;
+    for(q=i0;q<ts.length;q++){
+      var x=X(ts[q]),v=(Cr[q]>>bit)&1,y=v?yHi:yLo;
+      if(!started){ctx.moveTo(x,y);started=true;pv=v;continue;}
+      if(v!==pv){ctx.lineTo(x,pv?yHi:yLo);ctx.lineTo(x,y);pv=v;}
+    }
+    ctx.lineTo(X(S.t),pv?yHi:yLo);ctx.stroke();ctx.restore();
+  }
+  // bus : valeur décodée
+  var btop=mt+n*(lh+gap),bh=lh,bmid=btop+bh/2;
+  ctx.fillStyle=T.ink;ctx.font='600 13px '+T.mono;ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText('N',6,bmid);
+  ctx.save();ctx.beginPath();ctx.rect(ml,btop-1,pw,bh+2);ctx.clip();
+  function run(xa,xb,val,bad){
+    var col=val<0?T.muted:(bad?T.rev:T.k);
+    ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=1.6;
+    if(xb-xa<5){ctx.globalAlpha=0.9;ctx.fillRect(xa,btop+3,Math.max(1.5,xb-xa),bh-6);ctx.globalAlpha=1;return;}
+    ctx.beginPath();
+    ctx.moveTo(xa+3,btop+3);ctx.lineTo(xb-3,btop+3);ctx.lineTo(xb,bmid);ctx.lineTo(xb-3,btop+bh-3);ctx.lineTo(xa+3,btop+bh-3);ctx.lineTo(xa,bmid);ctx.closePath();
+    ctx.globalAlpha=0.16;ctx.fill();ctx.globalAlpha=1;ctx.stroke();
+    if(val>=0&&xb-xa>28){ctx.fillStyle=T.ink;ctx.font='11px '+T.mono;ctx.textAlign='center';ctx.fillText(String(val),(xa+xb)/2,bmid);}
+  }
+  var curN=Nr[i0],curB=Nr[i0]>=0&&Nr[i0]!==Nt[i0],xs=X(ts[i0]);
+  for(q=i0+1;q<ts.length;q++){
+    var b2=Nr[q]>=0&&Nr[q]!==Nt[q];
+    if(Nr[q]!==curN||b2!==curB){run(xs,X(ts[q]),curN,curB);xs=X(ts[q]);curN=Nr[q];curB=b2;}
+  }
+  run(xs,X(S.t),curN,curB);
+  ctx.restore();
+}
+
+function drawPos(T){
+  var f=fit(pc),ctx=f.ctx,w=f.w,h=f.h,m=M();
+  var ml=46,mr=58,mt=22,mb=26,pw=w-ml-mr,ph=h-mt-mb,t0=S.t-W,q,i0=startIdx(t0);
+  var X=function(t){return ml+(t-t0)/W*pw;};
+  var Y=function(k){return mt+ph-(k/m)*ph;};
+  vgrid(ctx,T,ml,pw,mt,h-mb,h-8,t0);
+  ctx.font='11px '+T.mono;ctx.textBaseline='middle';
+  var g;
+  for(g=0;g<=4;g++){
+    var kv=g*m/4,y=Y(kv);
+    ctx.strokeStyle=T.grid;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(ml,y);ctx.lineTo(ml+pw,y);ctx.stroke();
+    ctx.fillStyle=T.muted;ctx.textAlign='right';ctx.fillText(String(Math.round(kv)),ml-6,y);
+    ctx.textAlign='left';ctx.fillText((g*90)+'°',ml+pw+6,y);
+  }
+  ctx.fillStyle=T.k;ctx.font='600 11px '+T.mono;ctx.textBaseline='alphabetic';
+  ctx.textAlign='right';ctx.fillText('N',ml-6,12);
+  ctx.textAlign='left';ctx.fillText('θ',ml+pw+6,12);
+  ctx.save();ctx.beginPath();ctx.rect(ml,mt-4,pw,ph+8);ctx.clip();
+  // position réelle (secteur)
+  var started=false,pv=0;
+  ctx.strokeStyle=T.muted;ctx.lineWidth=1.3;ctx.setLineDash([4,3]);ctx.beginPath();
+  for(q=i0;q<ts.length;q++){
+    var x=X(ts[q]),v=Nt[q];
+    if(!started){ctx.moveTo(x,Y(v));started=true;pv=v;continue;}
+    if(v!==pv){ctx.lineTo(x,Y(pv));ctx.lineTo(x,Y(v));pv=v;}
+  }
+  ctx.lineTo(X(S.t),Y(pv));ctx.stroke();ctx.setLineDash([]);
+  // position lue
+  var pen=false;
+  ctx.strokeStyle=T.k;ctx.lineWidth=2.4;ctx.beginPath();
+  for(q=i0;q<ts.length;q++){
+    var xx=X(ts[q]),vv=Nr[q];
+    if(vv<0){if(pen){ctx.lineTo(xx,Y(pv));pen=false;}continue;}
+    if(!pen){ctx.moveTo(xx,Y(vv));pen=true;pv=vv;continue;}
+    if(vv!==pv){ctx.lineTo(xx,Y(pv));ctx.lineTo(xx,Y(vv));pv=vv;}
+  }
+  if(pen)ctx.lineTo(X(S.t),Y(pv));
+  ctx.stroke();ctx.restore();
+  if(S.valid){
+    ctx.fillStyle=(S.Nread!==S.st)?T.rev:T.k;ctx.strokeStyle=T.panel;ctx.lineWidth=2;
+    ctx.beginPath();ctx.arc(X(S.t),Y(S.Nread),4.5,0,2*PI);ctx.fill();ctx.stroke();
+  }
+}
+
+var cache={};
+function setT(id,s){if(cache[id]!==s){cache[id]=s;$(id).textContent=s;}}
+function setH(id,s){if(cache['h'+id]!==s){cache['h'+id]=s;$(id).innerHTML=s;}}
+function info(){
+  var n=S.n,m=M(),sc=sec(),th=mod(S.phi-aA,360),st=S.st;
+  var errv=S.valid?((S.Nread-st+m/2+m)%m)-m/2:0;
+  setT('rW',S.valid?bin(S.cread,n):'—');
+  setT('rN',S.valid?String(S.Nread):'—');
+  setT('rA',S.valid?fmt(S.Nread*sc,2)+' °':'—');
+  setT('rR',fmt(th,1)+' °');
+  /* Erreur toujours au même format, y compris à 0 : « 0 pas (0,0°) », « +1 pas (11,3°) »… */
+  setT('rE',S.valid?((errv>0?'+':'')+errv+' pas ('+fmt(errv*sc,1)+'°)'):'—');
+  var bad=S.valid&&errv!==0;
+  if(cache.bad!==bad){cache.bad=bad;$('rE').className='v'+(bad?' bad':'');}
+  var html='',j,T0=tok().bl;
+  for(j=0;j<n;j++){
+    var one=S.power&&((S.cread>>(n-1-j))&1)===1,col=bitColor(j,T0);
+    html+='<span class="bit" style="color:'+col+(one?';background:'+col+'':'')+'"><span'+(one?' style="color:var(--panel)"':'')+'>'+(S.power?(one?1:0):'–')+'</span><small'+(one?' style="color:var(--panel)"':'')+'>b'+(n-1-j)+'</small></span>';
+  }
+  setH('word',html);
+  setT('wordInfo',S.valid?('N = '+S.Nread+'  →  θ = '+fmt(S.Nread*sc,2)+' °'):'capteurs hors tension : aucune lecture');
+  setT('zoomHint','≈ '+fmt(W*S.N*m/60,0)+' secteurs défilent devant les capteurs');
+  setT('f1','2^'+n+' = '+m+' positions');
+  setT('f2','360° / '+m+' = '+fmt(sc,3)+'°');
+  setT('f3',S.valid?(S.Nread+' × 360° / '+m+' = '+fmt(S.Nread*sc,2)+'°'):'Pas de lecture hors tension');
+  var gs=st^(st>>1);
+  setT('f4','b = '+bin(st,n)+'  →  g = '+bin(st,n)+' ⊕ '+bin(st>>1,n)+' = '+bin(gs,n));
+  setT('f5',S.gray?(S.valid?('g = '+bin(S.cread,n)+'  →  b = '+bin(S.Nread,n)+' = '+S.Nread):'—'):'Code binaire naturel : le mot lu est déjà b, aucun décodage.');
+  var nx=(st+1)%m,h=pop(code(st)^code(nx));
+  setT('f6','Secteur '+st+' → '+nx+' : '+h+' bit'+(h>1?'s':'')+' change'+(h>1?'nt':'')+' ('+(S.gray?'Gray':'binaire')+'). Pire cas en binaire : '+n+' bits.');
+  setT('note',S.gray
+    ?'Code Gray : un seul bit change d\'un secteur au suivant. Même avec des capteurs désalignés, l\'erreur de lecture ne dépasse pas un pas.'
+    :'Code binaire : plusieurs bits changent à certaines transitions (par exemple 0111 vers 1000). Avec un désalignement, la valeur lue passe brièvement par des valeurs très fausses.');
+}
+function ctrlText(){
+  $('nOut').textContent=S.n;
+  $('nHint').textContent=fmt(M(),0)+' positions · secteur de '+fmt(sec(),2)+'°';
+  $('misOut').textContent=S.mis+' %';
+  $('NOut').textContent=S.N+' tr/min';
+  $('NHint').textContent='ω = '+fmt(2*PI*S.N/60,2)+' rad/s · '+fmt(6*S.N,0)+' °/s';
+  $('zoomOut').textContent=fmtW(W);
+  $('pause').textContent=S.run?'Pause':'Reprendre';
+  $('power').textContent=S.power?'Couper l\'alimentation':'Rallumer';
+  cc.style.height=(60+32*S.n)+'px';
+}
+
+
+
+$('n').addEventListener('input',function(e){S.n=+e.target.value;buildRuns();reset();ctrlText();});
+$('codeBin').addEventListener('change',function(){S.gray=false;buildRuns();reset();});
+$('codeGray').addEventListener('change',function(){S.gray=true;buildRuns();reset();});
+$('mis').addEventListener('input',function(e){S.mis=+e.target.value;ctrlText();});
+$('N').addEventListener('input',function(e){S.N=+e.target.value;ctrlText();});
+$('dirCW').addEventListener('change',function(){S.dir=1;});
+$('dirCCW').addEventListener('change',function(){S.dir=-1;});
+$('pause').addEventListener('click',function(){S.run=!S.run;ctrlText();});
+$('power').addEventListener('click',function(){S.power=!S.power;ctrlText();});
+$('zoom').addEventListener('input',function(e){W=zoomToW(+e.target.value);ctrlText();});
+
+buildRuns();
+reset();
+var i0,warm=Math.round(WMAX/DT);
+for(i0=0;i0<warm;i0++)step(DT);
+prune();
+if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)S.run=false;
+ctrlText();
+
+var last=performance.now();
+function frame(now){
+  var dt=Math.min((now-last)/1000,0.05);last=now;
+  if(S.run){
+    var rem=dt;
+    while(rem>1e-9){var h=Math.min(DT,rem);step(h);rem-=h;}
+    prune();
+  }else if(ts.length&&(S.power!==(Nr[Nr.length-1]>=0))){
+    sample();push();
+  }
+  if(!dc.clientWidth){requestAnimationFrame(frame);return;}   /* simulateur masqué (cours ou quiz ouvert) */
+  var T=tok();
+  drawDisk(T);drawChrono(T);drawPos(T);info();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+})();
+
+})();
+</script>
+<script>
+
+const PAGE = {
+  key: 'atelier-capteurs-v1',
+  courseTitle: 'Cours : capteurs de position angulaire',
+  quizTitle: 'Capteurs : potentiomètre, codeur incrémental, codeur absolu',
+  quizIntro: 'Dix-huit questions sur les trois capteurs : pont diviseur et sensibilité du potentiomètre, résolution, vitesse et quadrature du codeur incrémental, binaire et code Gray du codeur absolu.',
+  help: '<p>Trois capteurs de position angulaire réunis sur une même page, un onglet par capteur (barre sous le titre).</p><p>Simulateur d’un potentiomètre rotatif utilisé comme capteur d’angle (SLCI, capteurs de position) : partage de la piste en R1 et R2, pont diviseur de tension, caractéristique Vs(α) et sensibilité.</p><p>Simulateur d’un codeur optique incrémental (SLCI, capteurs de position et de vitesse) : disque à n fentes, un ou deux capteurs en quadrature, comptage des fronts, mesure de la vitesse angulaire et de son incertitude.</p><p>Simulateur d’un codeur optique absolu (SLCI, capteurs de position) : disque à n pistes, lecture du mot de n bits, comparaison du binaire naturel et du code Gray, effet d’un désalignement des capteurs et d’une coupure d’alimentation.</p>'
+};
+const WORKSHOPS = [
+{ id: 'pot', title: 'Potentiomètre rotatif', hint: 'Tourner le curseur : R1 et R2, pont diviseur, tension de sortie proportionnelle à l’angle.',
+  mount: root => { root.classList.add('simws'); root.append(h('h2', null, 'Potentiomètre rotatif'), h('p', { html: "Un curseur glisse sur une piste résistive entre deux pattes A et B. Il la partage en deux résistances R1 et R2 en série : c'est un pont diviseur de tension. Tournez le bouton, R1 et R2 changent, leur somme reste constante et la tension de sortie Vs suit l'angle α." }), $('#hold .s-pot')); } },
+{ id: 'inc', title: 'Codeur incrémental', hint: 'Régler n, la vitesse et les capteurs : créneaux, comptage des fronts, sens de rotation et vitesse mesurée.',
+  mount: root => { root.classList.add('simws'); root.append(h('h2', null, 'Codeur incrémental'), h('p', { html: 'Un disque à n fentes tourne entre une LED et un ou deux capteurs optiques. Réglez n, la vitesse et le nombre de capteurs, puis observez les créneaux, le comptage des fronts montants et la vitesse angulaire mesurée avec sa précision.' }), $('#hold .s-inc')); } },
+{ id: 'abs', title: 'Codeur absolu', hint: 'Choisir n, le code et le désalignement : lire le mot, la position décodée et l’erreur de lecture.',
+  mount: root => {
+    root.classList.add('simws');
+    root.append(h('h2', null, 'Codeur absolu'), h('p', null, 'Un disque porte n pistes codées, lues chacune par une photodiode. Le mot de n bits obtenu donne directement la position angulaire θ du disque, sans remise à zéro ni comptage.'), $('#hold .s-abs'));
+  } }
+];
+const ACT = {
+pot: {
+  title: 'Potentiomètre rotatif', level: 'Niveau 1 · Découvrir', time: '25 min', course: 'pot-diviseur',
+  goal: 'Établir la relation Vs = Ve·α/α<sub>max</sub> et en déduire la sensibilité du capteur.',
+  steps: [
+    'Tournez le curseur à la souris. Relevez R1, R2 et leur somme pour trois angles. Que constatez-vous ?',
+    'Le courant I dépend-il de α ? Justifiez avec la formule I = Ve / (R1 + R2).',
+    'Relevez Vs pour α = 0°, 90°, 135° et 270° avec α<sub>max</sub> = 270° et Ve = 5 V. Vérifiez Vs = Ve·α/α<sub>max</sub>.',
+    'Changez la résistance totale R : la caractéristique Vs(α) change-t-elle ? Qu’est-ce qui change ?',
+    'Calculez la sensibilité k = Ve/α<sub>max</sub> en V/°. Comment l’augmenter ?'
+  ],
+  defi: { q: 'Un potentiomètre de plage 300°, alimenté sous 10 V, est lu par un CAN 10 bits de pleine échelle 10 V. Quelle est la plus petite variation d’angle détectable ?',
+    a: 'Quantum du CAN : q = 10/1 024 ≈ 9,77 mV. Sensibilité : k = 10/300 ≈ 33,3 mV/°. Plus petite variation : q/k = 300/1 024 ≈ <b>0,29°</b>.' },
+  qcm: [
+    { q: 'Quand le curseur tourne, la somme R1 + R2 :', o: ['augmente', 'diminue', 'reste égale à R', 's’annule'], a: 2, w: 'Le curseur partage la piste en deux parties, dont la somme est toujours la résistance totale R.' },
+    { q: 'À vide, Vs = Ve × R2/(R1 + R2) s’écrit aussi :', o: ['Vs = Ve × α/α<sub>max</sub>', 'Vs = Ve × α<sub>max</sub>/α', 'Vs = Ve × R1/R', 'Vs = Ve'], a: 0, w: 'R2 = R·α/α<sub>max</sub> et R1 + R2 = R, d’où Vs = Ve·α/α<sub>max</sub>.' },
+    { q: 'Le potentiomètre est un capteur de position :', o: ['incrémental', 'absolu', 'de vitesse', 'tout ou rien'], a: 1, w: 'La tension Vs dépend directement de l’angle α : aucune prise d’origine n’est nécessaire.' }
+  ] },
+inc: {
+  title: 'Codeur incrémental', level: 'Niveau 1 · Découvrir', time: '35 min', course: 'inc-vitesse',
+  goal: 'Relier la fréquence des créneaux à la vitesse de rotation et comprendre le rôle du second capteur.',
+  steps: [
+    'Avec A seul, n = 8 et N = 15 tr/min, relevez la période T sur le chronogramme. Vérifiez T = 60/(n·N).',
+    'Doublez N, puis doublez n. Comment évoluent f et T dans chaque cas ?',
+    'Changez le sens de rotation avec A seul : le compteur k décroît-il ? Pourquoi le sens est-il inconnu ?',
+    'Ajoutez le capteur B. Relevez la valeur de B au front montant de A pour chaque sens de rotation et vérifiez le signe de k.',
+    'Affichez la vitesse ω et son incertitude. Comment évolue l’incertitude quand n augmente ? quand l’échelle de temps τ augmente ?'
+  ],
+  defi: { q: 'Un codeur de 500 fentes tourne à 1 500 tr/min. Quelle est la fréquence des créneaux de la voie A ? Quelle résolution obtient-on en décodage ×4 ?',
+    a: 'f = n·N/60 = 500 × 1 500 / 60 = <b>12 500 Hz</b>. En décodage ×4 (fronts montants et descendants de A et B), la résolution vaut 360°/(4 × 500) = <b>0,18°</b>.' },
+  qcm: [
+    { q: 'Un codeur de 100 fentes tourne à 600 tr/min. La fréquence des créneaux vaut :', o: ['10 Hz', '100 Hz', '1 000 Hz', '60 000 Hz'], a: 2, w: 'f = n·N/60 = 100 × 600 / 60 = 1 000 Hz.' },
+    { q: 'Le second capteur B, décalé d’un quart de pas, permet :', o: ['de doubler la vitesse', 'de connaître le sens de rotation', 'de connaître la position absolue', 'de supprimer le comptage'], a: 1, w: 'Au front montant de A, la valeur de B (0 ou 1) dépend du sens de rotation : le compteur devient signé.' },
+    { q: 'Après une coupure d’alimentation, un codeur incrémental :', o: ['donne la position absolue', 'a perdu la position : il faut une prise d’origine', 'donne la vitesse moyenne', 'inverse le sens'], a: 1, w: 'Il ne fournit que des variations d’angle : le compteur repart de zéro, la position doit être reprise sur une référence (top zéro, capteur de fin de course).' }
+  ] },
+abs: {
+  title: 'Codeur absolu', level: 'Niveau 1 · Découvrir', time: '30 min', course: 'abs-gray',
+  goal: 'Relier le nombre de pistes à la résolution, puis comprendre pourquoi les codeurs absolus utilisent le code Gray.',
+  steps: [
+    'Avec le code binaire et n = 4, ralentissez la rotation. Relevez le nombre de positions M et la résolution Δθ<sub>min</sub>. Vérifiez M = 2<sup>n</sup> et Δθ<sub>min</sub> = 360°/2<sup>n</sup>.',
+    'Combien de pistes faut-il pour une résolution meilleure que 1° ? Vérifiez avec le curseur n.',
+    'Réglez le désalignement des capteurs à 40 % en binaire. Observez la ligne N du chronogramme : à quelles transitions la valeur lue est-elle fausse ? De combien de pas ?',
+    'Passez en code Gray sans toucher au désalignement. Que devient l’erreur de lecture maximale ?',
+    'Coupez l’alimentation, laissez tourner, puis rallumez. Quelle position est lue aussitôt ? Comparez avec ce que ferait un codeur incrémental.'
+  ],
+  defi: { q: 'Un codeur absolu doit repérer la position d’un axe avec une résolution d’au moins 0,1°. Combien de pistes faut-il au minimum ?',
+    a: 'Il faut 360/2<sup>n</sup> ≤ 0,1, soit 2<sup>n</sup> ≥ 3 600. Comme 2<sup>11</sup> = 2 048 et 2<sup>12</sup> = 4 096 : <b>n = 12 pistes</b> (résolution 0,088°).' },
+  qcm: [
+    { q: 'Un codeur absolu de 8 pistes distingue :', o: ['8 positions', '64 positions', '256 positions', '360 positions'], a: 2, w: 'M = 2<sup>n</sup> = 2<sup>8</sup> = 256 positions, soit une résolution de 360/256 ≈ 1,41°.' },
+    { q: 'En code Gray, d’un secteur au suivant :', o: ['un seul bit change', 'tous les bits changent', 'le bit de poids faible change toujours', 'deux bits changent'], a: 0, w: 'C’est la propriété du code binaire réfléchi : deux mots consécutifs (y compris le dernier et le premier) ne diffèrent que d’un bit.' },
+    { q: 'Après une coupure d’alimentation, un codeur absolu :', o: ['doit repasser par une position de référence', 'donne immédiatement la bonne position', 'perd un tour', 'renvoie toujours 0'], a: 1, w: 'La position est inscrite sur le disque : il suffit de relire le mot. Un codeur incrémental, lui, doit refaire une prise d’origine.' }
+  ] }
+};
+const COURSE = [
+  /* ---- Potentiomètre ---- */
+  { id: 'pot-principe', t: 'Potentiomètre · Principe', h: '<p>Un <b>potentiomètre rotatif</b> comporte une piste résistive circulaire de résistance totale R, reliée aux pattes A et B, et un curseur W solidaire de l’axe dont on veut mesurer l’angle. Le curseur partage la piste en deux résistances en série :</p>'
+    + '<div class="formula">R<sub>2</sub> = R × α / α<sub>max</sub> &nbsp;&nbsp;&nbsp; R<sub>1</sub> = R − R<sub>2</sub></div>'
+    + '<p>α est l’angle compté depuis la patte B et α<sub>max</sub> la course utile (souvent 270° à 300° pour un potentiomètre simple tour).</p>' },
+  { id: 'pot-diviseur', t: 'Potentiomètre · Pont diviseur de tension', h: '<p>On alimente la piste sous Ve entre A et B et on mesure, à vide, la tension Vs entre le curseur et B. R1 et R2 sont parcourues par le même courant :</p>'
+    + '<div class="formula">I = Ve / (R<sub>1</sub> + R<sub>2</sub>) = Ve / R &nbsp;&nbsp;&nbsp; Vs = Ve × R<sub>2</sub> / R = Ve × α / α<sub>max</sub></div>'
+    + '<div class="retain">À vide, Vs est proportionnelle à α et ne dépend pas de R : le potentiomètre est un capteur d’angle <b>absolu</b> et linéaire.</div>' },
+  { id: 'pot-sensibilite', t: 'Potentiomètre · Sensibilité et mesure de l’angle', h: '<p>La <b>sensibilité</b> est la pente de la caractéristique :</p><div class="formula">k = dVs/dα = Ve / α<sub>max</sub> &nbsp;&nbsp;&nbsp; α = α<sub>max</sub> × Vs / Ve</div>'
+    + '<p><b>Exemple</b> : Ve = 5 V et α<sub>max</sub> = 270° donnent k ≈ 18,5 mV/°. Lue par un CAN 10 bits de pleine échelle 5 V (q ≈ 4,9 mV), la plus petite variation détectable vaut q/k ≈ 0,26°.</p>'
+    + '<p>Mesurer le rapport Vs/Ve plutôt que Vs seule rend la mesure insensible aux variations de la tension d’alimentation (le CAN peut prendre Ve comme tension de référence).</p>' },
+  { id: 'pot-limites', t: 'Potentiomètre · Limites', h: '<ul><li><b>Charge</b> : si l’entrée qui lit Vs a une résistance R<sub>c</sub> non infinie, elle se met en parallèle sur R2 et la caractéristique n’est plus linéaire. Il faut R<sub>c</sub> ≫ R (un amplificateur suiveur règle le problème).</li>'
+    + '<li><b>Usure</b> : le curseur frotte sur la piste ; la durée de vie est limitée et un bruit de contact apparaît avec l’âge.</li>'
+    + '<li><b>Course</b> : un tour au plus pour un modèle simple (il existe des potentiomètres multitours).</li>'
+    + '<li><b>Résolution</b> : en théorie continue, en pratique limitée par le bruit et par le CAN qui lit Vs.</li></ul>'
+    + '<p>Pour une mesure sans contact et sans usure, on lui préfère un codeur (optique ou magnétique) ou un capteur à effet Hall.</p>' },
+  /* ---- Codeur incrémental ---- */
+  { id: 'inc-principe', t: 'Codeur incrémental · Principe', h: '<p>Un <b>codeur incrémental</b> est un disque percé de <b>n fentes</b> régulièrement réparties. Une LED éclaire le disque, une photodiode placée de l’autre côté reçoit la lumière quand une fente passe : la tension de sortie est un signal en créneaux (0 V ou 5 V).</p>'
+    + '<p>Chaque front montant de la voie A correspond à une rotation d’un pas :</p><div class="formula">Δθ<sub>min</sub> = 360° / n &nbsp;&nbsp;&nbsp; Δθ = k × 360° / n</div>'
+    + '<div class="retain">Le codeur incrémental est un capteur <b>relatif</b> : il donne la variation d’angle depuis la remise à zéro du compteur k, jamais la position absolue.</div>' },
+  { id: 'inc-vitesse', t: 'Codeur incrémental · Mesure de la vitesse', h: '<p>À la vitesse N (tr/min), n fentes défilent par tour :</p>'
+    + '<div class="formula">f = n·N / 60 &nbsp;&nbsp;&nbsp; T = 60 / (n·N) &nbsp;&nbsp;&nbsp; N = 60 / (n·T)</div>'
+    + '<p>Une période T correspond à une rotation de 360°/n, d’où la vitesse angulaire :</p>'
+    + '<div class="formula">ω = (360°/n) / T = 2π / (n·T) en rad/s</div>'
+    + '<p>En pratique, le calculateur mesure soit la période T (vitesses faibles), soit le nombre d’impulsions comptées pendant une durée τ (vitesses élevées).</p>' },
+  { id: 'inc-precision', t: 'Codeur incrémental · Précision de la mesure de vitesse', h: '<p>Pendant une durée d’observation τ, le codeur délivre n·N·τ/60 impulsions. Le comptage est exact à une impulsion près, d’où :</p>'
+    + '<div class="formula">δω = Δθ<sub>min</sub> / τ = 360° / (n·τ)</div>'
+    + '<p>Pour une mesure précise de la vitesse, on augmente le nombre de fentes ou la durée de comptage. Mais un τ long retarde l’information, ce qui dégrade un asservissement de vitesse : c’est un compromis.</p>' },
+  { id: 'inc-quadrature', t: 'Codeur incrémental · Deux voies en quadrature', h: '<p>Avec la seule voie A, une impulsion dans un sens et une impulsion dans l’autre sont identiques : le sens est inconnu. On ajoute une voie <b>B décalée d’un quart de pas</b> (90° électriques, soit Δt = T/4) :</p>'
+    + '<ul><li>au front montant de A, B = 0 : rotation dans un sens, k ← k + 1 ;</li><li>au front montant de A, B = 1 : rotation dans l’autre sens, k ← k − 1.</li></ul>'
+    + '<p>En comptant les fronts montants et descendants des deux voies, on obtient quatre événements par pas : le <b>décodage ×4</b> donne une résolution de 360°/(4n).</p>'
+    + '<p>Beaucoup de codeurs ajoutent une troisième voie Z (top zéro), une impulsion par tour, qui sert de référence pour la prise d’origine.</p>' },
+  { id: 'inc-choix', t: 'Codeur incrémental · Incrémental ou absolu ?', h: '<table class="ctable"><thead><tr><th></th><th>Codeur incrémental</th><th>Codeur absolu</th></tr></thead><tbody>'
+    + '<tr><td>Information</td><td>impulsions à compter (Δθ, vitesse)</td><td>position θ codée sur n bits</td></tr>'
+    + '<tr><td>Après une coupure</td><td>prise d’origine nécessaire</td><td>position connue aussitôt</td></tr>'
+    + '<tr><td>Résolution courante</td><td>de 100 à 10 000 points par tour (×4 possible)</td><td>de 8 à 20 bits</td></tr>'
+    + '<tr><td>Coût</td><td>faible</td><td>plus élevé</td></tr></tbody></table>'
+    + '<p>Le codeur incrémental équipe la plupart des moteurs asservis en vitesse ou en position, avec une prise d’origine au démarrage.</p>' },
+  /* ---- Codeur absolu ---- */
+  { id: 'abs-principe', t: 'Codeur absolu · Principe', h: '<p>Un <b>codeur absolu</b> est un capteur de position angulaire. Son disque porte <b>n pistes</b> concentriques, chacune faite de zones transparentes (bit 1) et opaques (bit 0). Une rangée de n photodiodes lit à chaque instant un <b>mot de n bits</b> qui identifie le secteur où se trouve le disque.</p>'
+    + '<p>La piste la plus proche du centre porte le bit de poids fort (MSB), la plus externe le bit de poids faible (LSB).</p>'
+    + '<div class="retain">Le mot lu donne directement la position θ : aucun comptage, aucune prise d’origine après une coupure d’alimentation.</div>' },
+  { id: 'abs-resolution', t: 'Codeur absolu · Nombre de positions et résolution', h: '<p>Chaque piste ajoute un bit, donc double le nombre de secteurs distincts :</p>'
+    + '<div class="formula">M = 2<sup>n</sup> &nbsp;&nbsp;&nbsp; Δθ<sub>min</sub> = 360° / 2<sup>n</sup> &nbsp;&nbsp;&nbsp; θ = N × 360° / 2<sup>n</sup></div>'
+    + '<p>N est l’entier décodé, de 0 à 2<sup>n</sup> − 1. Toutes les positions situées dans un même secteur donnent le même mot : l’erreur de quantification angulaire vaut au plus Δθ<sub>min</sub>.</p>'
+    + '<table class="ctable"><thead><tr><th>n</th><th>M</th><th>Δθ<sub>min</sub></th></tr></thead><tbody><tr><td>4</td><td>16</td><td>22,5°</td></tr><tr><td>8</td><td>256</td><td>1,41°</td></tr><tr><td>10</td><td>1 024</td><td>0,352°</td></tr><tr><td>12</td><td>4 096</td><td>0,088°</td></tr></tbody></table>' },
+  { id: 'abs-gray', t: 'Codeur absolu · Binaire naturel et code Gray', h: '<p>En <b>binaire naturel</b>, plusieurs bits peuvent changer en même temps d’un secteur au suivant : de 0111 (7) à 1000 (8), les quatre bits basculent. Les photodiodes ne commutent jamais exactement au même instant (tolérances, désalignement) : pendant la transition, le mot lu peut valoir 1111 (15) ou 0000 (0), une position très fausse.</p>'
+    + '<p>Le <b>code Gray</b> (binaire réfléchi) est construit pour qu’<b>un seul bit change</b> entre deux secteurs voisins. Une commutation un peu en avance ou en retard ne donne alors que l’un des deux secteurs voisins : l’erreur reste d’un pas au plus.</p>'
+    + '<div class="retain">Les codeurs absolus utilisent le code Gray ; le calculateur le reconvertit en binaire avant de calculer θ.</div>' },
+  { id: 'abs-conversion', t: 'Codeur absolu · Conversions binaire ↔ Gray', h: '<p><b>Binaire vers Gray :</b> g = b ⊕ (b ≫ 1), où ⊕ est le OU exclusif et ≫ 1 un décalage d’un rang vers la droite.</p>'
+    + '<p><b>Gray vers binaire :</b> on décode du poids fort vers le poids faible : b<sub>n−1</sub> = g<sub>n−1</sub>, puis b<sub>i</sub> = b<sub>i+1</sub> ⊕ g<sub>i</sub>.</p>'
+    + '<p><b>Exemple</b> (n = 4) : b = 0110 (6) → b ≫ 1 = 0011 → g = 0101. Retour : b<sub>3</sub> = 0, b<sub>2</sub> = 0 ⊕ 1 = 1, b<sub>1</sub> = 1 ⊕ 0 = 1, b<sub>0</sub> = 1 ⊕ 1 = 0, soit b = 0110.</p>'
+    + '<pre class="code">def binaire_vers_gray(b):\n    return b ^ (b >> 1)\n\ndef gray_vers_binaire(g):\n    b = 0\n    while g:\n        b ^= g\n        g >>= 1\n    return b</pre>' },
+  { id: 'abs-comparaison', t: 'Codeur absolu · Absolu ou incrémental ?', h: '<table class="ctable"><thead><tr><th></th><th>Codeur absolu</th><th>Codeur incrémental</th></tr></thead><tbody>'
+    + '<tr><td>Information fournie</td><td>la position θ</td><td>des impulsions à compter (variation Δθ)</td></tr>'
+    + '<tr><td>Après une coupure</td><td>position connue immédiatement</td><td>prise d’origine nécessaire</td></tr>'
+    + '<tr><td>Liaison avec le calculateur</td><td>n fils ou une liaison série</td><td>2 voies A et B (+ top zéro)</td></tr>'
+    + '<tr><td>Coût, encombrement</td><td>plus élevés</td><td>plus faibles</td></tr></tbody></table>'
+    + '<p>On choisit un codeur absolu quand la position doit être connue dès la mise sous tension (robot, vanne, axe de machine-outil sans prise d’origine).</p>' }
+];
+const QUIZ = [
+{ c: 'Potentiomètre · Diviseur', q: 'Ve = 5 V, α<sub>max</sub> = 270°, α = 54°. À vide, Vs vaut :', o: ['0,5 V', '1 V', '2,7 V', '5 V'], a: 1, w: 'Vs = 5 × 54/270 = 1 V.' },
+  { c: 'Potentiomètre · Diviseur', q: 'Le courant I dans la piste :', o: ['est maximal en butée', 'est nul au milieu', 'ne dépend pas de α', 'est proportionnel à α'], a: 2, w: 'I = Ve/(R1 + R2) = Ve/R, indépendant de la position du curseur.' },
+  { c: 'Potentiomètre · Sensibilité', q: 'Pour doubler la sensibilité k = Ve/α<sub>max</sub>, on peut :', o: ['doubler R', 'doubler Ve', 'doubler α<sub>max</sub>', 'diviser R par 2'], a: 1, w: 'k est proportionnelle à Ve et inversement proportionnelle à α<sub>max</sub> ; R n’intervient pas à vide.' },
+  { c: 'Potentiomètre · Mesure', q: 'On lit Vs = 3 V avec Ve = 10 V et α<sub>max</sub> = 300°. L’angle vaut :', o: ['30°', '90°', '100°', '300°'], a: 1, w: 'α = α<sub>max</sub> × Vs/Ve = 300 × 0,3 = 90°.' },
+  { c: 'Potentiomètre · Limites', q: 'Si l’appareil qui lit Vs a une résistance d’entrée faible devant R :', o: ['la mesure reste exacte', 'la caractéristique devient non linéaire', 'Vs augmente', 'le courant s’annule'], a: 1, w: 'La charge se met en parallèle sur R2 et fausse le diviseur ; il faut une entrée de grande résistance (suiveur).' },
+  { c: 'Potentiomètre · Choix', q: 'Un inconvénient du potentiomètre par rapport à un codeur optique est :', o: ['il faut une prise d’origine', 'il s’use par frottement du curseur', 'il ne donne qu’une vitesse', 'il nécessite deux voies en quadrature'], a: 1, w: 'Le contact glissant du curseur s’use ; le codeur optique mesure sans contact.' },
+{ c: 'Incrémental · Résolution', q: 'Un codeur incrémental de 360 fentes, voie A seule, a une résolution de :', o: ['0,25°', '1°', '4°', '360°'], a: 1, w: 'Δθ<sub>min</sub> = 360°/n = 360/360 = 1°.' },
+  { c: 'Incrémental · Résolution', q: 'Le même codeur en décodage ×4 a une résolution de :', o: ['0,25°', '0,5°', '1°', '4°'], a: 0, w: '360°/(4n) = 360/1 440 = 0,25°.' },
+  { c: 'Incrémental · Vitesse', q: 'Avec n = 50, on mesure une période T = 4 ms sur la voie A. La vitesse vaut :', o: ['300 tr/min', '600 tr/min', '1 200 tr/min', '3 000 tr/min'], a: 0, w: 'N = 60/(n·T) = 60 / (50 × 0,004) = 300 tr/min.' },
+  { c: 'Incrémental · Vitesse', q: 'Avec n fentes et une période T de la voie A, la vitesse angulaire vaut :', o: ['ω = 2π/T', 'ω = 2π/(n·T)', 'ω = n·2π/T', 'ω = T/(2πn)'], a: 1, w: 'Une période correspond à 1/n de tour : ω = (2π/n)/T.' },
+  { c: 'Incrémental · Précision', q: 'Pour réduire l’incertitude sur la vitesse mesurée par comptage, on peut :', o: ['réduire le nombre de fentes', 'augmenter la durée de comptage τ', 'supprimer la voie B', 'réduire la vitesse'], a: 1, w: 'δω = 360°/(n·τ) diminue quand n ou τ augmente.' },
+  { c: 'Incrémental · Quadrature', q: 'Le décalage de la voie B par rapport à la voie A vaut :', o: ['un demi-pas', 'un quart de pas', 'un pas entier', 'un tour'], a: 1, w: 'Un quart de pas, soit 90° électriques : c’est ce qui permet de distinguer les deux sens.' },
+{ c: 'Absolu · Résolution', q: 'Un codeur absolu a une résolution de 22,5°. Combien a-t-il de pistes ?', o: ['3', '4', '5', '16'], a: 1, w: '360/22,5 = 16 = 2<sup>4</sup> : 4 pistes.' },
+  { c: 'Absolu · Résolution', q: 'Pour une résolution meilleure que 1°, le nombre minimal de pistes est :', o: ['8', '9', '10', '360'], a: 1, w: '2<sup>8</sup> = 256 donne 1,41° ; 2<sup>9</sup> = 512 donne 0,70° : il faut 9 pistes.' },
+  { c: 'Absolu · Gray', q: 'Quel est le code Gray de b = 0101 (5) ?', o: ['0111', '0101', '1101', '0110'], a: 0, w: 'b ≫ 1 = 0010, puis g = 0101 ⊕ 0010 = 0111.' },
+  { c: 'Absolu · Gray', q: 'Le mot Gray lu est g = 1100. Quelle est la position N ?', o: ['12', '8', '3', '9'], a: 1, w: 'b<sub>3</sub> = 1, b<sub>2</sub> = 1 ⊕ 1 = 0, b<sub>1</sub> = 0 ⊕ 0 = 0, b<sub>0</sub> = 0 ⊕ 0 = 0 : b = 1000 = 8.' },
+  { c: 'Absolu · Choix du code', q: 'Pourquoi le code Gray limite-t-il les erreurs de lecture ?', o: ['Il utilise moins de pistes', 'Un seul bit change entre deux secteurs voisins', 'Il double la résolution', 'Il supprime le besoin de photodiodes'], a: 1, w: 'Si un capteur commute un peu tôt ou un peu tard, le mot lu est celui de l’un des deux secteurs voisins : l’erreur reste d’un pas.' },
+  { c: 'Absolu · Choix du capteur', q: 'Pour un bras de robot qui doit connaître sa position dès la mise sous tension, on choisit :', o: ['un codeur incrémental', 'un codeur absolu', 'une génératrice tachymétrique', 'un potentiomètre de vitesse'], a: 1, w: 'Seul le codeur absolu fournit la position sans prise d’origine après une coupure d’alimentation.' }
+];
+
+/* ===================== CHARTE COMMUNE SII — moteur des pages =====================
+   La page définit PAGE, WORKSHOPS, ACT, COURSE et QUIZ ; ce moteur gère le bandeau
+   (Catalogue, Activité, Cours, Quiz, Aide, thème), les ateliers, le panneau Activité,
+   la vue Cours et la vue Quiz. */
+const $ = s => document.querySelector(s);
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  if (attrs) for (const k in attrs) {
+    const v = attrs[k];
+    if (v == null || v === false) continue;
+    if (k === 'html') e.innerHTML = v;
+    else if (k.startsWith('on') && typeof v === 'function') e.addEventListener(k.slice(2), v);
+    else if (k === 'class') e.className = v;
+    else if (v === true) e.setAttribute(k, '');
+    else e.setAttribute(k, v);
+  }
+  kids.flat(Infinity).forEach(c => { if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(String(c))); });
+  return e;
+}
+function isSmall() { try { return window.matchMedia('(max-width:820px)').matches; } catch (e) { return false; } }
+function lsGet(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* stockage indisponible */ } }
+function cssVar(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.tm); toast.tm = setTimeout(() => { t.hidden = true; }, 2200); }
+
+/* ---- thème clair / sombre (choix mémorisé pour tout le site) ---- */
+const THEME_KEY = 'sii-theme';
+function themeCur() { return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'; }
+function themeSet(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  try { localStorage.setItem(THEME_KEY, t); } catch (e) { /* stockage indisponible */ }
+  const b = $('#bTheme');
+  if (b) { b.setAttribute('aria-pressed', t === 'dark' ? 'true' : 'false'); b.title = t === 'dark' ? 'Passer en thème clair' : 'Passer en thème sombre'; }
+  window.dispatchEvent(new Event('themechange'));
+}
+
+/* ---- ateliers ---- */
+const UI = { cur: WORKSHOPS[0].id };
+const AS = { key: WORKSHOPS[0].id, tab: 'steps', open: false, st: lsGet(PAGE.key + '-act', {}), arm: null };
+const CS = { open: false, id: COURSE[0].id };
+const QS = { open: false, st: lsGet(PAGE.key + '-quiz', { a: {}, checked: false, shown: false }) };
+/* éléments persistants (.keep) : remis de côté dans #hold avant de vider un conteneur, jamais détruits */
+function stash(box) { box.querySelectorAll('.keep').forEach(k => $('#hold').append(k)); }
+function wsById(id) { return WORKSHOPS.find(w => w.id === id) || WORKSHOPS[0]; }
+function renderSeg() {
+  const seg = $('#wsSeg'); seg.innerHTML = '';
+  WORKSHOPS.forEach((w, i) => seg.append(h('button', { type: 'button', role: 'tab', 'aria-pressed': w.id === UI.cur ? 'true' : 'false', 'aria-selected': w.id === UI.cur ? 'true' : 'false', onclick: () => gotoWs(w.id) }, (i + 1) + '. ' + w.title)));
+}
+function mountWs() {
+  const w = wsById(UI.cur), root = $('#ws');
+  $('#hint').textContent = w.hint;
+  stash(root);
+  root.innerHTML = '';
+  w.mount(root);
+  const sc = $('#scroller'); if (sc) sc.scrollTop = 0;
+}
+function gotoWs(id) {
+  const old = wsById(UI.cur); if (old.leave) old.leave();
+  closeViews();
+  UI.cur = id; AS.key = id; AS.tab = 'steps';
+  renderSeg(); mountWs(); renderAct();
+}
+/* une seule vue plein écran à la fois : Cours ou Quiz */
+function closeViews() { if (CS.open) { CS.open = false; renderCourse(); } if (QS.open) { QS.open = false; renderQuiz(); } }
+
+/* ---- QCM partagé (Activité et Quiz) ---- */
+function qcmBlock(list, s, save, rerender, tags) {
+  const frag = h('div'), show = s.checked || s.shown, n = list.length;
+  list.forEach((q, i) => {
+    const fs = h('fieldset', { class: 'q' }, h('legend', null, (i + 1) + '. ', h('span', { html: q.q }), tags && q.c ? h('span', { class: 'qtag' }, q.c) : null));
+    q.o.forEach((o, j) => {
+      const good = show && j === q.a, bad = s.checked && !s.shown && s.a[i] === j && j !== q.a;
+      const inp = h('input', { type: 'radio', name: (tags ? 'qz' : 'qa') + i, checked: show && s.shown ? j === q.a : s.a[i] === j, disabled: show });
+      inp.addEventListener('change', () => { s.a[i] = j; save(); rerender(); });
+      fs.append(h('label', { class: 'opt' + (good ? ' good' : '') + (bad ? ' bad' : '') }, inp, h('span', { html: o + (good ? '  ✓' : '') + (bad ? '  ✗' : '') })));
+    });
+    if (show) { const miss = s.a[i] == null && !s.shown; fs.append(h('p', { class: 'why', html: (miss ? 'Sans réponse. ' : '') + q.w })); }
+    frag.append(fs);
+  });
+  const done = Object.keys(s.a).length, score = list.filter((q, i) => s.a[i] === q.a).length;
+  frag.append(h('p', { class: 'small' }, s.shown ? 'Réponses affichées.' : s.checked ? '' : done + ' réponse(s) sur ' + n + '.'));
+  if (s.checked && !s.shown) frag.append(h('p', { class: 'score' }, 'Score : ' + score + ' / ' + n));
+  const row = h('div', { class: 'files' });
+  if (!show) row.append(h('button', { class: 'btn pri', type: 'button', onclick: () => { s.checked = true; save(); rerender(); } }, 'Corriger'));
+  row.append(h('button', { class: 'btn', type: 'button', onclick: () => { s.shown = true; save(); rerender(); } }, 'Afficher les réponses'));
+  if (show) row.append(h('button', { class: 'btn', type: 'button', onclick: () => { s.a = {}; s.checked = false; s.shown = false; save(); rerender(); } }, 'Recommencer'));
+  frag.append(row);
+  return frag;
+}
+
+/* ---- panneau Activité ---- */
+function actSave() { lsSet(PAGE.key + '-act', AS.st); }
+function actState() { return AS.st[AS.key] || (AS.st[AS.key] = { a: {}, checked: false, shown: false }); }
+function renderAct() {
+  const box = $('#act'), btn = $('#bAct');
+  btn.setAttribute('aria-pressed', AS.open ? 'true' : 'false'); btn.classList.toggle('pri', AS.open);
+  box.hidden = !AS.open;
+  if (!AS.open) { box.innerHTML = ''; return; }
+  const oldB = box.querySelector('.pbody'), tag = AS.key + '|' + AS.tab, keep = oldB && box.dataset.k === tag ? oldB.scrollTop : 0;
+  box.dataset.k = tag; box.innerHTML = '';
+  const a = ACT[AS.key];
+  const close = h('button', { class: 'btn sm', type: 'button', onclick: () => { AS.open = false; renderAct(); } }, 'Fermer');
+  box.append(h('div', { class: 'phead' }, h('b', null, 'Activité'), h('span', { class: 'sub' }, a.title), close));
+  box.append(h('div', { class: 'tabs', role: 'tablist' },
+    h('button', { type: 'button', role: 'tab', 'aria-selected': AS.tab === 'steps' ? 'true' : 'false', onclick: () => { AS.tab = 'steps'; renderAct(); } }, 'Consignes'),
+    h('button', { type: 'button', role: 'tab', 'aria-selected': AS.tab === 'qcm' ? 'true' : 'false', onclick: () => { AS.tab = 'qcm'; renderAct(); } }, 'Questions (' + a.qcm.length + ')')));
+  const body = h('div', { class: 'pbody' });
+  if (AS.tab === 'steps') {
+    body.append(h('p', { class: 'small' }, a.level + ' · environ ' + a.time), h('div', { class: 'goal' }, h('b', null, 'Objectif. '), h('span', { html: a.goal })));
+    body.append(h('ol', { class: 'steps' }, a.steps.map(s => h('li', { html: s }))));
+    if (a.defi) body.append(h('div', { class: 'defi' }, h('b', null, 'Défi'), h('p', { html: a.defi.q }), h('details', null, h('summary', null, 'Voir la réponse'), h('p', { html: a.defi.a }))));
+    if (a.course) body.append(h('p', null, h('button', { class: 'btn', type: 'button', onclick: () => openCourse(a.course) }, 'Voir le cours : ' + courseSection(a.course).t)));
+    body.append(h('p', null, h('button', { class: 'btn', type: 'button', onclick: ev => {
+      const b = ev.currentTarget;
+      if (!AS.arm) { b.textContent = 'Confirmer ? Les réglages seront effacés'; AS.arm = setTimeout(() => { b.textContent = 'Recommencer l’atelier'; AS.arm = null; }, 3500); return; }
+      clearTimeout(AS.arm); AS.arm = null; const w = wsById(UI.cur); if (w.reset) w.reset(); mountWs(); renderAct(); } }, 'Recommencer l’atelier')));
+    body.append(h('p', null, h('button', { class: 'btn pri', type: 'button', onclick: () => { AS.tab = 'qcm'; renderAct(); } }, 'Passer aux questions')));
+  } else body.append(qcmBlock(a.qcm, actState(), actSave, renderAct, false));
+  box.append(body); body.scrollTop = keep;
+}
+
+/* ---- vue Cours ---- */
+function courseSection(id) { return COURSE.find(s => s.id === id) || COURSE[0]; }
+function renderCourse() {
+  const box = $('#course'), btn = $('#bCourse');
+  btn.setAttribute('aria-pressed', CS.open ? 'true' : 'false'); btn.classList.toggle('pri', CS.open);
+  box.hidden = !CS.open; syncWork();
+  stash(box);
+  if (!CS.open) { box.innerHTML = ''; return; }
+  box.innerHTML = '';
+  const cur = courseSection(CS.id), idx = COURSE.indexOf(cur), go = id => { CS.id = id; renderCourse(); };
+  const nav = h('nav', { class: 'ctoc', 'aria-label': 'Sommaire du cours' }, COURSE.map((s, i) => h('button', { type: 'button', class: s.id === cur.id ? 'on' : '', 'aria-current': s.id === cur.id ? 'true' : 'false', onclick: () => go(s.id) }, (i + 1) + '. ' + s.t)));
+  const sel = h('select', { class: 'ctoc-sel', 'aria-label': 'Choisir une section', onchange: e => go(e.target.value) }, COURSE.map((s, i) => h('option', { value: s.id, selected: s.id === cur.id }, (i + 1) + '. ' + s.t)));
+  const art = h('article', { class: 'cbody' });
+  art.append(h('p', { class: 'ckick' }, 'Cours · section ' + (idx + 1) + ' sur ' + COURSE.length), h('h2', null, cur.t), h('div', { html: cur.h || '' }));
+  if (cur.keep) art.append($('#hold ' + cur.keep));   /* section interactive conservée telle quelle */
+  art.append(h('div', { class: 'cpn' },
+    idx > 0 ? h('button', { class: 'btn', type: 'button', onclick: () => go(COURSE[idx - 1].id) }, '← ' + COURSE[idx - 1].t) : h('span'),
+    idx < COURSE.length - 1 ? h('button', { class: 'btn pri', type: 'button', onclick: () => go(COURSE[idx + 1].id) }, COURSE[idx + 1].t + ' →') : h('span')));
+  box.append(h('div', { class: 'ctop' }, h('b', null, PAGE.courseTitle), h('button', { class: 'btn pri sm', type: 'button', onclick: () => { CS.open = false; renderCourse(); } }, 'Retour à l’atelier')),
+    sel, h('div', { class: 'cwrap' }, nav, art));
+  if (cur.after) cur.after(art);
+}
+function openCourse(id) { if (QS.open) { QS.open = false; renderQuiz(); } if (id) CS.id = id; CS.open = true; renderCourse(); }
+
+/* ---- vue Quiz (QCM de synthèse de la page) ---- */
+function quizSave() { lsSet(PAGE.key + '-quiz', QS.st); }
+function renderQuiz() {
+  const box = $('#quiz'), btn = $('#bQuiz');
+  btn.setAttribute('aria-pressed', QS.open ? 'true' : 'false'); btn.classList.toggle('pri', QS.open);
+  box.hidden = !QS.open; syncWork();
+  if (!QS.open) { box.innerHTML = ''; return; }
+  const keep = box.querySelector('.qwrap') ? box.querySelector('.qwrap').scrollTop : 0;
+  box.innerHTML = '';
+  const body = h('div', { class: 'qbody' }, h('p', { class: 'ckick' }, 'Quiz de synthèse · ' + QUIZ.length + ' questions'), h('h2', null, PAGE.quizTitle || 'Quiz'),
+    PAGE.quizIntro ? h('p', { class: 'small', html: PAGE.quizIntro }) : null);
+  body.append(qcmBlock(QUIZ, QS.st, quizSave, renderQuiz, true));
+  const wrap = h('div', { class: 'qwrap' }, body);
+  box.append(h('div', { class: 'ctop' }, h('b', null, 'Quiz'), h('button', { class: 'btn pri sm', type: 'button', onclick: () => { QS.open = false; renderQuiz(); } }, 'Retour à l’atelier')), wrap);
+  wrap.scrollTop = keep;
+}
+function syncWork() {
+  const full = CS.open || QS.open;
+  $('#work').hidden = full; $('#modes').hidden = full;
+  if (!full) { const w = wsById(UI.cur); if (w.show) w.show(); }
+}
+
+/* ---- aide ---- */
+function closeDlg() { $('#dlg').hidden = true; $('#dlg').innerHTML = ''; }
+function openDlg(title, body) {
+  const d = $('#dlg'); d.innerHTML = ''; d.hidden = false;
+  d.append(h('div', { class: 'dlgbox', role: 'dialog', 'aria-label': title }, h('header', null, h('b', null, title), h('button', { class: 'btn sm', type: 'button', onclick: closeDlg }, 'Fermer')), h('div', { class: 'dbody' }, body)));
+  d.onclick = ev => { if (ev.target === d) closeDlg(); };
+}
+const HELP_COMMON = '<h3>Utilisation</h3><ul><li>Choisissez un atelier dans la barre sous le titre.</li>'
+  + '<li><b>Activité</b> : consignes guidées, un défi et quelques questions corrigées pour l’atelier en cours.</li>'
+  + '<li><b>Cours</b> : le cours complet, section par section.</li>'
+  + '<li><b>Quiz</b> : un QCM de synthèse sur toute la page, avec correction.</li>'
+  + '<li>Le bouton ☾ / ☀ bascule entre thème clair et thème sombre ; <b>← Catalogue</b> ramène à la liste de toutes les pages.</li></ul>'
+  + '<h3>Vos données</h3><p>Vos réponses et le thème choisi sont mémorisés dans ce navigateur uniquement.</p>';
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#dlg').hidden) closeDlg(); });
+$('#bAct').addEventListener('click', () => { closeViews(); AS.open = !AS.open; renderAct(); });
+$('#bCourse').addEventListener('click', () => { if (CS.open) { CS.open = false; renderCourse(); } else openCourse(); });
+$('#bQuiz').addEventListener('click', () => { if (CS.open) { CS.open = false; renderCourse(); } QS.open = !QS.open; renderQuiz(); });
+$('#bHelp').addEventListener('click', () => openDlg('Aide', h('div', { html: PAGE.help + HELP_COMMON })));
+$('#bTheme').addEventListener('click', () => themeSet(themeCur() === 'dark' ? 'light' : 'dark'));
+(function init() { themeSet(themeCur()); AS.open = !isSmall(); renderSeg(); mountWs(); renderAct(); renderCourse(); renderQuiz(); })();
+
+
+/* ---- onglet choisi par l'adresse : capteurs.html#pot, #inc ou #abs ---- */
+(function () {
+  function fromHash() { const id = location.hash.slice(1); if (id && id !== UI.cur && WORKSHOPS.some(w => w.id === id)) gotoWs(id); }
+  fromHash();
+  window.addEventListener('hashchange', fromHash);
+  $('#wsSeg').addEventListener('click', () => { if (location.hash.slice(1) !== UI.cur) history.replaceState(null, '', '#' + UI.cur); });
+})();
+</script>
+</body>
+</html>

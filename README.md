@@ -40,9 +40,7 @@ Aucune installation : chaque outil s'ouvre directement dans le navigateur. Toute
 
 | Outil | Description |
 |---|---|
-| [Codeur incrémental](https://siicpgeamansur.github.io/SLCI/codeur_incremental.html) | Principe et signaux d'un codeur incrémental. |
-| [Codeur absolu](https://siicpgeamansur.github.io/SLCI/codeur_absolu.html) | Principe et codage d'un codeur absolu. |
-| [Potentiomètre rotatif](https://siicpgeamansur.github.io/SLCI/potentiometre_rotatif.html) | Fonctionnement d'un potentiomètre rotatif comme capteur de position angulaire. |
+| [Capteurs de position angulaire](https://siicpgeamansur.github.io/SLCI/capteurs.html) | Trois onglets : [potentiomètre rotatif](https://siicpgeamansur.github.io/SLCI/capteurs.html#pot) (pont diviseur, sensibilité), [codeur incrémental](https://siicpgeamansur.github.io/SLCI/capteurs.html#inc) (signaux, vitesse, quadrature) et [codeur absolu](https://siicpgeamansur.github.io/SLCI/capteurs.html#abs) (binaire et code Gray). |
 | [Pont de Wheatstone](https://siicpgeamansur.github.io/SLCI/pont_Wheatstone.html) | Étude du pont de Wheatstone pour le conditionnement de capteurs résistifs. |
 
 ## Énergie et actionneurs
