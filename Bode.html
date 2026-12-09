@@ -1,11 +1,171 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>Diagramme de Bode</title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,400;0,600;1,400&display=swap">
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Atelier Diagrammes de Bode — SLCI · CPGE</title>
+<meta name="description" content="Traceur de diagrammes de Bode : fonctions élémentaires, produit de fonctions de transfert, résonance, marges de phase et de gain, cours et quiz corrigé.">
+<script>try{var t=localStorage.getItem('sii-theme');if(t==='dark'||(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
-/* Mise en page : volet « Algèbre » à gauche (fonctions de transfert, paramètres, marges),
-   vues graphiques à droite (gain puis phase) sur fond blanc. Le volet passe au-dessus sur écran étroit. */
-:root {
+
+/* Mise en page : barre d'outils en haut, onglets d'ateliers, zone de travail blanche, panneau Activité à droite (feuille basse sur téléphone), vue Cours avec sommaire. */
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{
+  --font-ui:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
+  --font-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  --bg:#ffffff;--bar:#eeeeee;--panel:#ffffff;--panel2:#f1f3f6;--field:#ffffff;--line:#b9bfc7;
+  --fg:#111111;--muted:#5a6068;--accent:#2e6da4;--accent-fg:#ffffff;--accent-soft:#dcebf8;--accent-ink:#1b4a76;--run:#2e8b3a;
+  --node-stroke:#33475b;
+  --ok:#1e7a2e;--warn:#9a5b00;--bad:#c0281f;--violet:#7b4fc2;
+  color-scheme:light;
+}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 var(--font-ui)}
+button,input,select,textarea{font:inherit;color:inherit}
+.inner{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+#app{height:100%;display:flex;flex-direction:column;min-height:0}
+.band{background:var(--bar);border-bottom:1px solid var(--line);flex:none}
+.row{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;padding-block:7px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:16px;letter-spacing:.01em}
+.brand small{font-weight:400;color:var(--muted);font-size:13px}
+.files{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.btn{font-weight:500;font-size:13px;padding:6px 11px;border:1px solid var(--line);background:var(--panel);border-radius:7px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.pri{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.btn.sm{padding:3px 8px;font-size:12px}
+:is(button,input,select,textarea,summary):focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;background:var(--panel);max-width:100%;overflow-x:auto}
+.seg button{border:0;background:transparent;padding:7px 14px;font-weight:500;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg)}
+.work{flex:1;min-height:0;display:flex;gap:10px;padding-block:10px}
+#stage{flex:1;min-width:0;position:relative;border:1px solid var(--line);border-radius:10px;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+#hint{flex:none;padding:6px 12px;font-size:12.5px;color:var(--muted);border-bottom:1px solid var(--line);background:var(--bar)}
+#scroller{flex:1;min-height:0;overflow:auto}
+.phead{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line);flex:none}
+.phead b{font-size:15px}
+.phead .sub{color:var(--muted);font-size:12.5px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tabs{display:flex;gap:2px;padding:6px 8px 0;border-bottom:1px solid var(--line);overflow-x:auto;flex:none}
+.tabs button{border:0;border-bottom:2px solid transparent;background:transparent;padding:6px 10px;font-weight:500;font-size:13px;cursor:pointer;white-space:nowrap;color:var(--muted)}
+.tabs button[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--accent)}
+.pbody{overflow:auto;padding:12px;flex:1;min-height:0}
+.fld{display:flex;flex-direction:column;gap:3px;margin-bottom:9px;font-size:12.5px;color:var(--muted)}
+input[type=text],input[type=number],textarea,select{width:100%;background:var(--field);border:1px solid var(--line);border-radius:6px;padding:5px 8px;color:var(--fg)}
+input[type=range]{width:100%;padding:0;accent-color:var(--accent)}
+.mono{font-family:var(--font-mono);font-size:12.5px}
+.small{font-size:12px;color:var(--muted);margin:0 0 9px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:13px;z-index:60;max-width:90vw}
+#dlg{position:fixed;inset:0;background:rgba(10,16,22,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.dlgbox{background:var(--panel);border:1px solid var(--line);border-radius:12px;width:min(640px,100%);max-height:88%;display:flex;flex-direction:column}
+.dlgbox header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.dlgbox header b{font-size:16px}
+.dlgbox .dbody{padding:14px 16px;overflow:auto}
+.dlgbox h3{margin:14px 0 4px;font-size:14px}.dlgbox p,.dlgbox li{margin:4px 0;font-size:13.5px}
+#act{flex:none;width:clamp(280px,24vw,340px);display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;background:var(--panel);min-height:0;max-height:100%}
+#act .pbody{font-size:13.5px}
+.goal{background:var(--accent-soft);color:var(--accent-ink);border-radius:8px;padding:8px 10px;margin:0 0 10px}
+.steps{margin:0 0 10px;padding-left:20px}.steps li{margin-bottom:9px}
+.defi{border:1px dashed var(--accent);border-radius:8px;padding:8px 10px;margin:0 0 12px}.defi p{margin:6px 0}
+.defi summary{cursor:pointer;font-weight:500;color:var(--accent-ink)}
+fieldset.q{border:1px solid var(--line);border-radius:8px;padding:8px 10px 6px;margin:0 0 10px;min-width:0}
+fieldset.q legend{font-weight:600;padding:0 4px;max-width:100%}
+.opt{display:flex;gap:8px;align-items:flex-start;padding:4px 6px;border-radius:6px;cursor:pointer}
+.opt input{margin-top:3px;width:auto;flex:none}
+.opt.good{background:rgba(30,122,46,.15)}.opt.bad{background:rgba(192,40,31,.15)}
+.why{font-size:12.5px;color:var(--muted);margin:6px 4px 2px}
+.score{font-weight:600;font-size:15px;margin:4px 0 8px}
+/* cours */
+#course{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--bg)}
+.ctop,.cwrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.ctop{flex:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding-block:8px;border-bottom:1px solid var(--line);background:var(--bar)}
+.cwrap{flex:1;min-height:0;display:flex;gap:28px;padding-block:14px}
+.ctoc{flex:none;width:250px;overflow:auto;display:flex;flex-direction:column;gap:1px}
+.ctoc button{display:block;width:100%;text-align:left;padding:6px 10px;border:0;border-left:3px solid transparent;background:transparent;cursor:pointer;font-size:13.5px}
+.ctoc button:hover{background:var(--panel2)}
+.ctoc button.on{border-left-color:var(--accent);background:var(--accent-soft);color:var(--accent-ink);font-weight:600}
+.ctoc-sel{display:none;margin:8px max(16px,env(safe-area-inset-left,0px)) 0;width:auto}
+.cbody{flex:1;min-width:0;overflow:auto;max-width:860px;padding-right:6px}
+.ckick{color:var(--muted);font-size:12.5px;margin:0}
+.cbody h2{font-size:26px;margin:2px 0 12px;text-wrap:balance}
+.cbody h3{font-size:16.5px;margin:22px 0 6px}
+.cbody p,.cbody li{font-size:14.5px;line-height:1.6}
+.cbody ul,.cbody ol{padding-left:22px}.cbody li{margin-bottom:4px}
+.cbody table{display:block;overflow-x:auto;max-width:100%}
+.ctable{border-collapse:collapse;font-size:13.5px;margin:8px 0 12px}
+.ctable th,.ctable td{border:1px solid var(--line);padding:5px 9px;text-align:left;vertical-align:top}
+.ctable th{background:var(--panel2);font-weight:600}
+.retain{background:var(--accent-soft);color:var(--accent-ink);border-radius:8px;padding:9px 12px;margin:16px 0 6px;font-size:14px}
+.formula{background:var(--panel2);border-left:3px solid var(--accent);padding:8px 12px;margin:8px 0;font-size:15px;overflow-x:auto}
+pre.code{font:12.5px/1.55 var(--font-mono);margin:8px 0;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;overflow-x:auto;white-space:pre}
+.gloss{display:grid;grid-template-columns:max-content 1fr;gap:5px 18px;font-size:14px}.gloss dt{font-weight:600}.gloss dd{margin:0}
+.cpn{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:24px 0 32px}
+/* ateliers */
+#ws{padding:16px max(16px,env(safe-area-inset-left,0px)) 30px;max-width:980px}
+#ws h2{font-size:24px;margin:0 0 8px;text-wrap:balance}
+#ws h3{font-size:16.5px;margin:24px 0 6px}
+#ws p,#ws li{font-size:14.5px;line-height:1.55}
+#ws .small{font-size:12.5px}
+.opts{display:flex;gap:10px 18px;flex-wrap:wrap;align-items:flex-end;margin:6px 0 10px}.opts .fld{margin:0}
+.opts input[type=range]{width:200px;max-width:100%}
+.opts input[type=text]{font-family:var(--font-mono);min-width:240px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:4px 11px;font-size:13px;cursor:pointer}
+.chip:hover{border-color:var(--accent)}.chip.on{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.gstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}
+.stat{border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--panel);display:flex;flex-direction:column;gap:2px;min-width:0}
+.stat span{font-size:12px;color:var(--muted)}.stat b{font-size:14px;font-family:var(--font-mono);overflow-wrap:anywhere}
+.verdict{border-radius:8px;padding:9px 12px;margin:10px 0;font-size:14px;background:var(--panel2);border:1px solid var(--line)}
+.verdict.yes{background:rgba(30,122,46,.15);border-color:var(--ok)}.verdict.no{background:rgba(192,40,31,.13);border-color:var(--bad)}.verdict.warn{background:rgba(154,91,0,.13);border-color:var(--warn)}
+.dwrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;margin:8px 0}
+.dt{border-collapse:collapse;width:100%;font-size:13.5px}
+.dt th,.dt td{padding:5px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.dt thead th{background:var(--panel2);font-weight:600}
+.dt td.m{font-family:var(--font-mono);font-size:12.5px}
+.dt tr:last-child td{border-bottom:0}
+@media (max-width:820px){
+  .ctoc{display:none}.ctoc-sel{display:block}.cwrap{padding-top:8px}.cbody{padding-right:0}.gloss{grid-template-columns:1fr}.gloss dd{margin-bottom:6px}
+  #act{position:fixed;left:0;right:0;bottom:0;width:auto;height:70%;max-height:none;border-radius:14px 14px 0 0;z-index:35;box-shadow:0 -8px 30px rgba(0,0,0,.28);padding-bottom:env(safe-area-inset-bottom,0px)}
+  .work{flex-direction:column;gap:8px}
+}
+@media (prefers-reduced-motion:no-preference){.btn{transition:border-color .12s,background .12s}}
+/* --- charte commune SII : thème sombre, lien catalogue, vue Quiz, tracés --- */
+[data-theme="dark"]{
+  --bg:#14181d;--bar:#1d232a;--panel:#1a2026;--panel2:#232a32;--field:#11161b;--line:#3a434d;
+  --fg:#e8ebee;--muted:#9aa4ae;--accent:#5b9bd5;--accent-fg:#0d1620;--accent-soft:#1f3347;--accent-ink:#a9cdf0;--run:#5fbf6a;
+  --node-stroke:#a9b6c4;
+  --ok:#5fbf6a;--warn:#e0a040;--bad:#ef6b61;--violet:#b08cf0;
+  color-scheme:dark;
+}
+.spacer{flex:1}
+a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
+.btn.icon{padding:5px 8px;line-height:0}
+.btn.icon svg{width:16px;height:16px}
+#quiz{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--bg)}
+.qwrap{flex:1;min-height:0;overflow:auto;padding:14px max(16px,env(safe-area-inset-left,0px)) 30px}
+.qbody{max-width:860px}
+.qbody h2{font-size:24px;margin:2px 0 6px}
+.qbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 14px}
+.qtag{font:500 11.5px var(--font-mono);color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:1px 6px;margin-left:6px;white-space:nowrap}
+.plot{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:8px;margin:8px 0}
+.plot canvas{display:block;width:100%;height:320px}
+.leg{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:2px 2px 6px}
+.leg i{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:middle;margin-right:5px}
+.leg i.dash{border-top-style:dashed}
+.leg i.dot{width:8px;height:8px;border:0;border-radius:50%;vertical-align:0}
+.twocol{display:grid;grid-template-columns:minmax(250px,320px) 1fr;gap:16px;align-items:start}
+.twocol>.panelbox{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel)}
+.panelbox h3{margin:2px 0 8px!important;font-size:14.5px!important}
+.chk{display:flex;gap:7px;align-items:flex-start;font-size:13px;margin:5px 0;cursor:pointer}
+.chk input{margin-top:3px}
+@media (max-width:820px){.twocol{grid-template-columns:1fr}.plot canvas{height:260px}.files .btn{padding:5px 8px}.brand small{display:block}}
+
+/* --- propre à cette page --- */
+.sim{
   --bg: #ffffff;
   --panel: #ffffff;
   --head: #f4f4f6;
@@ -29,8 +189,7 @@
   --on-bc: #ffffff;
   color-scheme: light;
 }
-/* Thème sombre */
-:root[data-theme="dark"] {
+[data-theme="dark"] .sim{
   --bg: #15171c;
   --panel: #1d2027;
   --head: #262a33;
@@ -53,9 +212,8 @@
   --on-bc: #15171c;
   color-scheme: dark;
 }
-
-* { box-sizing: border-box; }
-body {
+.sim *, .sim{ box-sizing: border-box; }
+.sim{
   background: var(--bg);
   color: var(--fg);
   font-family: var(--font);
@@ -65,9 +223,8 @@ body {
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
 }
-.wrap { max-width: 1400px; margin: 0 auto; }
-
-header {
+.sim .wrap{ max-width: 1400px; margin: 0 auto; }
+.sim header{
   display: flex;
   align-items: baseline;
   gap: 8px 18px;
@@ -76,16 +233,15 @@ header {
   border-bottom: 1px solid var(--rule);
   margin-bottom: 14px;
 }
-header h1 { margin: 0; font-size: 1.15rem; font-weight: 600; }
-header p { margin: 0; color: var(--muted); font-style: italic; max-width: 100%; overflow-x: auto; }
-header p.num { flex-basis: 100%; }
-.frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 4px; }
-.frac > span { padding: 0 6px; line-height: 1.4; white-space: nowrap; }
-.frac > span:first-child { border-bottom: 1px solid currentColor; }
-
-.app { display: grid; grid-template-columns: 370px minmax(0, 1fr); gap: 14px; align-items: start; }
-.view { background: var(--panel); border: 1px solid var(--rule); border-radius: 4px; overflow: hidden; min-width: 0; }
-.view > h2 {
+.sim header h1{ margin: 0; font-size: 1.15rem; font-weight: 600; }
+.sim header p{ margin: 0; color: var(--muted); font-style: italic; max-width: 100%; overflow-x: auto; }
+.sim header p.num{ flex-basis: 100%; }
+.sim .frac{ display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 4px; }
+.sim .frac > span{ padding: 0 6px; line-height: 1.4; white-space: nowrap; }
+.sim .frac > span:first-child{ border-bottom: 1px solid currentColor; }
+.sim .app{ display: grid; grid-template-columns: 370px minmax(0, 1fr); gap: 14px; align-items: start; }
+.sim .view{ background: var(--panel); border: 1px solid var(--rule); border-radius: 4px; overflow: hidden; min-width: 0; }
+.sim .view > h2{
   margin: 0;
   padding: 7px 12px;
   background: var(--head);
@@ -93,23 +249,20 @@ header p.num { flex-basis: 100%; }
   font-size: 0.82rem;
   font-weight: 600;
 }
-figure.view { margin: 0; }
-.plots { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-
-/* Volet Algèbre */
-.item { display: flex; gap: 12px; padding: 12px 14px; border-bottom: 1px solid var(--grid-minor); }
-.dot { flex: none; width: 14px; height: 14px; border-radius: 50%; margin-top: 5px; background: var(--ui); border: 2px solid var(--panel); box-shadow: 0 0 0 1px var(--ui); }
-.dot.blue { background: var(--curve); box-shadow: 0 0 0 1px var(--curve); }
-.dot.red { background: var(--pm); box-shadow: 0 0 0 1px var(--pm); }
-.dot.green { background: var(--gm); box-shadow: 0 0 0 1px var(--gm); }
-.dot.grey { background: var(--muted); box-shadow: 0 0 0 1px var(--muted); }
-/* Chaque bloc a sa couleur (variable --bc) */
-.item[data-id] .dot { background: var(--bc); box-shadow: 0 0 0 1px var(--bc); }
-.item .body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
-.head-row { display: flex; align-items: center; gap: 8px; }
-.head-row .ttl { font-style: italic; font-weight: 600; flex: none; }
-.head-row select { flex: 1; min-width: 0; }
-select {
+.sim figure.view{ margin: 0; }
+.sim .plots{ display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.sim .item{ display: flex; gap: 12px; padding: 12px 14px; border-bottom: 1px solid var(--grid-minor); }
+.sim .dot{ flex: none; width: 14px; height: 14px; border-radius: 50%; margin-top: 5px; background: var(--ui); border: 2px solid var(--panel); box-shadow: 0 0 0 1px var(--ui); }
+.sim .dot.blue{ background: var(--curve); box-shadow: 0 0 0 1px var(--curve); }
+.sim .dot.red{ background: var(--pm); box-shadow: 0 0 0 1px var(--pm); }
+.sim .dot.green{ background: var(--gm); box-shadow: 0 0 0 1px var(--gm); }
+.sim .dot.grey{ background: var(--muted); box-shadow: 0 0 0 1px var(--muted); }
+.sim .item[data-id] .dot{ background: var(--bc); box-shadow: 0 0 0 1px var(--bc); }
+.sim .item .body{ flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.sim .head-row{ display: flex; align-items: center; gap: 8px; }
+.sim .head-row .ttl{ font-style: italic; font-weight: 600; flex: none; }
+.sim .head-row select{ flex: 1; min-width: 0; }
+.sim select{
   font: inherit;
   font-size: 0.85rem;
   color: var(--fg);
@@ -118,7 +271,7 @@ select {
   border-radius: 4px;
   padding: 3px 6px;
 }
-.del {
+.sim .del{
   flex: none;
   width: 26px;
   height: 26px;
@@ -130,14 +283,13 @@ select {
   border-radius: 4px;
   cursor: pointer;
 }
-.del:hover { background: var(--head); color: var(--pm); }
-.formula { color: var(--muted); font-style: italic; font-size: 0.85rem; overflow-wrap: anywhere; }
-.chk { display: flex; align-items: center; gap: 6px; font-size: 0.85rem; cursor: pointer; }
-.chk input { accent-color: var(--ui); width: 15px; height: 15px; margin: 0; }
-
-.prm { display: grid; grid-template-columns: 2.7rem 5.4rem minmax(0, 1fr); gap: 8px; align-items: center; }
-.prm label { font-style: italic; text-align: right; white-space: nowrap; }
-input[type="number"] {
+.sim .del:hover{ background: var(--head); color: var(--pm); }
+.sim .formula{ color: var(--muted); font-style: italic; font-size: 0.85rem; overflow-wrap: anywhere; }
+.sim .chk{ display: flex; align-items: center; gap: 6px; font-size: 0.85rem; cursor: pointer; }
+.sim .chk input{ accent-color: var(--ui); width: 15px; height: 15px; margin: 0; }
+.sim .prm{ display: grid; grid-template-columns: 2.7rem 5.4rem minmax(0, 1fr); gap: 8px; align-items: center; }
+.sim .prm label{ font-style: italic; text-align: right; white-space: nowrap; }
+.sim input[type="number"]{
   width: 100%;
   font: inherit;
   color: var(--fg);
@@ -148,22 +300,20 @@ input[type="number"] {
   padding: 2px 4px;
   font-variant-numeric: tabular-nums;
 }
-input[type="number"]:focus { border-bottom: 2px solid var(--ui); outline: none; padding-bottom: 1px; }
-
-input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 22px; background: transparent; margin: 0; cursor: pointer; }
-input[type="range"]::-webkit-slider-runnable-track { height: 3px; background: var(--ui); border-radius: 2px; }
-input[type="range"]::-moz-range-track { height: 3px; background: var(--ui); border-radius: 2px; }
-input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -6.5px; border-radius: 50%; background: var(--ui); border: 2px solid var(--panel); box-shadow: 0 0 0 1px var(--ui); }
-input[type="range"]::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: var(--ui); border: 2px solid var(--panel); box-shadow: 0 0 0 1px var(--ui); }
-.item[data-id] input[type="range"]::-webkit-slider-runnable-track { background: var(--bc); }
-.item[data-id] input[type="range"]::-moz-range-track { background: var(--bc); }
-.item[data-id] input[type="range"]::-webkit-slider-thumb { background: var(--bc); box-shadow: 0 0 0 1px var(--bc); }
-.item[data-id] input[type="range"]::-moz-range-thumb { background: var(--bc); box-shadow: 0 0 0 1px var(--bc); }
-input:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid var(--ui); outline-offset: 2px; }
-
-.adders { display: flex; flex-wrap: wrap; gap: 6px; }
-.adders .k { width: 100%; color: var(--muted); font-size: 0.8rem; }
-.btn {
+.sim input[type="number"]:focus{ border-bottom: 2px solid var(--ui); outline: none; padding-bottom: 1px; }
+.sim input[type="range"]{ -webkit-appearance: none; appearance: none; width: 100%; height: 22px; background: transparent; margin: 0; cursor: pointer; }
+.sim input[type="range"]::-webkit-slider-runnable-track{ height: 3px; background: var(--ui); border-radius: 2px; }
+.sim input[type="range"]::-moz-range-track{ height: 3px; background: var(--ui); border-radius: 2px; }
+.sim input[type="range"]::-webkit-slider-thumb{ -webkit-appearance: none; width: 16px; height: 16px; margin-top: -6.5px; border-radius: 50%; background: var(--ui); border: 2px solid var(--panel); box-shadow: 0 0 0 1px var(--ui); }
+.sim input[type="range"]::-moz-range-thumb{ width: 12px; height: 12px; border-radius: 50%; background: var(--ui); border: 2px solid var(--panel); box-shadow: 0 0 0 1px var(--ui); }
+.sim .item[data-id] input[type="range"]::-webkit-slider-runnable-track{ background: var(--bc); }
+.sim .item[data-id] input[type="range"]::-moz-range-track{ background: var(--bc); }
+.sim .item[data-id] input[type="range"]::-webkit-slider-thumb{ background: var(--bc); box-shadow: 0 0 0 1px var(--bc); }
+.sim .item[data-id] input[type="range"]::-moz-range-thumb{ background: var(--bc); box-shadow: 0 0 0 1px var(--bc); }
+.sim input:focus-visible, .sim button:focus-visible, .sim select:focus-visible{ outline: 2px solid var(--ui); outline-offset: 2px; }
+.sim .adders{ display: flex; flex-wrap: wrap; gap: 6px; }
+.sim .adders .k{ width: 100%; color: var(--muted); font-size: 0.8rem; }
+.sim .btn{
   font: inherit;
   font-size: 0.8rem;
   color: var(--fg);
@@ -173,74 +323,96 @@ input:focus-visible, button:focus-visible, select:focus-visible { outline: 2px s
   padding: 3px 10px;
   cursor: pointer;
 }
-.btn:hover { background: var(--head); }
-/* Bouton « Ajout à la FT totale » : plein et coloré quand la courbe du bloc est superposée */
-.togs { display: flex; flex-wrap: wrap; gap: 6px; }
-.tog { border-color: var(--bc); color: var(--bc); font-weight: 600; }
-.tog:hover { background: var(--head); }
-.tog[aria-pressed="true"] { background: var(--bc); color: var(--on-bc); }
-#theme { margin-left: auto; }
-.tog[aria-pressed="true"]:hover { filter: brightness(1.08); }
-
-.line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
-.line .k { color: var(--muted); }
-.line .v { font-weight: 600; font-variant-numeric: tabular-nums; }
-.seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 4px; overflow: hidden; }
-.seg label { padding: 2px 12px; cursor: pointer; font-size: 0.85rem; border-right: 1px solid var(--rule); }
-.seg label:last-child { border-right: 0; }
-.seg input { position: absolute; opacity: 0; pointer-events: none; }
-.seg label:has(input:checked) { background: var(--ui); color: var(--on-ui); }
-.seg label:has(input:focus-visible) { outline: 2px solid var(--ui); outline-offset: -2px; }
-.range-row { display: grid; grid-template-columns: auto 6rem auto 6rem; gap: 6px 8px; align-items: center; }
-.pill { display: inline-block; padding: 1px 10px; border-radius: 999px; font-weight: 600; font-size: 0.85rem; }
-.pill.ok { background: var(--ok-bg); color: var(--ok-fg); }
-.pill.bad { background: var(--bad-bg); color: var(--bad-fg); }
-.note { margin: 0; padding: 12px 14px; color: var(--muted); font-size: 0.8rem; }
-
-/* Vues graphiques */
-.hover { padding: 7px 12px; font-variant-numeric: tabular-nums; min-height: 36px; color: var(--muted); }
-.hover b { color: var(--fg); font-weight: 600; }
-.plot { min-width: 0; padding: 6px 8px 0; touch-action: pan-y; }
-.plot svg { display: block; width: 100%; height: auto; overflow: visible; }
-figcaption { color: var(--muted); font-size: 0.8rem; padding: 4px 12px 10px; }
-
-svg text { font-family: var(--font); font-size: 12px; fill: var(--fg); }
-svg .axis-title { font-size: 13px; font-style: italic; }
-svg .tick-label { fill: var(--muted); }
-svg .g-major { stroke: var(--grid); stroke-width: 1; }
-svg .g-minor { stroke: var(--grid-minor); stroke-width: 1; }
-svg .axis { stroke: var(--axis); stroke-width: 1.4; }
-svg .zero { stroke: var(--axis); stroke-width: 1.2; opacity: 0.7; }
-svg .arrow { fill: var(--axis); }
-svg .curve { fill: none; stroke: var(--curve); stroke-width: 2.4; stroke-linejoin: round; }
-/* Courbes de chaque FT : couleur propre au bloc (attribut stroke), opacité 60 % */
-svg .bcurve { fill: none; stroke-width: 1.6; stroke-linejoin: round; stroke-opacity: 0.6; stroke-dasharray: 7 4; }
-svg .ref180 { stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 6 4; }
-svg .mline-pm { stroke: var(--pm); stroke-width: 1.2; stroke-dasharray: 4 4; opacity: 0.8; }
-svg .mline-gm { stroke: var(--gm); stroke-width: 1.2; stroke-dasharray: 4 4; opacity: 0.8; }
-svg .seg-pm { stroke: var(--pm); stroke-width: 3.2; stroke-linecap: round; }
-svg .seg-gm { stroke: var(--gm); stroke-width: 3.2; stroke-linecap: round; }
-svg .dot-pm { fill: var(--pm); stroke: var(--panel); stroke-width: 2; }
-svg .dot-gm { fill: var(--gm); stroke: var(--panel); stroke-width: 2; }
-svg .lab-pm { fill: var(--pm); font-weight: 600; }
-svg .lab-gm { fill: var(--gm); font-weight: 600; }
-svg .corner { stroke: var(--corner); stroke-width: 1.3; stroke-dasharray: 1 4; stroke-linecap: round; }
-svg .corner-lab { fill: var(--corner); font-size: 11px; font-weight: 600; }
-svg .hov-line { stroke: var(--ui); stroke-width: 1.2; stroke-dasharray: 2 3; }
-svg .hov-dot { fill: var(--ui); stroke: var(--panel); stroke-width: 2; }
-
-@media (max-width: 1100px) { .app { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 440px) {
-  .prm { grid-template-columns: 2.3rem 4.8rem minmax(0, 1fr); }
-  .range-row { grid-template-columns: auto minmax(0, 1fr); }
-}
+.sim .btn:hover{ background: var(--head); }
+.sim .togs{ display: flex; flex-wrap: wrap; gap: 6px; }
+.sim .tog{ border-color: var(--bc); color: var(--bc); font-weight: 600; }
+.sim .tog:hover{ background: var(--head); }
+.sim .tog[aria-pressed="true"]{ background: var(--bc); color: var(--on-bc); }
+.sim #theme{ margin-left: auto; }
+.sim .tog[aria-pressed="true"]:hover{ filter: brightness(1.08); }
+.sim .line{ display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+.sim .line .k{ color: var(--muted); }
+.sim .line .v{ font-weight: 600; font-variant-numeric: tabular-nums; }
+.sim .seg{ display: inline-flex; border: 1px solid var(--rule); border-radius: 4px; overflow: hidden; }
+.sim .seg label{ padding: 2px 12px; cursor: pointer; font-size: 0.85rem; border-right: 1px solid var(--rule); }
+.sim .seg label:last-child{ border-right: 0; }
+.sim .seg input{ position: absolute; opacity: 0; pointer-events: none; }
+.sim .seg label:has(input:checked){ background: var(--ui); color: var(--on-ui); }
+.sim .seg label:has(input:focus-visible){ outline: 2px solid var(--ui); outline-offset: -2px; }
+.sim .range-row{ display: grid; grid-template-columns: auto 6rem auto 6rem; gap: 6px 8px; align-items: center; }
+.sim .pill{ display: inline-block; padding: 1px 10px; border-radius: 999px; font-weight: 600; font-size: 0.85rem; }
+.sim .pill.ok{ background: var(--ok-bg); color: var(--ok-fg); }
+.sim .pill.bad{ background: var(--bad-bg); color: var(--bad-fg); }
+.sim .note{ margin: 0; padding: 12px 14px; color: var(--muted); font-size: 0.8rem; }
+.sim .hover{ padding: 7px 12px; font-variant-numeric: tabular-nums; min-height: 36px; color: var(--muted); }
+.sim .hover b{ color: var(--fg); font-weight: 600; }
+.sim .plot{ min-width: 0; padding: 6px 8px 0; touch-action: pan-y; }
+.sim .plot svg{ display: block; width: 100%; height: auto; overflow: visible; }
+.sim figcaption{ color: var(--muted); font-size: 0.8rem; padding: 4px 12px 10px; }
+.sim svg text{ font-family: var(--font); font-size: 12px; fill: var(--fg); }
+.sim svg .axis-title{ font-size: 13px; font-style: italic; }
+.sim svg .tick-label{ fill: var(--muted); }
+.sim svg .g-major{ stroke: var(--grid); stroke-width: 1; }
+.sim svg .g-minor{ stroke: var(--grid-minor); stroke-width: 1; }
+.sim svg .axis{ stroke: var(--axis); stroke-width: 1.4; }
+.sim svg .zero{ stroke: var(--axis); stroke-width: 1.2; opacity: 0.7; }
+.sim svg .arrow{ fill: var(--axis); }
+.sim svg .curve{ fill: none; stroke: var(--curve); stroke-width: 2.4; stroke-linejoin: round; }
+.sim svg .bcurve{ fill: none; stroke-width: 1.6; stroke-linejoin: round; stroke-opacity: 0.6; stroke-dasharray: 7 4; }
+.sim svg .ref180{ stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 6 4; }
+.sim svg .mline-pm{ stroke: var(--pm); stroke-width: 1.2; stroke-dasharray: 4 4; opacity: 0.8; }
+.sim svg .mline-gm{ stroke: var(--gm); stroke-width: 1.2; stroke-dasharray: 4 4; opacity: 0.8; }
+.sim svg .seg-pm{ stroke: var(--pm); stroke-width: 3.2; stroke-linecap: round; }
+.sim svg .seg-gm{ stroke: var(--gm); stroke-width: 3.2; stroke-linecap: round; }
+.sim svg .dot-pm{ fill: var(--pm); stroke: var(--panel); stroke-width: 2; }
+.sim svg .dot-gm{ fill: var(--gm); stroke: var(--panel); stroke-width: 2; }
+.sim svg .lab-pm{ fill: var(--pm); font-weight: 600; }
+.sim svg .lab-gm{ fill: var(--gm); font-weight: 600; }
+.sim svg .corner{ stroke: var(--corner); stroke-width: 1.3; stroke-dasharray: 1 4; stroke-linecap: round; }
+.sim svg .corner-lab{ fill: var(--corner); font-size: 11px; font-weight: 600; }
+.sim svg .hov-line{ stroke: var(--ui); stroke-width: 1.2; stroke-dasharray: 2 3; }
+.sim svg .hov-dot{ fill: var(--ui); stroke: var(--panel); stroke-width: 2; }
+@media (max-width: 1100px){.sim .app{ grid-template-columns: minmax(0, 1fr); }}
+@media (max-width: 440px){.sim .prm{ grid-template-columns: 2.3rem 4.8rem minmax(0, 1fr); }
+.sim .range-row{ grid-template-columns: auto minmax(0, 1fr); }}
+/* simulateur d'origine, encapsulé dans .sim */
+#ws.simws{max-width:none}
+.sim{background:transparent!important;padding:0!important;font-size:14.5px;--acc:var(--accent)}
+#ws .sim h2{font-size:12px;letter-spacing:.06em;margin:0 0 4px}
+#ws .sim h3{font-size:14px;margin:0 0 6px}
+#ws .sim p,#ws .sim li{font-size:inherit;line-height:1.5}
+.sim{--font:var(--font-ui)}.sim header{padding-top:0}
 </style>
-
-<div class="wrap">
+</head>
+<body>
+<div id="app">
+  <header class="band"><div class="inner row">
+    <div class="brand"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M2 7H11L24 15" fill="none" stroke="var(--accent)" stroke-width="2"/><path d="M2 18C9 18 11 18 13 21S20 24 24 24" fill="none" stroke="var(--ok)" stroke-width="1.6"/><line x1="11" y1="2" x2="11" y2="24" stroke="var(--muted)" stroke-dasharray="2 2"/></svg><span>Atelier Diagrammes de Bode <small>SLCI · CPGE</small></span></div>
+    <span class="spacer"></span>
+    <div class="files">
+      <a class="btn" href="https://siicpgeamansur.github.io/" title="Toutes les pages du site">← Catalogue</a>
+      <button class="btn" id="bAct" type="button" aria-pressed="false">Activité</button>
+      <button class="btn" id="bCourse" type="button" aria-pressed="false">Cours</button>
+      <button class="btn" id="bQuiz" type="button" aria-pressed="false">Quiz</button>
+      <button class="btn" id="bHelp" type="button">Aide</button>
+      <button class="btn icon" id="bTheme" type="button" aria-pressed="false" aria-label="Thème sombre"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+    </div>
+  </div></header>
+  <div class="band" id="modes"><div class="inner row"><div class="seg" id="wsSeg" role="tablist" aria-label="Ateliers"></div></div></div>
+  <main class="inner work" id="work">
+    <section id="stage"><div id="hint"></div><div id="scroller"><div id="ws"></div></div></section>
+    <aside id="act" hidden aria-label="Activité"></aside>
+  </main>
+  <section id="course" hidden aria-label="Cours"></section>
+  <section id="quiz" hidden aria-label="Quiz"></section>
+</div>
+<div id="dlg" hidden></div>
+<div id="toast" hidden></div>
+<div id="hold" hidden><div class="sim keep wrap">
   <header>
-    <h1>Diagramme de Bode</h1>
+    
     <p id="g-formula"></p>
-    <button type="button" class="btn" id="theme" aria-label="Changer de thème clair ou sombre"></button>
+    
     <p id="g-formula-num" class="num"></p>
   </header>
 
@@ -304,9 +476,9 @@ svg .hov-dot { fill: var(--ui); stroke: var(--panel); stroke-width: 2; }
       </figure>
     </div>
   </div>
-</div>
-
+</div></div>
 <script>
+
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var L = Math.log10, PI = Math.PI;
@@ -902,25 +1074,264 @@ svg .hov-dot { fill: var(--ui); stroke: var(--panel); stroke-width: 2; }
     window.addEventListener('resize', onResize);
   }
 
-  /* Thème clair / sombre : préférence du système par défaut, puis choix mémorisé */
-  function applyTheme(t) {
-    S.theme = t;
-    document.documentElement.setAttribute('data-theme', t);
-    $('theme').textContent = t === 'dark' ? '☀ Mode clair' : '☾ Mode sombre';
-    try { localStorage.setItem('bode-theme', t); } catch (e) {}
-    if (cache.m) { buildBlocks(); renderAll(); }
-  }
-  $('theme').addEventListener('click', function () { applyTheme(S.theme === 'dark' ? 'light' : 'dark'); });
-  var t0 = null;
-  try { t0 = localStorage.getItem('bode-theme'); } catch (e) {}
-  if (t0 !== 'dark' && t0 !== 'light') {
-    t0 = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-  }
-  applyTheme(t0);
+  /* Thème : suit le bouton commun du bandeau (événement themechange) */
+  function curTheme() { return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'; }
+  function applyTheme(t) { S.theme = t; if (cache.m) { buildBlocks(); renderAll(); } }
+  window.addEventListener('themechange', function () { applyTheme(curTheme()); });
+  applyTheme(curTheme());
 
   buildBlocks();
   renderAll();
 })();
-</script>
 
-</body></html>
+</script>
+<script>
+
+const PAGE = {
+  key: 'atelier-bode-v1',
+  courseTitle: 'Cours : diagrammes de Bode',
+  quizTitle: 'Diagrammes de Bode et marges de stabilité',
+  quizIntro: 'Huit questions sur les diagrammes asymptotiques, le produit de fonctions de transfert et les marges de gain et de phase.',
+  help: '<p>Traceur de diagrammes de Bode (SLCI) : produit de fonctions de transfert élémentaires, tracé du gain et de la phase, pulsations de cassure, marges de phase et de gain d’une boucle ouverte.</p>'
+};
+const ACT = { bode: {
+  title: 'Diagrammes de Bode', level: 'Niveau 2 · Analyser', time: '40 min', course: 'elementaires',
+  goal: 'Construire le Bode d’un produit de fonctions élémentaires et lire les marges de stabilité.',
+  steps: [
+    'Tracez un premier ordre K/(1 + τp) avec K = 10 et τ = 0,1 s. Relevez le gain statique en dB, la pulsation de cassure et la pente au-delà.',
+    'Ajoutez un intégrateur 1/p. Comment se décalent la courbe de gain et la courbe de phase ? Vérifiez que les diagrammes s’additionnent.',
+    'Ajoutez un second ordre avec ξ = 0,2. Que voit-on près de ω₀ ? Recommencez avec ξ = 1.',
+    'Lisez la pulsation de coupure à 0 dB ω<sub>c</sub> et la marge de phase M<sub>φ</sub>. Augmentez le gain K : comment évolue M<sub>φ</sub> ?',
+    'Cherchez la valeur de K qui donne M<sub>φ</sub> = 45°.'
+  ],
+  defi: { q: 'Pour H(p) = K / (p(1 + 0,1p)), quelle valeur de K donne une pulsation de coupure à 0 dB égale à 10 rad/s ? Quelle est alors la marge de phase ?',
+    a: '|H(j10)| = K/(10·√2) = 1 donne <b>K ≈ 14,1</b>. φ(10) = −90° − arctan(1) = −135°, donc <b>M<sub>φ</sub> = 45°</b>.' },
+  qcm: [
+    { q: 'Au-delà de sa pulsation de cassure, un premier ordre a une pente asymptotique de :', o: ['−20 dB/décade', '−40 dB/décade', '+20 dB/décade', '0 dB/décade'], a: 0, w: 'Pour ω ≫ 1/τ, |H| ≈ K/(τω) : le gain perd 20 dB par décade et la phase tend vers −90°.' },
+    { q: 'Le Bode d’un produit H₁·H₂ s’obtient :', o: ['en multipliant les gains en dB', 'en additionnant les gains en dB et les phases', 'en prenant le maximum des deux', 'en soustrayant les phases'], a: 1, w: '20 log|H₁H₂| = 20 log|H₁| + 20 log|H₂| et arg(H₁H₂) = arg H₁ + arg H₂.' },
+    { q: 'La marge de phase se lit :', o: ['à la pulsation où la phase vaut −180°', 'à la pulsation où le gain vaut 0 dB', 'à ω = 0', 'à la pulsation de cassure'], a: 1, w: 'M<sub>φ</sub> = 180° + φ(ω<sub>c</sub>), où ω<sub>c</sub> est la pulsation de coupure à 0 dB.' }
+  ] } };
+const COURSE = [
+  { id: 'definition', t: 'Définition', h: '<p>Pour une fonction de transfert H(p), on étudie la réponse en régime sinusoïdal permanent en posant p = jω. Le <b>diagramme de Bode</b> trace, en fonction de ω sur une échelle logarithmique :</p>'
+    + '<div class="formula">G<sub>dB</sub>(ω) = 20 log<sub>10</sub>|H(jω)| &nbsp;&nbsp;&nbsp; φ(ω) = arg H(jω)</div>'
+    + '<p>L’échelle logarithmique transforme les produits en sommes : le diagramme d’un produit de fonctions est la <b>somme</b> des diagrammes, en gain comme en phase.</p>' },
+  { id: 'elementaires', t: 'Fonctions élémentaires', h: '<table class="ctable"><thead><tr><th>Fonction</th><th>Gain asymptotique</th><th>Phase</th></tr></thead><tbody>'
+    + '<tr><td>Gain pur K</td><td>20 log K, horizontale</td><td>0° (K &gt; 0)</td></tr>'
+    + '<tr><td>Intégrateur 1/p</td><td>droite de pente −20 dB/déc, 0 dB en ω = 1</td><td>−90°</td></tr>'
+    + '<tr><td>Dérivateur p</td><td>pente +20 dB/déc</td><td>+90°</td></tr>'
+    + '<tr><td>Premier ordre 1/(1 + τp)</td><td>0 dB puis −20 dB/déc après ω = 1/τ</td><td>de 0° à −90°, −45° en 1/τ</td></tr>'
+    + '<tr><td>Second ordre 1/(1 + 2ξp/ω₀ + p²/ω₀²)</td><td>0 dB puis −40 dB/déc après ω₀</td><td>de 0° à −180°, −90° en ω₀</td></tr></tbody></table>'
+    + '<p>Pour un premier ordre, l’écart entre la courbe réelle et les asymptotes vaut −3 dB à la cassure.</p>' },
+  { id: 'resonance', t: 'Résonance du second ordre', h: '<p>Pour ξ &lt; √2/2 ≈ 0,707, le gain d’un second ordre passe par un maximum au-dessus des asymptotes :</p>'
+    + '<div class="formula">ω<sub>r</sub> = ω₀ √(1 − 2ξ²) &nbsp;&nbsp;&nbsp; Q = 1 / (2ξ √(1 − ξ²))</div>'
+    + '<p>Le facteur de résonance Q (souvent exprimé en dB) est d’autant plus grand que ξ est petit. En ω = ω₀, le gain réel vaut 1/(2ξ) quelle que soit la valeur de ξ.</p>' },
+  { id: 'marges', t: 'Marges de stabilité', h: '<p>Pour un système bouclé à retour unitaire, on lit sur le Bode de la <b>boucle ouverte</b> :</p>'
+    + '<ul><li>la <b>marge de phase</b> M<sub>φ</sub> = 180° + φ(ω<sub>c</sub>), où ω<sub>c</sub> est la pulsation de coupure à 0 dB ;</li>'
+    + '<li>la <b>marge de gain</b> M<sub>G</sub> = −G<sub>dB</sub>(ω<sub>180</sub>), où ω<sub>180</sub> est la pulsation à laquelle φ = −180°.</li></ul>'
+    + '<p>Critère du revers : si la boucle ouverte est stable, la boucle fermée est stable lorsque les deux marges sont positives. Valeurs usuelles en conception : M<sub>φ</sub> ≈ 45°, M<sub>G</sub> ≈ 10 dB.</p>'
+    + '<div class="retain">Augmenter le gain K remonte toute la courbe de gain : ω<sub>c</sub> augmente et, en général, la marge de phase diminue.</div>' },
+  { id: 'methode', t: 'Méthode de tracé', h: '<ol><li>Écrire H(p) sous forme canonique : produit d’un gain, d’intégrateurs et de facteurs du premier et du second ordre.</li>'
+    + '<li>Placer les pulsations de cassure dans l’ordre croissant.</li><li>Tracer l’asymptote de départ (pente fixée par le nombre d’intégrateurs), puis changer de pente à chaque cassure.</li>'
+    + '<li>Additionner les phases des éléments.</li><li>Corriger au voisinage des cassures (−3 dB pour un premier ordre, résonance éventuelle pour un second ordre).</li></ol>' }
+];
+const QUIZ = [
+  { c: 'Gain', q: 'Un gain K = 100 correspond à :', o: ['20 dB', '40 dB', '100 dB', '2 dB'], a: 1, w: '20 log 100 = 40 dB.' },
+  { c: 'Premier ordre', q: 'Pour H(p) = 1/(1 + 0,01p), la pulsation de cassure vaut :', o: ['0,01 rad/s', '1 rad/s', '100 rad/s', '0,1 rad/s'], a: 2, w: 'ω = 1/τ = 1/0,01 = 100 rad/s.' },
+  { c: 'Premier ordre', q: 'À sa pulsation de cassure, le gain réel d’un premier ordre de gain statique 1 vaut :', o: ['0 dB', '−3 dB', '−6 dB', '−20 dB'], a: 1, w: '|H| = 1/√2, soit −3 dB, et la phase vaut −45°.' },
+  { c: 'Intégrateur', q: 'La phase d’un intégrateur 1/p vaut :', o: ['0°', '−45°', '−90°', '−180°'], a: 2, w: 'H(jω) = 1/(jω) = −j/ω : argument −90° à toute pulsation.' },
+  { c: 'Second ordre', q: 'Au-delà de ω₀, la pente asymptotique d’un second ordre est :', o: ['−20 dB/déc', '−40 dB/déc', '−60 dB/déc', '+40 dB/déc'], a: 1, w: 'Pour ω ≫ ω₀, |H| ≈ ω₀²/ω² : −40 dB par décade.' },
+  { c: 'Second ordre', q: 'Un second ordre présente une résonance si :', o: ['ξ &gt; 1', 'ξ &lt; 0,707', 'ξ = 1', 'toujours'], a: 1, w: 'La résonance existe pour ξ &lt; √2/2 ≈ 0,707.' },
+  { c: 'Marges', q: 'φ(ω<sub>c</sub>) = −130°. La marge de phase vaut :', o: ['−130°', '50°', '130°', '230°'], a: 1, w: 'M<sub>φ</sub> = 180° + φ(ω<sub>c</sub>) = 50°.' },
+  { c: 'Marges', q: 'À ω<sub>180</sub>, le gain de la boucle ouverte vaut −8 dB. La marge de gain vaut :', o: ['−8 dB', '8 dB', '180 dB', '0 dB'], a: 1, w: 'M<sub>G</sub> = −G<sub>dB</sub>(ω<sub>180</sub>) = 8 dB : on peut multiplier le gain par 10<sup>8/20</sup> ≈ 2,5 avant l’instabilité.' }
+];
+const WORKSHOPS = [{ id: 'bode', title: 'Diagrammes de Bode', hint: 'Composer des fonctions de transfert : gain, phase, cassures, marges de phase et de gain.',
+  mount: root => { root.classList.add('simws'); root.append(h('h2', null, 'Diagrammes de Bode'), h('p', { html: 'Composez H(p) comme un produit de fonctions élémentaires : le gain et la phase se lisent et se superposent en temps réel.' }), $('#hold .sim')); } }];
+
+/* ===================== CHARTE COMMUNE SII — moteur des pages =====================
+   La page définit PAGE, WORKSHOPS, ACT, COURSE et QUIZ ; ce moteur gère le bandeau
+   (Catalogue, Activité, Cours, Quiz, Aide, thème), les ateliers, le panneau Activité,
+   la vue Cours et la vue Quiz. */
+const $ = s => document.querySelector(s);
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  if (attrs) for (const k in attrs) {
+    const v = attrs[k];
+    if (v == null || v === false) continue;
+    if (k === 'html') e.innerHTML = v;
+    else if (k.startsWith('on') && typeof v === 'function') e.addEventListener(k.slice(2), v);
+    else if (k === 'class') e.className = v;
+    else if (v === true) e.setAttribute(k, '');
+    else e.setAttribute(k, v);
+  }
+  kids.flat(Infinity).forEach(c => { if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(String(c))); });
+  return e;
+}
+function isSmall() { try { return window.matchMedia('(max-width:820px)').matches; } catch (e) { return false; } }
+function lsGet(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* stockage indisponible */ } }
+function cssVar(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.tm); toast.tm = setTimeout(() => { t.hidden = true; }, 2200); }
+
+/* ---- thème clair / sombre (choix mémorisé pour tout le site) ---- */
+const THEME_KEY = 'sii-theme';
+function themeCur() { return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'; }
+function themeSet(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  try { localStorage.setItem(THEME_KEY, t); } catch (e) { /* stockage indisponible */ }
+  const b = $('#bTheme');
+  if (b) { b.setAttribute('aria-pressed', t === 'dark' ? 'true' : 'false'); b.title = t === 'dark' ? 'Passer en thème clair' : 'Passer en thème sombre'; }
+  window.dispatchEvent(new Event('themechange'));
+}
+
+/* ---- ateliers ---- */
+const UI = { cur: WORKSHOPS[0].id };
+const AS = { key: WORKSHOPS[0].id, tab: 'steps', open: false, st: lsGet(PAGE.key + '-act', {}), arm: null };
+const CS = { open: false, id: COURSE[0].id };
+const QS = { open: false, st: lsGet(PAGE.key + '-quiz', { a: {}, checked: false, shown: false }) };
+function wsById(id) { return WORKSHOPS.find(w => w.id === id) || WORKSHOPS[0]; }
+function renderSeg() {
+  const seg = $('#wsSeg'); seg.innerHTML = '';
+  WORKSHOPS.forEach((w, i) => seg.append(h('button', { type: 'button', role: 'tab', 'aria-pressed': w.id === UI.cur ? 'true' : 'false', 'aria-selected': w.id === UI.cur ? 'true' : 'false', onclick: () => gotoWs(w.id) }, (i + 1) + '. ' + w.title)));
+}
+function mountWs() {
+  const w = wsById(UI.cur), root = $('#ws');
+  $('#hint').textContent = w.hint;
+  root.querySelectorAll(':scope > .keep').forEach(k => $('#hold').append(k));   /* simulateurs persistants : mis de côté, jamais détruits */
+  root.innerHTML = '';
+  w.mount(root);
+  const sc = $('#scroller'); if (sc) sc.scrollTop = 0;
+}
+function gotoWs(id) {
+  const old = wsById(UI.cur); if (old.leave) old.leave();
+  closeViews();
+  UI.cur = id; AS.key = id; AS.tab = 'steps';
+  renderSeg(); mountWs(); renderAct();
+}
+/* une seule vue plein écran à la fois : Cours ou Quiz */
+function closeViews() { if (CS.open) { CS.open = false; renderCourse(); } if (QS.open) { QS.open = false; renderQuiz(); } }
+
+/* ---- QCM partagé (Activité et Quiz) ---- */
+function qcmBlock(list, s, save, rerender, tags) {
+  const frag = h('div'), show = s.checked || s.shown, n = list.length;
+  list.forEach((q, i) => {
+    const fs = h('fieldset', { class: 'q' }, h('legend', null, (i + 1) + '. ', h('span', { html: q.q }), tags && q.c ? h('span', { class: 'qtag' }, q.c) : null));
+    q.o.forEach((o, j) => {
+      const good = show && j === q.a, bad = s.checked && !s.shown && s.a[i] === j && j !== q.a;
+      const inp = h('input', { type: 'radio', name: (tags ? 'qz' : 'qa') + i, checked: show && s.shown ? j === q.a : s.a[i] === j, disabled: show });
+      inp.addEventListener('change', () => { s.a[i] = j; save(); rerender(); });
+      fs.append(h('label', { class: 'opt' + (good ? ' good' : '') + (bad ? ' bad' : '') }, inp, h('span', { html: o + (good ? '  ✓' : '') + (bad ? '  ✗' : '') })));
+    });
+    if (show) { const miss = s.a[i] == null && !s.shown; fs.append(h('p', { class: 'why', html: (miss ? 'Sans réponse. ' : '') + q.w })); }
+    frag.append(fs);
+  });
+  const done = Object.keys(s.a).length, score = list.filter((q, i) => s.a[i] === q.a).length;
+  frag.append(h('p', { class: 'small' }, s.shown ? 'Réponses affichées.' : s.checked ? '' : done + ' réponse(s) sur ' + n + '.'));
+  if (s.checked && !s.shown) frag.append(h('p', { class: 'score' }, 'Score : ' + score + ' / ' + n));
+  const row = h('div', { class: 'files' });
+  if (!show) row.append(h('button', { class: 'btn pri', type: 'button', onclick: () => { s.checked = true; save(); rerender(); } }, 'Corriger'));
+  row.append(h('button', { class: 'btn', type: 'button', onclick: () => { s.shown = true; save(); rerender(); } }, 'Afficher les réponses'));
+  if (show) row.append(h('button', { class: 'btn', type: 'button', onclick: () => { s.a = {}; s.checked = false; s.shown = false; save(); rerender(); } }, 'Recommencer'));
+  frag.append(row);
+  return frag;
+}
+
+/* ---- panneau Activité ---- */
+function actSave() { lsSet(PAGE.key + '-act', AS.st); }
+function actState() { return AS.st[AS.key] || (AS.st[AS.key] = { a: {}, checked: false, shown: false }); }
+function renderAct() {
+  const box = $('#act'), btn = $('#bAct');
+  btn.setAttribute('aria-pressed', AS.open ? 'true' : 'false'); btn.classList.toggle('pri', AS.open);
+  box.hidden = !AS.open;
+  if (!AS.open) { box.innerHTML = ''; return; }
+  const oldB = box.querySelector('.pbody'), tag = AS.key + '|' + AS.tab, keep = oldB && box.dataset.k === tag ? oldB.scrollTop : 0;
+  box.dataset.k = tag; box.innerHTML = '';
+  const a = ACT[AS.key];
+  const close = h('button', { class: 'btn sm', type: 'button', onclick: () => { AS.open = false; renderAct(); } }, 'Fermer');
+  box.append(h('div', { class: 'phead' }, h('b', null, 'Activité'), h('span', { class: 'sub' }, a.title), close));
+  box.append(h('div', { class: 'tabs', role: 'tablist' },
+    h('button', { type: 'button', role: 'tab', 'aria-selected': AS.tab === 'steps' ? 'true' : 'false', onclick: () => { AS.tab = 'steps'; renderAct(); } }, 'Consignes'),
+    h('button', { type: 'button', role: 'tab', 'aria-selected': AS.tab === 'qcm' ? 'true' : 'false', onclick: () => { AS.tab = 'qcm'; renderAct(); } }, 'Questions (' + a.qcm.length + ')')));
+  const body = h('div', { class: 'pbody' });
+  if (AS.tab === 'steps') {
+    body.append(h('p', { class: 'small' }, a.level + ' · environ ' + a.time), h('div', { class: 'goal' }, h('b', null, 'Objectif. '), h('span', { html: a.goal })));
+    body.append(h('ol', { class: 'steps' }, a.steps.map(s => h('li', { html: s }))));
+    if (a.defi) body.append(h('div', { class: 'defi' }, h('b', null, 'Défi'), h('p', { html: a.defi.q }), h('details', null, h('summary', null, 'Voir la réponse'), h('p', { html: a.defi.a }))));
+    if (a.course) body.append(h('p', null, h('button', { class: 'btn', type: 'button', onclick: () => openCourse(a.course) }, 'Voir le cours : ' + courseSection(a.course).t)));
+    body.append(h('p', null, h('button', { class: 'btn', type: 'button', onclick: ev => {
+      const b = ev.currentTarget;
+      if (!AS.arm) { b.textContent = 'Confirmer ? Les réglages seront effacés'; AS.arm = setTimeout(() => { b.textContent = 'Recommencer l’atelier'; AS.arm = null; }, 3500); return; }
+      clearTimeout(AS.arm); AS.arm = null; const w = wsById(UI.cur); if (w.reset) w.reset(); mountWs(); renderAct(); } }, 'Recommencer l’atelier')));
+    body.append(h('p', null, h('button', { class: 'btn pri', type: 'button', onclick: () => { AS.tab = 'qcm'; renderAct(); } }, 'Passer aux questions')));
+  } else body.append(qcmBlock(a.qcm, actState(), actSave, renderAct, false));
+  box.append(body); body.scrollTop = keep;
+}
+
+/* ---- vue Cours ---- */
+function courseSection(id) { return COURSE.find(s => s.id === id) || COURSE[0]; }
+function renderCourse() {
+  const box = $('#course'), btn = $('#bCourse');
+  btn.setAttribute('aria-pressed', CS.open ? 'true' : 'false'); btn.classList.toggle('pri', CS.open);
+  box.hidden = !CS.open; syncWork();
+  if (!CS.open) { box.innerHTML = ''; return; }
+  box.innerHTML = '';
+  const cur = courseSection(CS.id), idx = COURSE.indexOf(cur), go = id => { CS.id = id; renderCourse(); };
+  const nav = h('nav', { class: 'ctoc', 'aria-label': 'Sommaire du cours' }, COURSE.map((s, i) => h('button', { type: 'button', class: s.id === cur.id ? 'on' : '', 'aria-current': s.id === cur.id ? 'true' : 'false', onclick: () => go(s.id) }, (i + 1) + '. ' + s.t)));
+  const sel = h('select', { class: 'ctoc-sel', 'aria-label': 'Choisir une section', onchange: e => go(e.target.value) }, COURSE.map((s, i) => h('option', { value: s.id, selected: s.id === cur.id }, (i + 1) + '. ' + s.t)));
+  const art = h('article', { class: 'cbody' });
+  art.append(h('p', { class: 'ckick' }, 'Cours · section ' + (idx + 1) + ' sur ' + COURSE.length), h('h2', null, cur.t), h('div', { html: cur.h }));
+  art.append(h('div', { class: 'cpn' },
+    idx > 0 ? h('button', { class: 'btn', type: 'button', onclick: () => go(COURSE[idx - 1].id) }, '← ' + COURSE[idx - 1].t) : h('span'),
+    idx < COURSE.length - 1 ? h('button', { class: 'btn pri', type: 'button', onclick: () => go(COURSE[idx + 1].id) }, COURSE[idx + 1].t + ' →') : h('span')));
+  box.append(h('div', { class: 'ctop' }, h('b', null, PAGE.courseTitle), h('button', { class: 'btn pri sm', type: 'button', onclick: () => { CS.open = false; renderCourse(); } }, 'Retour à l’atelier')),
+    sel, h('div', { class: 'cwrap' }, nav, art));
+  if (cur.after) cur.after(art);
+}
+function openCourse(id) { if (QS.open) { QS.open = false; renderQuiz(); } if (id) CS.id = id; CS.open = true; renderCourse(); }
+
+/* ---- vue Quiz (QCM de synthèse de la page) ---- */
+function quizSave() { lsSet(PAGE.key + '-quiz', QS.st); }
+function renderQuiz() {
+  const box = $('#quiz'), btn = $('#bQuiz');
+  btn.setAttribute('aria-pressed', QS.open ? 'true' : 'false'); btn.classList.toggle('pri', QS.open);
+  box.hidden = !QS.open; syncWork();
+  if (!QS.open) { box.innerHTML = ''; return; }
+  const keep = box.querySelector('.qwrap') ? box.querySelector('.qwrap').scrollTop : 0;
+  box.innerHTML = '';
+  const body = h('div', { class: 'qbody' }, h('p', { class: 'ckick' }, 'Quiz de synthèse · ' + QUIZ.length + ' questions'), h('h2', null, PAGE.quizTitle || 'Quiz'),
+    PAGE.quizIntro ? h('p', { class: 'small', html: PAGE.quizIntro }) : null);
+  body.append(qcmBlock(QUIZ, QS.st, quizSave, renderQuiz, true));
+  const wrap = h('div', { class: 'qwrap' }, body);
+  box.append(h('div', { class: 'ctop' }, h('b', null, 'Quiz'), h('button', { class: 'btn pri sm', type: 'button', onclick: () => { QS.open = false; renderQuiz(); } }, 'Retour à l’atelier')), wrap);
+  wrap.scrollTop = keep;
+}
+function syncWork() {
+  const full = CS.open || QS.open;
+  $('#work').hidden = full; $('#modes').hidden = full;
+  if (!full) { const w = wsById(UI.cur); if (w.show) w.show(); }
+}
+
+/* ---- aide ---- */
+function closeDlg() { $('#dlg').hidden = true; $('#dlg').innerHTML = ''; }
+function openDlg(title, body) {
+  const d = $('#dlg'); d.innerHTML = ''; d.hidden = false;
+  d.append(h('div', { class: 'dlgbox', role: 'dialog', 'aria-label': title }, h('header', null, h('b', null, title), h('button', { class: 'btn sm', type: 'button', onclick: closeDlg }, 'Fermer')), h('div', { class: 'dbody' }, body)));
+  d.onclick = ev => { if (ev.target === d) closeDlg(); };
+}
+const HELP_COMMON = '<h3>Utilisation</h3><ul><li>Choisissez un atelier dans la barre sous le titre.</li>'
+  + '<li><b>Activité</b> : consignes guidées, un défi et quelques questions corrigées pour l’atelier en cours.</li>'
+  + '<li><b>Cours</b> : le cours complet, section par section.</li>'
+  + '<li><b>Quiz</b> : un QCM de synthèse sur toute la page, avec correction.</li>'
+  + '<li>Le bouton ☾ / ☀ bascule entre thème clair et thème sombre ; <b>← Catalogue</b> ramène à la liste de toutes les pages.</li></ul>'
+  + '<h3>Vos données</h3><p>Vos réponses et le thème choisi sont mémorisés dans ce navigateur uniquement.</p>';
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#dlg').hidden) closeDlg(); });
+$('#bAct').addEventListener('click', () => { closeViews(); AS.open = !AS.open; renderAct(); });
+$('#bCourse').addEventListener('click', () => { if (CS.open) { CS.open = false; renderCourse(); } else openCourse(); });
+$('#bQuiz').addEventListener('click', () => { if (CS.open) { CS.open = false; renderCourse(); } QS.open = !QS.open; renderQuiz(); });
+$('#bHelp').addEventListener('click', () => openDlg('Aide', h('div', { html: PAGE.help + HELP_COMMON })));
+$('#bTheme').addEventListener('click', () => themeSet(themeCur() === 'dark' ? 'light' : 'dark'));
+(function init() { themeSet(themeCur()); AS.open = !isSmall(); renderSeg(); mountWs(); renderAct(); renderCourse(); renderQuiz(); })();
+
+</script>
+</body>
+</html>
