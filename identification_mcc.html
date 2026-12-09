@@ -478,11 +478,12 @@ a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
     </div>
     <p class="note">Mesure simulée d'après le corrigé (<span class="m">τ = J<sub>e</sub>/f</span> = 0,16 s, <span class="m">f</span> = 3,6 × 10<sup>−6</sup> N·m·s), avec du bruit ajouté. Corrigé : <span class="m">J<sub>e</sub></span> = 3,6 × 10<sup>−6</sup> × 0,16 ≈ 5,76 × 10<sup>−7</sup> kg·m². C'est l'inertie du rotor et du réducteur ramenée à l'axe moteur.</p>
   </div>
-</div></section><section id="quiz" class="sim keep"><div class="wrap">
+</div></section><section id="simquiz" class="sim keep"><div class="wrap">
   <div class="sec-h"><span class="kicker">Pour vérifier</span><h2>Quiz en 8 questions</h2></div>
   <div class="qz" id="qz" aria-live="polite"></div>
 </div></section></div>
 <script>
+(function(){
 
 (function(){
 'use strict';
@@ -706,6 +707,7 @@ var raf=0;window.addEventListener('resize',function(){cancelAnimationFrame(raf);
 all();renderQ();
 })();
 
+})();
 </script>
 <script>
 
@@ -813,6 +815,8 @@ const UI = { cur: WORKSHOPS[0].id };
 const AS = { key: WORKSHOPS[0].id, tab: 'steps', open: false, st: lsGet(PAGE.key + '-act', {}), arm: null };
 const CS = { open: false, id: COURSE[0].id };
 const QS = { open: false, st: lsGet(PAGE.key + '-quiz', { a: {}, checked: false, shown: false }) };
+/* éléments persistants (.keep) : remis de côté dans #hold avant de vider un conteneur, jamais détruits */
+function stash(box) { box.querySelectorAll('.keep').forEach(k => $('#hold').append(k)); }
 function wsById(id) { return WORKSHOPS.find(w => w.id === id) || WORKSHOPS[0]; }
 function renderSeg() {
   const seg = $('#wsSeg'); seg.innerHTML = '';
@@ -821,7 +825,7 @@ function renderSeg() {
 function mountWs() {
   const w = wsById(UI.cur), root = $('#ws');
   $('#hint').textContent = w.hint;
-  root.querySelectorAll(':scope > .keep').forEach(k => $('#hold').append(k));   /* simulateurs persistants : mis de côté, jamais détruits */
+  stash(root);
   root.innerHTML = '';
   w.mount(root);
   const sc = $('#scroller'); if (sc) sc.scrollTop = 0;
@@ -897,13 +901,15 @@ function renderCourse() {
   const box = $('#course'), btn = $('#bCourse');
   btn.setAttribute('aria-pressed', CS.open ? 'true' : 'false'); btn.classList.toggle('pri', CS.open);
   box.hidden = !CS.open; syncWork();
+  stash(box);
   if (!CS.open) { box.innerHTML = ''; return; }
   box.innerHTML = '';
   const cur = courseSection(CS.id), idx = COURSE.indexOf(cur), go = id => { CS.id = id; renderCourse(); };
   const nav = h('nav', { class: 'ctoc', 'aria-label': 'Sommaire du cours' }, COURSE.map((s, i) => h('button', { type: 'button', class: s.id === cur.id ? 'on' : '', 'aria-current': s.id === cur.id ? 'true' : 'false', onclick: () => go(s.id) }, (i + 1) + '. ' + s.t)));
   const sel = h('select', { class: 'ctoc-sel', 'aria-label': 'Choisir une section', onchange: e => go(e.target.value) }, COURSE.map((s, i) => h('option', { value: s.id, selected: s.id === cur.id }, (i + 1) + '. ' + s.t)));
   const art = h('article', { class: 'cbody' });
-  art.append(h('p', { class: 'ckick' }, 'Cours · section ' + (idx + 1) + ' sur ' + COURSE.length), h('h2', null, cur.t), h('div', { html: cur.h }));
+  art.append(h('p', { class: 'ckick' }, 'Cours · section ' + (idx + 1) + ' sur ' + COURSE.length), h('h2', null, cur.t), h('div', { html: cur.h || '' }));
+  if (cur.keep) art.append($('#hold ' + cur.keep));   /* section interactive conservée telle quelle */
   art.append(h('div', { class: 'cpn' },
     idx > 0 ? h('button', { class: 'btn', type: 'button', onclick: () => go(COURSE[idx - 1].id) }, '← ' + COURSE[idx - 1].t) : h('span'),
     idx < COURSE.length - 1 ? h('button', { class: 'btn pri', type: 'button', onclick: () => go(COURSE[idx + 1].id) }, COURSE[idx + 1].t + ' →') : h('span')));
