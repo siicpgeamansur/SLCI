@@ -796,7 +796,7 @@ function frame(now){
     while(rem>1e-9){var h=Math.min(DT,rem);step(h);rem-=h;}
     prune();
   }
-  if(!document.querySelector('#ws .sim')){requestAnimationFrame(frame);return;}   /* simulateur masqué */
+  var _sim=document.querySelector('#ws .sim');if(!_sim||!_sim.offsetWidth){requestAnimationFrame(frame);return;}   /* simulateur masqué */
   var T=tok();
   drawDisk(T);drawChrono(T);drawStairs(T);info();
   requestAnimationFrame(frame);

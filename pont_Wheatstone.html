@@ -1,114 +1,293 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>Pont de Wheatstone</title>
-<meta name="claude:viewport-fit-sides" content="cover">
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Atelier Pont de Wheatstone — SLCI · CPGE</title>
+<meta name="description" content="Simulateur de capteur de force à jauge de contrainte et pont de Wheatstone : traction, flexion, facteur de jauge, quart de pont, cours et quiz corrigé.">
+<script>try{var t=localStorage.getItem('sii-theme');if(t==='dark'||(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
-/* Mise en page : colonne gauche = réglages + mesures (fixes à l'écran) ; colonne droite = les quatre étapes (pièce, jauge, pont, courbe) ; formules en bas.
-   Couleurs : résistances fixes bleues, jauge orange, mesure Um verte, force magenta. */
+
+/* Mise en page : barre d'outils en haut, onglets d'ateliers, zone de travail blanche, panneau Activité à droite (feuille basse sur téléphone), vue Cours avec sommaire. */
+*{box-sizing:border-box}
+[hidden]{display:none!important}
 :root{
+  --font-ui:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
+  --font-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  --bg:#ffffff;--bar:#eeeeee;--panel:#ffffff;--panel2:#f1f3f6;--field:#ffffff;--line:#b9bfc7;
+  --fg:#111111;--muted:#5a6068;--accent:#2e6da4;--accent-fg:#ffffff;--accent-soft:#dcebf8;--accent-ink:#1b4a76;--run:#2e8b3a;
+  --node-stroke:#33475b;
+  --ok:#1e7a2e;--warn:#9a5b00;--bad:#c0281f;--violet:#7b4fc2;
+  color-scheme:light;
+}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 var(--font-ui)}
+button,input,select,textarea{font:inherit;color:inherit}
+.inner{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+#app{height:100%;display:flex;flex-direction:column;min-height:0}
+.band{background:var(--bar);border-bottom:1px solid var(--line);flex:none}
+.row{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;padding-block:7px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:16px;letter-spacing:.01em}
+.brand small{font-weight:400;color:var(--muted);font-size:13px}
+.files{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.btn{font-weight:500;font-size:13px;padding:6px 11px;border:1px solid var(--line);background:var(--panel);border-radius:7px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.pri{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.btn.sm{padding:3px 8px;font-size:12px}
+:is(button,input,select,textarea,summary):focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;background:var(--panel);max-width:100%;overflow-x:auto}
+.seg button{border:0;background:transparent;padding:7px 14px;font-weight:500;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg)}
+.work{flex:1;min-height:0;display:flex;gap:10px;padding-block:10px}
+#stage{flex:1;min-width:0;position:relative;border:1px solid var(--line);border-radius:10px;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+#hint{flex:none;padding:6px 12px;font-size:12.5px;color:var(--muted);border-bottom:1px solid var(--line);background:var(--bar)}
+#scroller{flex:1;min-height:0;overflow:auto}
+.phead{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line);flex:none}
+.phead b{font-size:15px}
+.phead .sub{color:var(--muted);font-size:12.5px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tabs{display:flex;gap:2px;padding:6px 8px 0;border-bottom:1px solid var(--line);overflow-x:auto;flex:none}
+.tabs button{border:0;border-bottom:2px solid transparent;background:transparent;padding:6px 10px;font-weight:500;font-size:13px;cursor:pointer;white-space:nowrap;color:var(--muted)}
+.tabs button[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--accent)}
+.pbody{overflow:auto;padding:12px;flex:1;min-height:0}
+.fld{display:flex;flex-direction:column;gap:3px;margin-bottom:9px;font-size:12.5px;color:var(--muted)}
+input[type=text],input[type=number],textarea,select{width:100%;background:var(--field);border:1px solid var(--line);border-radius:6px;padding:5px 8px;color:var(--fg)}
+input[type=range]{width:100%;padding:0;accent-color:var(--accent)}
+.mono{font-family:var(--font-mono);font-size:12.5px}
+.small{font-size:12px;color:var(--muted);margin:0 0 9px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:13px;z-index:60;max-width:90vw}
+#dlg{position:fixed;inset:0;background:rgba(10,16,22,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.dlgbox{background:var(--panel);border:1px solid var(--line);border-radius:12px;width:min(640px,100%);max-height:88%;display:flex;flex-direction:column}
+.dlgbox header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.dlgbox header b{font-size:16px}
+.dlgbox .dbody{padding:14px 16px;overflow:auto}
+.dlgbox h3{margin:14px 0 4px;font-size:14px}.dlgbox p,.dlgbox li{margin:4px 0;font-size:13.5px}
+#act{flex:none;width:clamp(280px,24vw,340px);display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;background:var(--panel);min-height:0;max-height:100%}
+#act .pbody{font-size:13.5px}
+.goal{background:var(--accent-soft);color:var(--accent-ink);border-radius:8px;padding:8px 10px;margin:0 0 10px}
+.steps{margin:0 0 10px;padding-left:20px}.steps li{margin-bottom:9px}
+.defi{border:1px dashed var(--accent);border-radius:8px;padding:8px 10px;margin:0 0 12px}.defi p{margin:6px 0}
+.defi summary{cursor:pointer;font-weight:500;color:var(--accent-ink)}
+fieldset.q{border:1px solid var(--line);border-radius:8px;padding:8px 10px 6px;margin:0 0 10px;min-width:0}
+fieldset.q legend{font-weight:600;padding:0 4px;max-width:100%}
+.opt{display:flex;gap:8px;align-items:flex-start;padding:4px 6px;border-radius:6px;cursor:pointer}
+.opt input{margin-top:3px;width:auto;flex:none}
+.opt.good{background:rgba(30,122,46,.15)}.opt.bad{background:rgba(192,40,31,.15)}
+.why{font-size:12.5px;color:var(--muted);margin:6px 4px 2px}
+.score{font-weight:600;font-size:15px;margin:4px 0 8px}
+/* cours */
+#course{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--bg)}
+.ctop,.cwrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.ctop{flex:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding-block:8px;border-bottom:1px solid var(--line);background:var(--bar)}
+.cwrap{flex:1;min-height:0;display:flex;gap:28px;padding-block:14px}
+.ctoc{flex:none;width:250px;overflow:auto;display:flex;flex-direction:column;gap:1px}
+.ctoc button{display:block;width:100%;text-align:left;padding:6px 10px;border:0;border-left:3px solid transparent;background:transparent;cursor:pointer;font-size:13.5px}
+.ctoc button:hover{background:var(--panel2)}
+.ctoc button.on{border-left-color:var(--accent);background:var(--accent-soft);color:var(--accent-ink);font-weight:600}
+.ctoc-sel{display:none;margin:8px max(16px,env(safe-area-inset-left,0px)) 0;width:auto}
+.cbody{flex:1;min-width:0;overflow:auto;max-width:860px;padding-right:6px}
+.ckick{color:var(--muted);font-size:12.5px;margin:0}
+.cbody h2{font-size:26px;margin:2px 0 12px;text-wrap:balance}
+.cbody h3{font-size:16.5px;margin:22px 0 6px}
+.cbody p,.cbody li{font-size:14.5px;line-height:1.6}
+.cbody ul,.cbody ol{padding-left:22px}.cbody li{margin-bottom:4px}
+.cbody table{display:block;overflow-x:auto;max-width:100%}
+.ctable{border-collapse:collapse;font-size:13.5px;margin:8px 0 12px}
+.ctable th,.ctable td{border:1px solid var(--line);padding:5px 9px;text-align:left;vertical-align:top}
+.ctable th{background:var(--panel2);font-weight:600}
+.retain{background:var(--accent-soft);color:var(--accent-ink);border-radius:8px;padding:9px 12px;margin:16px 0 6px;font-size:14px}
+.formula{background:var(--panel2);border-left:3px solid var(--accent);padding:8px 12px;margin:8px 0;font-size:15px;overflow-x:auto}
+pre.code{font:12.5px/1.55 var(--font-mono);margin:8px 0;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;overflow-x:auto;white-space:pre}
+.gloss{display:grid;grid-template-columns:max-content 1fr;gap:5px 18px;font-size:14px}.gloss dt{font-weight:600}.gloss dd{margin:0}
+.cpn{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:24px 0 32px}
+/* ateliers */
+#ws{padding:16px max(16px,env(safe-area-inset-left,0px)) 30px;max-width:980px}
+#ws h2{font-size:24px;margin:0 0 8px;text-wrap:balance}
+#ws h3{font-size:16.5px;margin:24px 0 6px}
+#ws p,#ws li{font-size:14.5px;line-height:1.55}
+#ws .small{font-size:12.5px}
+.opts{display:flex;gap:10px 18px;flex-wrap:wrap;align-items:flex-end;margin:6px 0 10px}.opts .fld{margin:0}
+.opts input[type=range]{width:200px;max-width:100%}
+.opts input[type=text]{font-family:var(--font-mono);min-width:240px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:4px 11px;font-size:13px;cursor:pointer}
+.chip:hover{border-color:var(--accent)}.chip.on{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.gstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}
+.stat{border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--panel);display:flex;flex-direction:column;gap:2px;min-width:0}
+.stat span{font-size:12px;color:var(--muted)}.stat b{font-size:14px;font-family:var(--font-mono);overflow-wrap:anywhere}
+.verdict{border-radius:8px;padding:9px 12px;margin:10px 0;font-size:14px;background:var(--panel2);border:1px solid var(--line)}
+.verdict.yes{background:rgba(30,122,46,.15);border-color:var(--ok)}.verdict.no{background:rgba(192,40,31,.13);border-color:var(--bad)}.verdict.warn{background:rgba(154,91,0,.13);border-color:var(--warn)}
+.dwrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;margin:8px 0}
+.dt{border-collapse:collapse;width:100%;font-size:13.5px}
+.dt th,.dt td{padding:5px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.dt thead th{background:var(--panel2);font-weight:600}
+.dt td.m{font-family:var(--font-mono);font-size:12.5px}
+.dt tr:last-child td{border-bottom:0}
+@media (max-width:820px){
+  .ctoc{display:none}.ctoc-sel{display:block}.cwrap{padding-top:8px}.cbody{padding-right:0}.gloss{grid-template-columns:1fr}.gloss dd{margin-bottom:6px}
+  #act{position:fixed;left:0;right:0;bottom:0;width:auto;height:70%;max-height:none;border-radius:14px 14px 0 0;z-index:35;box-shadow:0 -8px 30px rgba(0,0,0,.28);padding-bottom:env(safe-area-inset-bottom,0px)}
+  .work{flex-direction:column;gap:8px}
+}
+@media (prefers-reduced-motion:no-preference){.btn{transition:border-color .12s,background .12s}}
+/* --- charte commune SII : thème sombre, lien catalogue, vue Quiz, tracés --- */
+[data-theme="dark"]{
+  --bg:#14181d;--bar:#1d232a;--panel:#1a2026;--panel2:#232a32;--field:#11161b;--line:#3a434d;
+  --fg:#e8ebee;--muted:#9aa4ae;--accent:#5b9bd5;--accent-fg:#0d1620;--accent-soft:#1f3347;--accent-ink:#a9cdf0;--run:#5fbf6a;
+  --node-stroke:#a9b6c4;
+  --ok:#5fbf6a;--warn:#e0a040;--bad:#ef6b61;--violet:#b08cf0;
+  color-scheme:dark;
+}
+.spacer{flex:1}
+a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
+.btn.icon{padding:5px 8px;line-height:0}
+.btn.icon svg{width:16px;height:16px}
+#quiz{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--bg)}
+.qwrap{flex:1;min-height:0;overflow:auto;padding:14px max(16px,env(safe-area-inset-left,0px)) 30px}
+.qbody{max-width:860px}
+.qbody h2{font-size:24px;margin:2px 0 6px}
+.qbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 14px}
+.qtag{font:500 11.5px var(--font-mono);color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:1px 6px;margin-left:6px;white-space:nowrap}
+.plot{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:8px;margin:8px 0}
+.plot canvas{display:block;width:100%;height:320px}
+.leg{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:2px 2px 6px}
+.leg i{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:middle;margin-right:5px}
+.leg i.dash{border-top-style:dashed}
+.leg i.dot{width:8px;height:8px;border:0;border-radius:50%;vertical-align:0}
+.twocol{display:grid;grid-template-columns:minmax(250px,320px) 1fr;gap:16px;align-items:start}
+.twocol>.panelbox{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel)}
+.panelbox h3{margin:2px 0 8px!important;font-size:14.5px!important}
+.chk{display:flex;gap:7px;align-items:flex-start;font-size:13px;margin:5px 0;cursor:pointer}
+.chk input{margin-top:3px}
+@media (max-width:820px){.twocol{grid-template-columns:1fr}.plot canvas{height:260px}.files .btn{padding:5px 8px}.brand small{display:block}}
+
+/* --- propre à cette page --- */
+.sim{
   --bg:#e8ecf0; --panel:#f6f8fa; --ink:#16202a; --muted:#5a6672; --line:#cbd3db; --grid:#dde3e9;
   --metal:#b9c3cd; --a:#1b66e0; --b:#e06a00; --k:#0b8a66; --f:#c2255c;
   --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
 }
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
+[data-theme="dark"] .sim{
     --bg:#11161c; --panel:#192027; --ink:#e6ebf0; --muted:#9aa7b4; --line:#2d3843; --grid:#26303a;
     --metal:#5b6978; --a:#6ea8ff; --b:#ffa04d; --k:#3ed3a3; --f:#ff6b9a;
     color-scheme:dark;
   }
-}
-:root[data-theme="dark"]{
+[data-theme="dark"] .sim{
   --bg:#11161c; --panel:#192027; --ink:#e6ebf0; --muted:#9aa7b4; --line:#2d3843; --grid:#26303a;
   --metal:#5b6978; --a:#6ea8ff; --b:#ffa04d; --k:#3ed3a3; --f:#ff6b9a;
   color-scheme:dark;
 }
-*{box-sizing:border-box}
-body{
+.sim *, .sim{box-sizing:border-box}
+.sim{
   background:var(--bg); color:var(--ink); font:15px/1.5 var(--sans);
   padding-block:20px 32px;
   padding-left:max(16px,env(safe-area-inset-left,0px));
   padding-right:max(16px,env(safe-area-inset-right,0px));
 }
-.wrap{max-width:1200px;margin:0 auto}
-.top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px 28px;flex-wrap:wrap}
-.top>div:first-child{min-width:0;flex:1 1 360px}
-header h1{font-size:1.7rem;line-height:1.15;margin:0 0 6px;font-weight:600;letter-spacing:-.01em;text-wrap:balance}
-header p{margin:0;color:var(--muted);max-width:68ch}
-.themes{width:250px;max-width:100%}
-.layout{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:16px;margin-top:18px;align-items:start}
-@media (max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}}
-.col{display:flex;flex-direction:column;gap:16px;min-width:0}
-@media (min-width:901px) and (min-height:800px){.sticky{position:sticky;top:12px}}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;min-width:0}
-h2{font-size:.76rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:0 0 4px;font-weight:600}
-.sub{margin:0 0 10px;font-size:.88rem;color:var(--muted);max-width:72ch}
-canvas{display:block;width:100%}
-#piece,#zoom{height:410px}
-.bridge{height:330px}
-#graph{height:260px}
-.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px 16px}
-.cell{min-width:0}
-.cap{font-size:.86rem;margin:0 0 4px}
-.cap b{font-weight:600}
-
-.ctl{display:grid;gap:6px}
-.ctl+.ctl{margin-top:14px}
-.ctl-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.ctl-head .t{font-weight:500}
-output{font-family:var(--mono);font-weight:600;font-variant-numeric:tabular-nums}
-input[type=range]{width:100%;margin:0;height:28px;accent-color:var(--ink)}
-.hint{font-size:.8rem;color:var(--muted);font-family:var(--mono)}
-.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--line);border-radius:8px;overflow:hidden;position:relative}
-.seg input{position:absolute;opacity:0;pointer-events:none}
-.seg label{padding:8px 10px;text-align:center;cursor:pointer;font-size:.9rem;background:var(--panel);border-left:1px solid var(--line)}
-.seg label:first-of-type{border-left:0}
-.seg input:checked+label{background:var(--ink);color:var(--panel)}
-.seg input:focus-visible+label{outline:2px solid var(--a);outline-offset:-3px}
-.btns{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
-button{font:inherit;padding:8px 14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;cursor:pointer}
-button:hover{border-color:var(--muted)}
-button:focus-visible{outline:2px solid var(--a);outline-offset:2px}
-button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
-
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:12px}
-.tile{border-left:3px solid var(--line);padding:2px 0 2px 10px;min-width:0}
-.tile.tf{border-color:var(--f)} .tile.tm{border-color:var(--muted)} .tile.tb{border-color:var(--b)} .tile.tk{border-color:var(--k)}
-.tile .l{font-size:.74rem;color:var(--muted)}
-.tile .v{font-family:var(--mono);font-size:1.05rem;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-
-.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 0 0;font-size:.82rem;color:var(--muted)}
-.legend span{display:inline-flex;align-items:center;gap:6px}
-.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
-.dot.a{background:var(--a)} .dot.b{background:var(--b)} .dot.k{background:var(--k)} .dot.f{background:var(--f)}
-.note{margin:8px 0 0;font-size:.86rem;color:var(--muted);max-width:75ch}
-.note.big{color:var(--ink)}
-
-.formulas{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px 22px;margin-top:6px}
-.f{border-top:1px solid var(--line);padding-top:10px;min-width:0}
-.f h3{margin:0 0 6px;font-size:.88rem;font-weight:600}
-.math{font-family:Georgia,"Times New Roman",serif;font-size:1.2rem;font-style:italic;overflow-x:auto;padding-bottom:2px}
-.math .u{font-style:normal}
-.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .2em;line-height:1.15}
-.frac>span:first-child{border-bottom:1px solid currentColor;padding:0 .25em}
-.num{margin-top:4px;font-family:var(--mono);font-size:.82rem;color:var(--muted);overflow-wrap:anywhere}
-.f p{margin:4px 0 0;font-size:.82rem;color:var(--muted)}
+.sim .wrap{max-width:1200px;margin:0 auto}
+.sim .top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px 28px;flex-wrap:wrap}
+.sim .top>div:first-child{min-width:0;flex:1 1 360px}
+.sim header h1{font-size:1.7rem;line-height:1.15;margin:0 0 6px;font-weight:600;letter-spacing:-.01em;text-wrap:balance}
+.sim header p{margin:0;color:var(--muted);max-width:68ch}
+.sim .themes{width:250px;max-width:100%}
+.sim .layout{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:16px;margin-top:18px;align-items:start}
+@media (max-width:900px){.sim .layout{grid-template-columns:minmax(0,1fr)}}
+.sim .col{display:flex;flex-direction:column;gap:16px;min-width:0}
+@media (min-width:901px) and (min-height:800px){.sim .sticky{position:sticky;top:12px}}
+.sim .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;min-width:0}
+.sim h2{font-size:.76rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:0 0 4px;font-weight:600}
+.sim .sub{margin:0 0 10px;font-size:.88rem;color:var(--muted);max-width:72ch}
+.sim canvas{display:block;width:100%}
+.sim #piece, .sim #zoom{height:410px}
+.sim .bridge{height:330px}
+.sim #graph{height:260px}
+.sim .pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px 16px}
+.sim .cell{min-width:0}
+.sim .cap{font-size:.86rem;margin:0 0 4px}
+.sim .cap b{font-weight:600}
+.sim .ctl{display:grid;gap:6px}
+.sim .ctl+.ctl{margin-top:14px}
+.sim .ctl-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.sim .ctl-head .t{font-weight:500}
+.sim output{font-family:var(--mono);font-weight:600;font-variant-numeric:tabular-nums}
+.sim input[type=range]{width:100%;margin:0;height:28px;accent-color:var(--ink)}
+.sim .hint{font-size:.8rem;color:var(--muted);font-family:var(--mono)}
+.sim .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--line);border-radius:8px;overflow:hidden;position:relative}
+.sim .seg input{position:absolute;opacity:0;pointer-events:none}
+.sim .seg label{padding:8px 10px;text-align:center;cursor:pointer;font-size:.9rem;background:var(--panel);border-left:1px solid var(--line)}
+.sim .seg label:first-of-type{border-left:0}
+.sim .seg input:checked+label{background:var(--ink);color:var(--panel)}
+.sim .seg input:focus-visible+label{outline:2px solid var(--a);outline-offset:-3px}
+.sim .btns{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.sim button{font:inherit;padding:8px 14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;cursor:pointer}
+.sim button:hover{border-color:var(--muted)}
+.sim button:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+.sim button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.sim .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:12px}
+.sim .tile{border-left:3px solid var(--line);padding:2px 0 2px 10px;min-width:0}
+.sim .tile.tf{border-color:var(--f)}
+.sim .tile.tm{border-color:var(--muted)}
+.sim .tile.tb{border-color:var(--b)}
+.sim .tile.tk{border-color:var(--k)}
+.sim .tile .l{font-size:.74rem;color:var(--muted)}
+.sim .tile .v{font-family:var(--mono);font-size:1.05rem;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.sim .legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 0 0;font-size:.82rem;color:var(--muted)}
+.sim .legend span{display:inline-flex;align-items:center;gap:6px}
+.sim .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.sim .dot.a{background:var(--a)}
+.sim .dot.b{background:var(--b)}
+.sim .dot.k{background:var(--k)}
+.sim .dot.f{background:var(--f)}
+.sim .note{margin:8px 0 0;font-size:.86rem;color:var(--muted);max-width:75ch}
+.sim .note.big{color:var(--ink)}
+.sim .formulas{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px 22px;margin-top:6px}
+.sim .f{border-top:1px solid var(--line);padding-top:10px;min-width:0}
+.sim .f h3{margin:0 0 6px;font-size:.88rem;font-weight:600}
+.sim .math{font-family:Georgia,"Times New Roman",serif;font-size:1.2rem;font-style:italic;overflow-x:auto;padding-bottom:2px}
+.sim .math .u{font-style:normal}
+.sim .frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .2em;line-height:1.15}
+.sim .frac>span:first-child{border-bottom:1px solid currentColor;padding:0 .25em}
+.sim .num{margin-top:4px;font-family:var(--mono);font-size:.82rem;color:var(--muted);overflow-wrap:anywhere}
+.sim .f p{margin:4px 0 0;font-size:.82rem;color:var(--muted)}
+/* simulateur d'origine, encapsulé dans .sim */
+#ws.simws{max-width:none}
+.sim{background:transparent!important;padding:0!important;font-size:14.5px;--acc:var(--accent)}
+#ws .sim h2{font-size:12px;letter-spacing:.09em;margin:0 0 4px;text-transform:uppercase}
+#ws .sim h3{font-size:14px;margin:0 0 6px}
+#ws .sim p,#ws .sim li{font-size:inherit;line-height:1.5}
+.sim .layout{margin-top:10px}
 </style>
-
-<div class="wrap">
-  <header class="top">
-    <div>
-      <h1>Pont de Wheatstone</h1>
-      <p>Comment mesurer une force avec une jauge de contrainte ? La force déforme une pièce, la jauge collée dessus change de résistance, et un pont de Wheatstone transforme cette toute petite variation en une tension mesurable, proportionnelle à la force F.</p>
+</head>
+<body>
+<div id="app">
+  <header class="band"><div class="inner row">
+    <div class="brand"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M13 3L23 13L13 23L3 13Z" fill="none" stroke="var(--accent)" stroke-width="2"/><path d="M8 8l-2 2 3 1-2 2 3 1" fill="none" stroke="var(--ok)" stroke-width="1.5"/><line x1="3" y1="13" x2="23" y2="13" stroke="var(--muted)" stroke-dasharray="2 2"/></svg><span>Atelier Pont de Wheatstone <small>SLCI · CPGE</small></span></div>
+    <span class="spacer"></span>
+    <div class="files">
+      <a class="btn" href="https://siicpgeamansur.github.io/" title="Toutes les pages du site">← Catalogue</a>
+      <button class="btn" id="bAct" type="button" aria-pressed="false">Activité</button>
+      <button class="btn" id="bCourse" type="button" aria-pressed="false">Cours</button>
+      <button class="btn" id="bQuiz" type="button" aria-pressed="false">Quiz</button>
+      <button class="btn" id="bHelp" type="button">Aide</button>
+      <button class="btn icon" id="bTheme" type="button" aria-pressed="false" aria-label="Thème sombre"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
     </div>
-    <div class="seg themes" role="radiogroup" aria-label="Thème d'affichage">
-      <input type="radio" name="theme" id="thAuto" value="auto" checked><label for="thAuto">Auto</label>
-      <input type="radio" name="theme" id="thLight" value="light"><label for="thLight">☀ Clair</label>
-      <input type="radio" name="theme" id="thDark" value="dark"><label for="thDark">☾ Sombre</label>
-    </div>
-  </header>
+  </div></header>
+  <div class="band" id="modes"><div class="inner row"><div class="seg" id="wsSeg" role="tablist" aria-label="Ateliers"></div></div></div>
+  <main class="inner work" id="work">
+    <section id="stage"><div id="hint"></div><div id="scroller"><div id="ws"></div></div></section>
+    <aside id="act" hidden aria-label="Activité"></aside>
+  </main>
+  <section id="course" hidden aria-label="Cours"></section>
+  <section id="quiz" hidden aria-label="Quiz"></section>
+</div>
+<div id="dlg" hidden></div>
+<div id="toast" hidden></div>
+<div id="hold" hidden><div class="wrap sim keep">
+  
 
   <div class="layout">
     <div class="col sticky">
@@ -286,9 +465,9 @@ button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
       </div>
     </div>
   </section>
-</div>
-
+</div></div>
 <script>
+
 (function(){
 'use strict';
 var $=function(id){return document.getElementById(id);};
@@ -322,7 +501,7 @@ function vals(F){
 }
 
 function tok(){
-  var cs=getComputedStyle(document.documentElement);
+  var cs=getComputedStyle(document.querySelector('.sim')||document.documentElement);
   var g=function(n){return cs.getPropertyValue(n).trim();};
   return {panel:g('--panel'),ink:g('--ink'),muted:g('--muted'),line:g('--line'),grid:g('--grid'),metal:g('--metal'),
     a:g('--a'),b:g('--b'),k:g('--k'),f:g('--f'),mono:g('--mono'),sans:g('--sans')};
@@ -673,22 +852,7 @@ function syncCtl(){
   if(Number(fe.value)!==S.F)fe.value=S.F;
 }
 
-function applyTheme(v){
-  var r=document.documentElement;
-  if(v==='light'||v==='dark')r.setAttribute('data-theme',v);else r.removeAttribute('data-theme');
-  try{localStorage.setItem('codeur-theme',v);}catch(e){}
-}
-(function initTheme(){
-  var saved=null,cur=document.documentElement.getAttribute('data-theme');
-  try{saved=localStorage.getItem('codeur-theme');}catch(e){}
-  var v=saved||cur||'auto';
-  if(v!=='light'&&v!=='dark')v='auto';
-  $(v==='light'?'thLight':v==='dark'?'thDark':'thAuto').checked=true;
-  if(saved)applyTheme(v);
-})();
-['thAuto','thLight','thDark'].forEach(function(id){
-  $(id).addEventListener('change',function(e){applyTheme(e.target.value);});
-});
+
 
 function stopSweep(){S.sweep=false;$('sweep').setAttribute('aria-pressed','false');}
 $('F').addEventListener('input',function(e){S.F=+e.target.value;stopSweep();});
@@ -727,6 +891,7 @@ function frame(now){
     S.ph=(S.ph+dt/8)%1;
     S.F=Math.round(FMAX*Math.sin(2*PI*S.ph)/10)*10;
   }
+  var _sim=document.querySelector('#ws .sim');if(!_sim||!_sim.offsetWidth){requestAnimationFrame(frame);return;}   /* simulateur masqué */
   var T=tok(),v=vals(S.F);
   syncCtl();
   drawPiece(T,v);drawZoom(T,v);
@@ -736,6 +901,248 @@ function frame(now){
 }
 requestAnimationFrame(frame);
 })();
-</script>
 
-</body></html>
+</script>
+<script>
+
+const PAGE = {
+  key: 'atelier-pont-wheatstone-v1',
+  courseTitle: 'Cours : jauge de contrainte et pont de Wheatstone',
+  quizTitle: 'Jauge de contrainte et pont de Wheatstone',
+  quizIntro: 'Six questions sur la chaîne force → déformation → résistance → tension.',
+  help: '<p>Simulateur d’un capteur de force à jauge de contrainte (SLCI, capteurs) : déformation d’une pièce en traction ou en flexion, variation de résistance de la jauge, mesure par un pont de Wheatstone en quart de pont.</p>'
+};
+const ACT = { pont: {
+  title: 'Pont de Wheatstone', level: 'Niveau 2 · Analyser', time: '35 min', course: 'pont',
+  goal: 'Suivre la chaîne de mesure d’une force et justifier l’usage d’un pont de Wheatstone.',
+  steps: [
+    'En traction, réglez F = 1 000 N. Relevez σ, ε et ΔR/R. Vérifiez ΔR/R = K·ε.',
+    'Comparez ΔR à R : pourquoi un ohmmètre ne suffit-il pas à mesurer ΔR ?',
+    'Placez F = 0 : quelle est la tension Um ? Expliquez avec les deux ponts diviseurs du schéma.',
+    'Changez la résistance R de la jauge (120, 350, 1 000 Ω). Um change-t-elle ? Pourquoi ?',
+    'Passez en flexion et inversez le sens de F : que devient le signe de Um ? Comparez avec la compression.'
+  ],
+  defi: { q: 'Une jauge (K = 2) subit ε = 500 µm/m. Le pont, en quart de pont, est alimenté sous U = 5 V. Quelle tension Um mesure-t-on ?',
+    a: 'ΔR/R = K·ε = 2 × 500·10<sup>−6</sup> = 10<sup>−3</sup>. Um ≈ U·ΔR/(4R) = 5 × 10<sup>−3</sup> / 4 = <b>1,25 mV</b>. La tension est faible : il faut l’amplifier avant le CAN.' },
+  qcm: [
+    { q: 'Le facteur de jauge K relie :', o: ['ΔR/R à la déformation ε', 'la force à la contrainte', 'Um à U', 'R à la longueur du fil'], a: 0, w: 'Par définition ΔR/R = K·ε, avec K ≈ 2 pour une jauge métallique.' },
+    { q: 'À F = 0, le pont est équilibré car :', o: ['U = 0', 'les deux points de mesure sont au même potentiel U/2', 'la jauge est déconnectée', 'le courant est nul'], a: 1, w: 'Chaque branche est un pont diviseur de deux résistances égales : V<sub>B</sub> = V<sub>D</sub> = U/2, donc Um = 0.' },
+    { q: 'En quart de pont, pour ΔR ≪ R :', o: ['Um ≈ U·ΔR/R', 'Um ≈ U·ΔR/(2R)', 'Um ≈ U·ΔR/(4R)', 'Um ≈ U'], a: 2, w: 'Le développement limité de la tension de déséquilibre donne Um ≈ U·ΔR/(4R) = U·K·ε/4.' }
+  ] } };
+const COURSE = [
+  { id: 'chaine', t: 'La chaîne de mesure d’une force', h: '<p>Un capteur de force à jauges transforme une force en tension par quatre étapes :</p>'
+    + '<ol><li>la force F déforme une pièce élastique (corps d’épreuve) : contrainte σ, déformation ε ;</li><li>la jauge collée sur la pièce s’allonge ou se raccourcit avec elle : sa résistance varie de ΔR ;</li><li>un pont de Wheatstone transforme ΔR en une tension Um ;</li><li>un amplificateur et un CAN rendent Um exploitable par le calculateur.</li></ol>'
+    + '<div class="retain">Chaque étape est linéaire tant que la pièce reste élastique : Um est proportionnelle à F.</div>' },
+  { id: 'deformation', t: 'Déformation de la pièce', h: '<p>En traction-compression, pour une section utile S<sub>p</sub> :</p><div class="formula">σ = F / S<sub>p</sub> &nbsp;&nbsp;&nbsp; ε = σ / E (loi de Hooke)</div>'
+    + '<p>En flexion d’une poutre encastrée de largeur b et d’épaisseur h, la contrainte au niveau de la jauge, à la distance a de la force, vaut σ = 6·F·a/(b·h²). Une face s’allonge, la face opposée se raccourcit.</p>'
+    + '<p>Ordres de grandeur : E ≈ 200 GPa pour l’acier ; les déformations mesurées sont de quelques centaines de µm/m (micro-déformations, µε).</p>' },
+  { id: 'jauge', t: 'La jauge de contrainte', h: '<p>Une jauge est un fil (ou une piste) résistif replié en serpentin sur un support isolant. Sa résistance vaut R = ρ·L/S. Étirée, sa longueur L augmente et sa section S diminue : R augmente.</p>'
+    + '<div class="formula">ΔR / R = K · ε</div>'
+    + '<p>K est le <b>facteur de jauge</b> (K ≈ 2 pour le constantan). Avec ε = 500 µε, ΔR/R = 10<sup>−3</sup> : sur une jauge de 350 Ω, ΔR = 0,35 Ω, trop peu pour un ohmmètre ordinaire.</p>' },
+  { id: 'pont', t: 'Le pont de Wheatstone', h: '<p>Quatre résistances forment un carré alimenté sous U entre deux coins opposés ; on mesure Um entre les deux autres coins. Chaque branche est un pont diviseur.</p>'
+    + '<p>À l’équilibre (quatre résistances égales), les deux points de mesure sont au potentiel U/2 et Um = 0. Si la jauge (dans un bras) devient R + ΔR, le pont se déséquilibre :</p>'
+    + '<div class="formula">Um = U · ( (R + ΔR)/(2R + ΔR) − 1/2 ) ≈ U · ΔR / (4R) = U · K · ε / 4</div>'
+    + '<p>La mesure est <b>différentielle</b> : seule la variation ΔR produit une tension, ce qui rend visible une variation relative de 10<sup>−3</sup>. Um ne dépend que de ΔR/R : changer la valeur nominale R ne change pas Um.</p>' },
+  { id: 'montages', t: 'Quart, demi et pont complet', h: '<table class="ctable"><thead><tr><th>Montage</th><th>Jauges actives</th><th>Tension Um</th></tr></thead><tbody>'
+    + '<tr><td>Quart de pont</td><td>1</td><td>U·K·ε/4</td></tr><tr><td>Demi-pont (jauges en traction et en compression)</td><td>2</td><td>U·K·ε/2</td></tr><tr><td>Pont complet</td><td>4</td><td>U·K·ε</td></tr></tbody></table>'
+    + '<p>Avec plusieurs jauges actives, la sensibilité augmente et les effets de la température (qui agissent de la même façon sur toutes les jauges) se compensent. La tension reste de l’ordre du millivolt : un <b>amplificateur d’instrumentation</b> est indispensable avant le CAN.</p>' }
+];
+const QUIZ = [
+  { c: 'Jauge', q: 'Une jauge de K = 2 subit ε = 1 000 µm/m. ΔR/R vaut :', o: ['0,1 %', '0,2 %', '2 %', '20 %'], a: 1, w: 'ΔR/R = K·ε = 2 × 10<sup>−3</sup> = 0,2 %.' },
+  { c: 'Pont', q: 'Quart de pont, U = 10 V, ΔR/R = 2·10<sup>−3</sup>. Um vaut environ :', o: ['0,5 mV', '5 mV', '20 mV', '50 mV'], a: 1, w: 'Um ≈ U·ΔR/(4R) = 10 × 2·10<sup>−3</sup> / 4 = 5 mV.' },
+  { c: 'Pont', q: 'On remplace la jauge de 120 Ω par une jauge de 350 Ω de même facteur K. À même force, Um :', o: ['est multipliée par 350/120', 'est inchangée', 'est divisée par 350/120', 's’annule'], a: 1, w: 'Um ≈ U·K·ε/4 ne dépend que de ΔR/R, pas de la valeur nominale de R.' },
+  { c: 'Déformation', q: 'En compression, la tension Um :', o: ['est nulle', 'garde le même signe qu’en traction', 'change de signe', 'double'], a: 2, w: 'La jauge raccourcit, ΔR < 0, donc Um change de signe.' },
+  { c: 'Chaîne', q: 'Pourquoi faut-il amplifier Um avant le CAN ?', o: ['Um est trop grande', 'Um est de l’ordre du millivolt, petite devant le quantum utile', 'Le CAN ne lit que des courants', 'Pour inverser le signe'], a: 1, w: 'Avec quelques mV de pleine échelle, un CAN 0-5 V n’utiliserait qu’une infime partie de ses niveaux.' },
+  { c: 'Montages', q: 'En pont complet avec quatre jauges actives, la sensibilité est, par rapport au quart de pont :', o: ['identique', '2 fois plus grande', '4 fois plus grande', '4 fois plus petite'], a: 2, w: 'Um = U·K·ε au lieu de U·K·ε/4.' }
+];
+const WORKSHOPS = [{ id: 'pont', title: 'Jauge et pont de Wheatstone', hint: 'Appliquer une force : déformation de la pièce, variation de résistance de la jauge et tension de déséquilibre du pont.',
+  mount: root => { root.classList.add('simws'); root.append(h('h2', null, 'Pont de Wheatstone'), h('p', { html: 'Comment mesurer une force avec une jauge de contrainte ? La force déforme une pièce, la jauge collée dessus change de résistance, et un pont de Wheatstone transforme cette toute petite variation en une tension mesurable, proportionnelle à la force F.' }), $('#hold .sim')); } }];
+
+/* ===================== CHARTE COMMUNE SII — moteur des pages =====================
+   La page définit PAGE, WORKSHOPS, ACT, COURSE et QUIZ ; ce moteur gère le bandeau
+   (Catalogue, Activité, Cours, Quiz, Aide, thème), les ateliers, le panneau Activité,
+   la vue Cours et la vue Quiz. */
+const $ = s => document.querySelector(s);
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  if (attrs) for (const k in attrs) {
+    const v = attrs[k];
+    if (v == null || v === false) continue;
+    if (k === 'html') e.innerHTML = v;
+    else if (k.startsWith('on') && typeof v === 'function') e.addEventListener(k.slice(2), v);
+    else if (k === 'class') e.className = v;
+    else if (v === true) e.setAttribute(k, '');
+    else e.setAttribute(k, v);
+  }
+  kids.flat(Infinity).forEach(c => { if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(String(c))); });
+  return e;
+}
+function isSmall() { try { return window.matchMedia('(max-width:820px)').matches; } catch (e) { return false; } }
+function lsGet(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* stockage indisponible */ } }
+function cssVar(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.tm); toast.tm = setTimeout(() => { t.hidden = true; }, 2200); }
+
+/* ---- thème clair / sombre (choix mémorisé pour tout le site) ---- */
+const THEME_KEY = 'sii-theme';
+function themeCur() { return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'; }
+function themeSet(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  try { localStorage.setItem(THEME_KEY, t); } catch (e) { /* stockage indisponible */ }
+  const b = $('#bTheme');
+  if (b) { b.setAttribute('aria-pressed', t === 'dark' ? 'true' : 'false'); b.title = t === 'dark' ? 'Passer en thème clair' : 'Passer en thème sombre'; }
+  window.dispatchEvent(new Event('themechange'));
+}
+
+/* ---- ateliers ---- */
+const UI = { cur: WORKSHOPS[0].id };
+const AS = { key: WORKSHOPS[0].id, tab: 'steps', open: false, st: lsGet(PAGE.key + '-act', {}), arm: null };
+const CS = { open: false, id: COURSE[0].id };
+const QS = { open: false, st: lsGet(PAGE.key + '-quiz', { a: {}, checked: false, shown: false }) };
+function wsById(id) { return WORKSHOPS.find(w => w.id === id) || WORKSHOPS[0]; }
+function renderSeg() {
+  const seg = $('#wsSeg'); seg.innerHTML = '';
+  WORKSHOPS.forEach((w, i) => seg.append(h('button', { type: 'button', role: 'tab', 'aria-pressed': w.id === UI.cur ? 'true' : 'false', 'aria-selected': w.id === UI.cur ? 'true' : 'false', onclick: () => gotoWs(w.id) }, (i + 1) + '. ' + w.title)));
+}
+function mountWs() {
+  const w = wsById(UI.cur), root = $('#ws');
+  $('#hint').textContent = w.hint;
+  root.querySelectorAll(':scope > .keep').forEach(k => $('#hold').append(k));   /* simulateurs persistants : mis de côté, jamais détruits */
+  root.innerHTML = '';
+  w.mount(root);
+  const sc = $('#scroller'); if (sc) sc.scrollTop = 0;
+}
+function gotoWs(id) {
+  const old = wsById(UI.cur); if (old.leave) old.leave();
+  closeViews();
+  UI.cur = id; AS.key = id; AS.tab = 'steps';
+  renderSeg(); mountWs(); renderAct();
+}
+/* une seule vue plein écran à la fois : Cours ou Quiz */
+function closeViews() { if (CS.open) { CS.open = false; renderCourse(); } if (QS.open) { QS.open = false; renderQuiz(); } }
+
+/* ---- QCM partagé (Activité et Quiz) ---- */
+function qcmBlock(list, s, save, rerender, tags) {
+  const frag = h('div'), show = s.checked || s.shown, n = list.length;
+  list.forEach((q, i) => {
+    const fs = h('fieldset', { class: 'q' }, h('legend', null, (i + 1) + '. ', h('span', { html: q.q }), tags && q.c ? h('span', { class: 'qtag' }, q.c) : null));
+    q.o.forEach((o, j) => {
+      const good = show && j === q.a, bad = s.checked && !s.shown && s.a[i] === j && j !== q.a;
+      const inp = h('input', { type: 'radio', name: (tags ? 'qz' : 'qa') + i, checked: show && s.shown ? j === q.a : s.a[i] === j, disabled: show });
+      inp.addEventListener('change', () => { s.a[i] = j; save(); rerender(); });
+      fs.append(h('label', { class: 'opt' + (good ? ' good' : '') + (bad ? ' bad' : '') }, inp, h('span', { html: o + (good ? '  ✓' : '') + (bad ? '  ✗' : '') })));
+    });
+    if (show) { const miss = s.a[i] == null && !s.shown; fs.append(h('p', { class: 'why', html: (miss ? 'Sans réponse. ' : '') + q.w })); }
+    frag.append(fs);
+  });
+  const done = Object.keys(s.a).length, score = list.filter((q, i) => s.a[i] === q.a).length;
+  frag.append(h('p', { class: 'small' }, s.shown ? 'Réponses affichées.' : s.checked ? '' : done + ' réponse(s) sur ' + n + '.'));
+  if (s.checked && !s.shown) frag.append(h('p', { class: 'score' }, 'Score : ' + score + ' / ' + n));
+  const row = h('div', { class: 'files' });
+  if (!show) row.append(h('button', { class: 'btn pri', type: 'button', onclick: () => { s.checked = true; save(); rerender(); } }, 'Corriger'));
+  row.append(h('button', { class: 'btn', type: 'button', onclick: () => { s.shown = true; save(); rerender(); } }, 'Afficher les réponses'));
+  if (show) row.append(h('button', { class: 'btn', type: 'button', onclick: () => { s.a = {}; s.checked = false; s.shown = false; save(); rerender(); } }, 'Recommencer'));
+  frag.append(row);
+  return frag;
+}
+
+/* ---- panneau Activité ---- */
+function actSave() { lsSet(PAGE.key + '-act', AS.st); }
+function actState() { return AS.st[AS.key] || (AS.st[AS.key] = { a: {}, checked: false, shown: false }); }
+function renderAct() {
+  const box = $('#act'), btn = $('#bAct');
+  btn.setAttribute('aria-pressed', AS.open ? 'true' : 'false'); btn.classList.toggle('pri', AS.open);
+  box.hidden = !AS.open;
+  if (!AS.open) { box.innerHTML = ''; return; }
+  const oldB = box.querySelector('.pbody'), tag = AS.key + '|' + AS.tab, keep = oldB && box.dataset.k === tag ? oldB.scrollTop : 0;
+  box.dataset.k = tag; box.innerHTML = '';
+  const a = ACT[AS.key];
+  const close = h('button', { class: 'btn sm', type: 'button', onclick: () => { AS.open = false; renderAct(); } }, 'Fermer');
+  box.append(h('div', { class: 'phead' }, h('b', null, 'Activité'), h('span', { class: 'sub' }, a.title), close));
+  box.append(h('div', { class: 'tabs', role: 'tablist' },
+    h('button', { type: 'button', role: 'tab', 'aria-selected': AS.tab === 'steps' ? 'true' : 'false', onclick: () => { AS.tab = 'steps'; renderAct(); } }, 'Consignes'),
+    h('button', { type: 'button', role: 'tab', 'aria-selected': AS.tab === 'qcm' ? 'true' : 'false', onclick: () => { AS.tab = 'qcm'; renderAct(); } }, 'Questions (' + a.qcm.length + ')')));
+  const body = h('div', { class: 'pbody' });
+  if (AS.tab === 'steps') {
+    body.append(h('p', { class: 'small' }, a.level + ' · environ ' + a.time), h('div', { class: 'goal' }, h('b', null, 'Objectif. '), h('span', { html: a.goal })));
+    body.append(h('ol', { class: 'steps' }, a.steps.map(s => h('li', { html: s }))));
+    if (a.defi) body.append(h('div', { class: 'defi' }, h('b', null, 'Défi'), h('p', { html: a.defi.q }), h('details', null, h('summary', null, 'Voir la réponse'), h('p', { html: a.defi.a }))));
+    if (a.course) body.append(h('p', null, h('button', { class: 'btn', type: 'button', onclick: () => openCourse(a.course) }, 'Voir le cours : ' + courseSection(a.course).t)));
+    body.append(h('p', null, h('button', { class: 'btn', type: 'button', onclick: ev => {
+      const b = ev.currentTarget;
+      if (!AS.arm) { b.textContent = 'Confirmer ? Les réglages seront effacés'; AS.arm = setTimeout(() => { b.textContent = 'Recommencer l’atelier'; AS.arm = null; }, 3500); return; }
+      clearTimeout(AS.arm); AS.arm = null; const w = wsById(UI.cur); if (w.reset) w.reset(); mountWs(); renderAct(); } }, 'Recommencer l’atelier')));
+    body.append(h('p', null, h('button', { class: 'btn pri', type: 'button', onclick: () => { AS.tab = 'qcm'; renderAct(); } }, 'Passer aux questions')));
+  } else body.append(qcmBlock(a.qcm, actState(), actSave, renderAct, false));
+  box.append(body); body.scrollTop = keep;
+}
+
+/* ---- vue Cours ---- */
+function courseSection(id) { return COURSE.find(s => s.id === id) || COURSE[0]; }
+function renderCourse() {
+  const box = $('#course'), btn = $('#bCourse');
+  btn.setAttribute('aria-pressed', CS.open ? 'true' : 'false'); btn.classList.toggle('pri', CS.open);
+  box.hidden = !CS.open; syncWork();
+  if (!CS.open) { box.innerHTML = ''; return; }
+  box.innerHTML = '';
+  const cur = courseSection(CS.id), idx = COURSE.indexOf(cur), go = id => { CS.id = id; renderCourse(); };
+  const nav = h('nav', { class: 'ctoc', 'aria-label': 'Sommaire du cours' }, COURSE.map((s, i) => h('button', { type: 'button', class: s.id === cur.id ? 'on' : '', 'aria-current': s.id === cur.id ? 'true' : 'false', onclick: () => go(s.id) }, (i + 1) + '. ' + s.t)));
+  const sel = h('select', { class: 'ctoc-sel', 'aria-label': 'Choisir une section', onchange: e => go(e.target.value) }, COURSE.map((s, i) => h('option', { value: s.id, selected: s.id === cur.id }, (i + 1) + '. ' + s.t)));
+  const art = h('article', { class: 'cbody' });
+  art.append(h('p', { class: 'ckick' }, 'Cours · section ' + (idx + 1) + ' sur ' + COURSE.length), h('h2', null, cur.t), h('div', { html: cur.h }));
+  art.append(h('div', { class: 'cpn' },
+    idx > 0 ? h('button', { class: 'btn', type: 'button', onclick: () => go(COURSE[idx - 1].id) }, '← ' + COURSE[idx - 1].t) : h('span'),
+    idx < COURSE.length - 1 ? h('button', { class: 'btn pri', type: 'button', onclick: () => go(COURSE[idx + 1].id) }, COURSE[idx + 1].t + ' →') : h('span')));
+  box.append(h('div', { class: 'ctop' }, h('b', null, PAGE.courseTitle), h('button', { class: 'btn pri sm', type: 'button', onclick: () => { CS.open = false; renderCourse(); } }, 'Retour à l’atelier')),
+    sel, h('div', { class: 'cwrap' }, nav, art));
+  if (cur.after) cur.after(art);
+}
+function openCourse(id) { if (QS.open) { QS.open = false; renderQuiz(); } if (id) CS.id = id; CS.open = true; renderCourse(); }
+
+/* ---- vue Quiz (QCM de synthèse de la page) ---- */
+function quizSave() { lsSet(PAGE.key + '-quiz', QS.st); }
+function renderQuiz() {
+  const box = $('#quiz'), btn = $('#bQuiz');
+  btn.setAttribute('aria-pressed', QS.open ? 'true' : 'false'); btn.classList.toggle('pri', QS.open);
+  box.hidden = !QS.open; syncWork();
+  if (!QS.open) { box.innerHTML = ''; return; }
+  const keep = box.querySelector('.qwrap') ? box.querySelector('.qwrap').scrollTop : 0;
+  box.innerHTML = '';
+  const body = h('div', { class: 'qbody' }, h('p', { class: 'ckick' }, 'Quiz de synthèse · ' + QUIZ.length + ' questions'), h('h2', null, PAGE.quizTitle || 'Quiz'),
+    PAGE.quizIntro ? h('p', { class: 'small', html: PAGE.quizIntro }) : null);
+  body.append(qcmBlock(QUIZ, QS.st, quizSave, renderQuiz, true));
+  const wrap = h('div', { class: 'qwrap' }, body);
+  box.append(h('div', { class: 'ctop' }, h('b', null, 'Quiz'), h('button', { class: 'btn pri sm', type: 'button', onclick: () => { QS.open = false; renderQuiz(); } }, 'Retour à l’atelier')), wrap);
+  wrap.scrollTop = keep;
+}
+function syncWork() {
+  const full = CS.open || QS.open;
+  $('#work').hidden = full; $('#modes').hidden = full;
+  if (!full) { const w = wsById(UI.cur); if (w.show) w.show(); }
+}
+
+/* ---- aide ---- */
+function closeDlg() { $('#dlg').hidden = true; $('#dlg').innerHTML = ''; }
+function openDlg(title, body) {
+  const d = $('#dlg'); d.innerHTML = ''; d.hidden = false;
+  d.append(h('div', { class: 'dlgbox', role: 'dialog', 'aria-label': title }, h('header', null, h('b', null, title), h('button', { class: 'btn sm', type: 'button', onclick: closeDlg }, 'Fermer')), h('div', { class: 'dbody' }, body)));
+  d.onclick = ev => { if (ev.target === d) closeDlg(); };
+}
+const HELP_COMMON = '<h3>Utilisation</h3><ul><li>Choisissez un atelier dans la barre sous le titre.</li>'
+  + '<li><b>Activité</b> : consignes guidées, un défi et quelques questions corrigées pour l’atelier en cours.</li>'
+  + '<li><b>Cours</b> : le cours complet, section par section.</li>'
+  + '<li><b>Quiz</b> : un QCM de synthèse sur toute la page, avec correction.</li>'
+  + '<li>Le bouton ☾ / ☀ bascule entre thème clair et thème sombre ; <b>← Catalogue</b> ramène à la liste de toutes les pages.</li></ul>'
+  + '<h3>Vos données</h3><p>Vos réponses et le thème choisi sont mémorisés dans ce navigateur uniquement.</p>';
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#dlg').hidden) closeDlg(); });
+$('#bAct').addEventListener('click', () => { closeViews(); AS.open = !AS.open; renderAct(); });
+$('#bCourse').addEventListener('click', () => { if (CS.open) { CS.open = false; renderCourse(); } else openCourse(); });
+$('#bQuiz').addEventListener('click', () => { if (CS.open) { CS.open = false; renderCourse(); } QS.open = !QS.open; renderQuiz(); });
+$('#bHelp').addEventListener('click', () => openDlg('Aide', h('div', { html: PAGE.help + HELP_COMMON })));
+$('#bTheme').addEventListener('click', () => themeSet(themeCur() === 'dark' ? 'light' : 'dark'));
+(function init() { themeSet(themeCur()); AS.open = !isSmall(); renderSeg(); mountWs(); renderAct(); renderCourse(); renderQuiz(); })();
+
+</script>
+</body>
+</html>
