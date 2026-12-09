@@ -1,182 +1,356 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>Identification d'un MCC</title>
-<meta name="claude:viewport-fit-sides" content="cover">
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Atelier Identification d’un MCC — SLCI · CPGE</title>
+<meta name="description" content="Identification des paramètres d’un moteur à courant continu en quatre essais : R et L rotor bloqué, Ke et Kc en régime permanent, frottements, inertie ; cours et quiz corrigé.">
+<script>try{var t=localStorage.getItem('sii-theme');if(t==='dark'||(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
-/* Mise en page : une colonne de lecture, chaque essai = texte + instrument (graphique et curseurs).
-   Neutres gris-bleu et bleu d'accent comme les autres ateliers ; rouge pour la mesure, bleu pour le modèle. */
+
+/* Mise en page : barre d'outils en haut, onglets d'ateliers, zone de travail blanche, panneau Activité à droite (feuille basse sur téléphone), vue Cours avec sommaire. */
+*{box-sizing:border-box}
+[hidden]{display:none!important}
 :root{
+  --font-ui:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
+  --font-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  --bg:#ffffff;--bar:#eeeeee;--panel:#ffffff;--panel2:#f1f3f6;--field:#ffffff;--line:#b9bfc7;
+  --fg:#111111;--muted:#5a6068;--accent:#2e6da4;--accent-fg:#ffffff;--accent-soft:#dcebf8;--accent-ink:#1b4a76;--run:#2e8b3a;
+  --node-stroke:#33475b;
+  --ok:#1e7a2e;--warn:#9a5b00;--bad:#c0281f;--violet:#7b4fc2;
+  color-scheme:light;
+}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 var(--font-ui)}
+button,input,select,textarea{font:inherit;color:inherit}
+.inner{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+#app{height:100%;display:flex;flex-direction:column;min-height:0}
+.band{background:var(--bar);border-bottom:1px solid var(--line);flex:none}
+.row{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;padding-block:7px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:16px;letter-spacing:.01em}
+.brand small{font-weight:400;color:var(--muted);font-size:13px}
+.files{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.btn{font-weight:500;font-size:13px;padding:6px 11px;border:1px solid var(--line);background:var(--panel);border-radius:7px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.pri{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.btn.sm{padding:3px 8px;font-size:12px}
+:is(button,input,select,textarea,summary):focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;background:var(--panel);max-width:100%;overflow-x:auto}
+.seg button{border:0;background:transparent;padding:7px 14px;font-weight:500;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg)}
+.work{flex:1;min-height:0;display:flex;gap:10px;padding-block:10px}
+#stage{flex:1;min-width:0;position:relative;border:1px solid var(--line);border-radius:10px;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+#hint{flex:none;padding:6px 12px;font-size:12.5px;color:var(--muted);border-bottom:1px solid var(--line);background:var(--bar)}
+#scroller{flex:1;min-height:0;overflow:auto}
+.phead{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line);flex:none}
+.phead b{font-size:15px}
+.phead .sub{color:var(--muted);font-size:12.5px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tabs{display:flex;gap:2px;padding:6px 8px 0;border-bottom:1px solid var(--line);overflow-x:auto;flex:none}
+.tabs button{border:0;border-bottom:2px solid transparent;background:transparent;padding:6px 10px;font-weight:500;font-size:13px;cursor:pointer;white-space:nowrap;color:var(--muted)}
+.tabs button[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--accent)}
+.pbody{overflow:auto;padding:12px;flex:1;min-height:0}
+.fld{display:flex;flex-direction:column;gap:3px;margin-bottom:9px;font-size:12.5px;color:var(--muted)}
+input[type=text],input[type=number],textarea,select{width:100%;background:var(--field);border:1px solid var(--line);border-radius:6px;padding:5px 8px;color:var(--fg)}
+input[type=range]{width:100%;padding:0;accent-color:var(--accent)}
+.mono{font-family:var(--font-mono);font-size:12.5px}
+.small{font-size:12px;color:var(--muted);margin:0 0 9px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:13px;z-index:60;max-width:90vw}
+#dlg{position:fixed;inset:0;background:rgba(10,16,22,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.dlgbox{background:var(--panel);border:1px solid var(--line);border-radius:12px;width:min(640px,100%);max-height:88%;display:flex;flex-direction:column}
+.dlgbox header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.dlgbox header b{font-size:16px}
+.dlgbox .dbody{padding:14px 16px;overflow:auto}
+.dlgbox h3{margin:14px 0 4px;font-size:14px}.dlgbox p,.dlgbox li{margin:4px 0;font-size:13.5px}
+#act{flex:none;width:clamp(280px,24vw,340px);display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;background:var(--panel);min-height:0;max-height:100%}
+#act .pbody{font-size:13.5px}
+.goal{background:var(--accent-soft);color:var(--accent-ink);border-radius:8px;padding:8px 10px;margin:0 0 10px}
+.steps{margin:0 0 10px;padding-left:20px}.steps li{margin-bottom:9px}
+.defi{border:1px dashed var(--accent);border-radius:8px;padding:8px 10px;margin:0 0 12px}.defi p{margin:6px 0}
+.defi summary{cursor:pointer;font-weight:500;color:var(--accent-ink)}
+fieldset.q{border:1px solid var(--line);border-radius:8px;padding:8px 10px 6px;margin:0 0 10px;min-width:0}
+fieldset.q legend{font-weight:600;padding:0 4px;max-width:100%}
+.opt{display:flex;gap:8px;align-items:flex-start;padding:4px 6px;border-radius:6px;cursor:pointer}
+.opt input{margin-top:3px;width:auto;flex:none}
+.opt.good{background:rgba(30,122,46,.15)}.opt.bad{background:rgba(192,40,31,.15)}
+.why{font-size:12.5px;color:var(--muted);margin:6px 4px 2px}
+.score{font-weight:600;font-size:15px;margin:4px 0 8px}
+/* cours */
+#course{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--bg)}
+.ctop,.cwrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.ctop{flex:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding-block:8px;border-bottom:1px solid var(--line);background:var(--bar)}
+.cwrap{flex:1;min-height:0;display:flex;gap:28px;padding-block:14px}
+.ctoc{flex:none;width:250px;overflow:auto;display:flex;flex-direction:column;gap:1px}
+.ctoc button{display:block;width:100%;text-align:left;padding:6px 10px;border:0;border-left:3px solid transparent;background:transparent;cursor:pointer;font-size:13.5px}
+.ctoc button:hover{background:var(--panel2)}
+.ctoc button.on{border-left-color:var(--accent);background:var(--accent-soft);color:var(--accent-ink);font-weight:600}
+.ctoc-sel{display:none;margin:8px max(16px,env(safe-area-inset-left,0px)) 0;width:auto}
+.cbody{flex:1;min-width:0;overflow:auto;max-width:860px;padding-right:6px}
+.ckick{color:var(--muted);font-size:12.5px;margin:0}
+.cbody h2{font-size:26px;margin:2px 0 12px;text-wrap:balance}
+.cbody h3{font-size:16.5px;margin:22px 0 6px}
+.cbody p,.cbody li{font-size:14.5px;line-height:1.6}
+.cbody ul,.cbody ol{padding-left:22px}.cbody li{margin-bottom:4px}
+.cbody table{display:block;overflow-x:auto;max-width:100%}
+.ctable{border-collapse:collapse;font-size:13.5px;margin:8px 0 12px}
+.ctable th,.ctable td{border:1px solid var(--line);padding:5px 9px;text-align:left;vertical-align:top}
+.ctable th{background:var(--panel2);font-weight:600}
+.retain{background:var(--accent-soft);color:var(--accent-ink);border-radius:8px;padding:9px 12px;margin:16px 0 6px;font-size:14px}
+.formula{background:var(--panel2);border-left:3px solid var(--accent);padding:8px 12px;margin:8px 0;font-size:15px;overflow-x:auto}
+pre.code{font:12.5px/1.55 var(--font-mono);margin:8px 0;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;overflow-x:auto;white-space:pre}
+.gloss{display:grid;grid-template-columns:max-content 1fr;gap:5px 18px;font-size:14px}.gloss dt{font-weight:600}.gloss dd{margin:0}
+.cpn{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:24px 0 32px}
+/* ateliers */
+#ws{padding:16px max(16px,env(safe-area-inset-left,0px)) 30px;max-width:980px}
+#ws h2{font-size:24px;margin:0 0 8px;text-wrap:balance}
+#ws h3{font-size:16.5px;margin:24px 0 6px}
+#ws p,#ws li{font-size:14.5px;line-height:1.55}
+#ws .small{font-size:12.5px}
+.opts{display:flex;gap:10px 18px;flex-wrap:wrap;align-items:flex-end;margin:6px 0 10px}.opts .fld{margin:0}
+.opts input[type=range]{width:200px;max-width:100%}
+.opts input[type=text]{font-family:var(--font-mono);min-width:240px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:4px 11px;font-size:13px;cursor:pointer}
+.chip:hover{border-color:var(--accent)}.chip.on{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.gstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}
+.stat{border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--panel);display:flex;flex-direction:column;gap:2px;min-width:0}
+.stat span{font-size:12px;color:var(--muted)}.stat b{font-size:14px;font-family:var(--font-mono);overflow-wrap:anywhere}
+.verdict{border-radius:8px;padding:9px 12px;margin:10px 0;font-size:14px;background:var(--panel2);border:1px solid var(--line)}
+.verdict.yes{background:rgba(30,122,46,.15);border-color:var(--ok)}.verdict.no{background:rgba(192,40,31,.13);border-color:var(--bad)}.verdict.warn{background:rgba(154,91,0,.13);border-color:var(--warn)}
+.dwrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;margin:8px 0}
+.dt{border-collapse:collapse;width:100%;font-size:13.5px}
+.dt th,.dt td{padding:5px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.dt thead th{background:var(--panel2);font-weight:600}
+.dt td.m{font-family:var(--font-mono);font-size:12.5px}
+.dt tr:last-child td{border-bottom:0}
+@media (max-width:820px){
+  .ctoc{display:none}.ctoc-sel{display:block}.cwrap{padding-top:8px}.cbody{padding-right:0}.gloss{grid-template-columns:1fr}.gloss dd{margin-bottom:6px}
+  #act{position:fixed;left:0;right:0;bottom:0;width:auto;height:70%;max-height:none;border-radius:14px 14px 0 0;z-index:35;box-shadow:0 -8px 30px rgba(0,0,0,.28);padding-bottom:env(safe-area-inset-bottom,0px)}
+  .work{flex-direction:column;gap:8px}
+}
+@media (prefers-reduced-motion:no-preference){.btn{transition:border-color .12s,background .12s}}
+/* --- charte commune SII : thème sombre, lien catalogue, vue Quiz, tracés --- */
+[data-theme="dark"]{
+  --bg:#14181d;--bar:#1d232a;--panel:#1a2026;--panel2:#232a32;--field:#11161b;--line:#3a434d;
+  --fg:#e8ebee;--muted:#9aa4ae;--accent:#5b9bd5;--accent-fg:#0d1620;--accent-soft:#1f3347;--accent-ink:#a9cdf0;--run:#5fbf6a;
+  --node-stroke:#a9b6c4;
+  --ok:#5fbf6a;--warn:#e0a040;--bad:#ef6b61;--violet:#b08cf0;
+  color-scheme:dark;
+}
+.spacer{flex:1}
+a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
+.btn.icon{padding:5px 8px;line-height:0}
+.btn.icon svg{width:16px;height:16px}
+#quiz{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--bg)}
+.qwrap{flex:1;min-height:0;overflow:auto;padding:14px max(16px,env(safe-area-inset-left,0px)) 30px}
+.qbody{max-width:860px}
+.qbody h2{font-size:24px;margin:2px 0 6px}
+.qbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 14px}
+.qtag{font:500 11.5px var(--font-mono);color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:1px 6px;margin-left:6px;white-space:nowrap}
+.plot{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:8px;margin:8px 0}
+.plot canvas{display:block;width:100%;height:320px}
+.leg{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:2px 2px 6px}
+.leg i{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:middle;margin-right:5px}
+.leg i.dash{border-top-style:dashed}
+.leg i.dot{width:8px;height:8px;border:0;border-radius:50%;vertical-align:0}
+.twocol{display:grid;grid-template-columns:minmax(250px,320px) 1fr;gap:16px;align-items:start}
+.twocol>.panelbox{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel)}
+.panelbox h3{margin:2px 0 8px!important;font-size:14.5px!important}
+.chk{display:flex;gap:7px;align-items:flex-start;font-size:13px;margin:5px 0;cursor:pointer}
+.chk input{margin-top:3px}
+@media (max-width:820px){.twocol{grid-template-columns:1fr}.plot canvas{height:260px}.files .btn{padding:5px 8px}.brand small{display:block}}
+
+/* --- propre à cette page --- */
+.sim{
   --bg:#EDF0F4; --surface:#FAFBFC; --ink:#14202E; --muted:#566476; --line:#CCD4DD; --line2:#AEB9C6;
   --grid:#E3E8EE; --blue:#1F4FD8; --on-accent:#FFFFFF; --soft:#E4EBFB; --red:#C9302C; --red-soft:#FBE6E4;
   --ref:#14202E; --ok:#1C7A4B; --ok-soft:#DFF3E8; --warn:#B3261E; --warn-soft:#FBE4E2; --rotor:#8D96A3;
   --sans:Arial,'Helvetica Neue',Helvetica,sans-serif; --mono:Arial,'Helvetica Neue',Helvetica,sans-serif;
   --math:'Latin Modern Roman','LM Roman 10','Cambria Math','Times New Roman',Times,serif;
 }
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
+[data-theme="dark"] .sim{
     --bg:#0D131A; --surface:#141C25; --ink:#E6ECF3; --muted:#9AA8B9; --line:#2A3643; --line2:#3F4E5E;
     --grid:#1D2833; --blue:#7AA2FF; --on-accent:#0D131A; --soft:#1B2740; --red:#FF8A80; --red-soft:#3A1F1E;
     --ref:#E6ECF3; --ok:#5FD193; --ok-soft:#16301F; --warn:#FF8A80; --warn-soft:#3A1F1E; --rotor:#6D7787; color-scheme:dark;
   }
-}
-:root[data-theme="dark"]{
+[data-theme="dark"] .sim{
   --bg:#0D131A; --surface:#141C25; --ink:#E6ECF3; --muted:#9AA8B9; --line:#2A3643; --line2:#3F4E5E;
   --grid:#1D2833; --blue:#7AA2FF; --on-accent:#0D131A; --soft:#1B2740; --red:#FF8A80; --red-soft:#3A1F1E;
   --ref:#E6ECF3; --ok:#5FD193; --ok-soft:#16301F; --warn:#FF8A80; --warn-soft:#3A1F1E; --rotor:#6D7787; color-scheme:dark;
 }
-body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);-webkit-text-size-adjust:100%}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--surface);z-index:10}
-*{box-sizing:border-box}
-.wrap{max-width:980px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-h1,h2,h3{font-family:var(--sans);font-weight:700;letter-spacing:-.01em;line-height:1.15;margin:0;text-wrap:balance}
-h1{font-size:clamp(2.2rem,7vw,3.9rem)}
-h2{font-size:clamp(1.5rem,4.2vw,2.15rem)}
-h3{font-size:1.05rem}
-p{margin:0}
-.m{font-family:var(--math);font-style:italic;font-size:1.08em}
-.mono{font-family:var(--mono)}
-sub,sup{line-height:0}
-a{color:var(--blue)}
-:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:3px}
+.sim{background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);-webkit-text-size-adjust:100%}
+.sim::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--surface);z-index:10}
+.sim *, .sim{box-sizing:border-box}
+.sim .wrap{max-width:980px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.sim h1, .sim h2, .sim h3{font-family:var(--sans);font-weight:700;letter-spacing:-.01em;line-height:1.15;margin:0;text-wrap:balance}
+.sim h1{font-size:clamp(2.2rem,7vw,3.9rem)}
+.sim h2{font-size:clamp(1.5rem,4.2vw,2.15rem)}
+.sim h3{font-size:1.05rem}
+.sim p{margin:0}
+.sim .m{font-family:var(--math);font-style:italic;font-size:1.08em}
+.sim .mono{font-family:var(--mono)}
+.sim sub, .sim sup{line-height:0}
+.sim a{color:var(--blue)}
+.sim :focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:3px}
+.sim .nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:11;background:var(--surface);border-bottom:1px solid var(--line)}
+.sim .nav .wrap{display:flex;gap:6px;overflow-x:auto;padding-block:8px;scrollbar-width:none}
+.sim .nav .wrap::-webkit-scrollbar{display:none}
+.sim .nav a{flex:none;font:500 12px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;text-decoration:none;color:var(--muted);padding:9px 11px;border:1px solid transparent;border-radius:4px}
+.sim .nav a:hover{color:var(--ink);border-color:var(--line)}
+.sim .top{display:flex;justify-content:flex-end;padding-top:14px}
+.sim .seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--surface)}
+.sim .seg button{border:0;background:none;padding:7px 13px;font:13px var(--sans);color:var(--ink);cursor:pointer}
+.sim .seg button[aria-pressed="true"]{background:var(--blue);color:var(--on-accent)}
+.sim .hero{padding-block:8px 28px}
+.sim .hero h1{margin-top:12px}
+.sim .lead{margin-top:18px;max-width:60ch;font-size:1.12rem;color:var(--ink)}
+.sim .lead span{color:var(--muted)}
+.sim section{padding-block:44px;border-top:1px solid var(--line)}
+.sim .sec-h{display:flex;flex-direction:column;gap:8px;margin-bottom:18px}
+.sim .kicker{font:500 12px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.sim .prose{display:flex;flex-direction:column;gap:12px;max-width:68ch}
+.sim .prose p{color:var(--ink)}
+.sim .eq{font-family:var(--math);font-style:italic;font-size:1.05rem;padding:10px 14px;background:var(--surface);border:1px solid var(--line);border-radius:4px;overflow-x:auto;white-space:nowrap}
+.sim .eq small{font:400 12px var(--sans);font-style:normal;color:var(--muted);margin-left:8px}
+.sim .note{font-size:.88rem;color:var(--muted)}
+.sim .panel{margin-top:22px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.sim .panel-h{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
+.sim .panel-h h3{font-size:.95rem}
+.sim .legend{display:flex;gap:14px;flex-wrap:wrap;font:12px var(--mono);color:var(--muted)}
+.sim .legend i{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.sim .legend i.dot{width:9px;height:9px;border:0;border-radius:50%;background:var(--red)}
+.sim .chart{min-width:0}
+.sim .chart svg{display:block;width:100%;height:auto}
+.sim .gl{stroke:var(--grid);stroke-width:1}
+.sim .zero{stroke:var(--line2);stroke-width:1}
+.sim .tk{fill:var(--muted);font:11px var(--mono)}
+.sim .axl{fill:var(--muted);font:12px var(--sans)}
+.sim .mod{stroke:var(--blue);stroke-width:2.6;fill:none;stroke-linejoin:round}
+.sim .virt{stroke:var(--blue);stroke-width:2;fill:none;stroke-dasharray:6 5;opacity:.7}
+.sim .mes{fill:var(--red);opacity:.8}
+.sim .res{stroke:var(--red);stroke-width:1.5;opacity:.55}
+.sim .ref{stroke:var(--ref);stroke-width:1.3;stroke-dasharray:5 4;fill:none}
+.sim .reft{fill:var(--ref);font:500 11px var(--mono)}
+.sim .ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px 22px}
+.sim .sl{display:flex;flex-direction:column;gap:6px;min-width:0}
+.sim .sl-h{display:flex;justify-content:space-between;gap:10px;font-size:.9rem}
+.sim .sl-h output{font:500 13px var(--mono);color:var(--blue);white-space:nowrap}
+.sim input[type=range]{width:100%;accent-color:var(--blue);margin:0;min-height:24px}
+.sim .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sim .btn{font:500 13px var(--sans);padding:9px 13px;border-radius:4px;border:1px solid var(--line2);background:var(--surface);color:var(--ink);cursor:pointer}
+.sim .btn:hover{border-color:var(--blue);color:var(--blue)}
+.sim .btn.pri{background:var(--blue);border-color:var(--blue);color:var(--on-accent)}
+.sim .btn.pri:hover{color:var(--on-accent);filter:brightness(1.08)}
+.sim .chk{display:inline-flex;gap:8px;align-items:center;font-size:.9rem;cursor:pointer}
+.sim .chk input{accent-color:var(--blue);width:18px;height:18px}
+.sim .read{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.sim .fig{padding:10px 12px;background:var(--bg);border-radius:4px;min-width:0}
+.sim .fig b{display:block;font:500 11px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.sim .fig span{display:block;margin-top:3px;font:500 1.12rem/1.3 var(--mono);overflow-wrap:anywhere}
+.sim .fig span sup{font-size:.6em}
+.sim .pill{display:inline-block;font:500 12px/1.3 var(--mono);padding:5px 9px;border-radius:99px;background:var(--warn-soft);color:var(--warn)}
+.sim .pill.ok{background:var(--ok-soft);color:var(--ok)}
+.sim details{border-top:1px solid var(--line)}
+.sim details:last-of-type{border-bottom:1px solid var(--line)}
+.sim summary{cursor:pointer;padding:13px 2px;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.sim summary::-webkit-details-marker{display:none}
+.sim summary::after{content:"+";font:500 18px/1 var(--mono);color:var(--muted)}
+.sim details[open] summary::after{content:"−"}
+.sim details .d{padding:0 2px 14px;max-width:68ch;color:var(--muted);font-size:.95rem}
+.sim .tblw{overflow-x:auto}
+.sim table{border-collapse:collapse;width:100%;font-size:.92rem}
+.sim th, .sim td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.sim th{font:500 11px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.sim td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.sim caption{caption-side:bottom;text-align:left;padding-top:8px;font-size:.82rem;color:var(--muted)}
+.sim .demo{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:18px;align-items:center}
+.sim .motor svg{display:block;width:100%;height:auto;max-width:300px;margin-inline:auto}
+.sim .mg-n{fill:var(--red)}
+.sim .mg-s{fill:var(--blue)}
+.sim .mgt{fill:#fff;font:700 18px var(--sans)}
+.sim .rot{fill:var(--rotor)}
+.sim .com{fill:none;stroke:var(--muted);stroke-width:7}
+.sim .mark{stroke:#fff;stroke-width:3;stroke-linecap:round}
+.sim .shaft{fill:var(--ink)}
+.sim .br-p{fill:var(--red)}
+.sim .br-m{fill:var(--blue)}
+@media (max-width:640px){.sim .demo{grid-template-columns:1fr}}
+.sim .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:22px}
+.sim .step{display:flex;flex-direction:column;gap:6px;padding:14px;border:1px solid var(--line);border-radius:6px;background:var(--surface);text-decoration:none;color:var(--ink)}
+.sim .step:hover{border-color:var(--blue)}
+.sim .step .k{font:500 12px/1 var(--mono);letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+.sim .step .t{font-weight:600}
+.sim .step .e{font-family:var(--math);font-style:italic;font-size:.98rem}
+.sim .step .u{font-size:.84rem;color:var(--muted)}
+.sim .bar{position:relative;height:10px;min-width:110px;background:var(--bg);border-radius:2px}
+.sim .bar i{position:absolute;inset:0 auto 0 0;border-radius:2px;background:var(--ok)}
+.sim .bar i.hi{background:var(--red)}
+.sim .bar u{position:absolute;top:-4px;bottom:-4px;width:0;border-left:2px dashed var(--ref)}
+.sim .ec{display:flex;align-items:center;gap:10px}
+.sim .ec span{font:500 13px var(--mono);min-width:48px}
+.sim .qz{margin-top:6px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px;display:flex;flex-direction:column;gap:14px;max-width:720px}
+.sim .qz-p{display:flex;gap:4px}
+.sim .qz-p i{flex:1;height:6px;border-radius:2px;background:var(--grid)}
+.sim .qz-p i.on{background:var(--blue)}
+.sim .qz-p i.ok{background:var(--ok)}
+.sim .qz-p i.ko{background:var(--red)}
+.sim .qz-n{font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.sim .qz-q{font-size:1.08rem;font-weight:500}
+.sim .qz-o{display:flex;flex-direction:column;gap:8px}
+.sim .opt{text-align:left;font:inherit;padding:11px 14px;border:1px solid var(--line2);border-radius:4px;background:var(--surface);color:var(--ink);cursor:pointer}
+.sim .opt:hover:not(:disabled){border-color:var(--blue)}
+.sim .opt.ok{border-color:var(--ok);background:var(--ok-soft)}
+.sim .opt.ko{border-color:var(--red);background:var(--red-soft)}
+.sim .opt:disabled{cursor:default;opacity:1}
+.sim .qz-x{padding:12px 14px;border-radius:4px;background:var(--bg);font-size:.95rem}
+.sim .qz-score{font:700 2.6rem/1 var(--sans)}
+@media (prefers-reduced-motion:reduce){.sim *, .sim{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+/* simulateur d'origine, encapsulé dans .sim */
+#ws.simws{max-width:none}
+.sim{background:transparent!important;padding:0!important;font-size:14.5px;--acc:var(--accent)}
+#ws .sim h2{font-size:12px;letter-spacing:.06em;margin:0 0 4px}
+#ws .sim h3{font-size:14px;margin:0 0 6px}
+#ws .sim p,#ws .sim li{font-size:inherit;line-height:1.5}
 
-/* barre de navigation */
-.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:11;background:var(--surface);border-bottom:1px solid var(--line)}
-.nav .wrap{display:flex;gap:6px;overflow-x:auto;padding-block:8px;scrollbar-width:none}
-.nav .wrap::-webkit-scrollbar{display:none}
-.nav a{flex:none;font:500 12px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;text-decoration:none;color:var(--muted);padding:9px 11px;border:1px solid transparent;border-radius:4px}
-.nav a:hover{color:var(--ink);border-color:var(--line)}
+.sim{--sans:var(--font-ui);--mono:var(--font-mono);--blue:var(--accent)}
+[data-theme="dark"] .sim{--blue:#7AA2FF}
+#ws .sim{border:0;padding:0}
+#ws .sim .wrap{max-width:none;padding:0}
+#ws .sim .sec-h h2{font-size:22px;letter-spacing:0;margin:2px 0 8px}
+.cbody .sim .wrap{padding:0;max-width:none}
+.cbody .sim section{border:0;padding:0}
 
-.top{display:flex;justify-content:flex-end;padding-top:14px}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--surface)}
-.seg button{border:0;background:none;padding:7px 13px;font:13px var(--sans);color:var(--ink);cursor:pointer}
-.seg button[aria-pressed="true"]{background:var(--blue);color:var(--on-accent)}
-/* en-tête */
-.hero{padding-block:8px 28px}
-.hero h1{margin-top:12px}
-.lead{margin-top:18px;max-width:60ch;font-size:1.12rem;color:var(--ink)}
-.lead span{color:var(--muted)}
-
-/* sections */
-section{padding-block:44px;border-top:1px solid var(--line)}
-.sec-h{display:flex;flex-direction:column;gap:8px;margin-bottom:18px}
-.kicker{font:500 12px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-.prose{display:flex;flex-direction:column;gap:12px;max-width:68ch}
-.prose p{color:var(--ink)}
-.eq{font-family:var(--math);font-style:italic;font-size:1.05rem;padding:10px 14px;background:var(--surface);border:1px solid var(--line);border-radius:4px;overflow-x:auto;white-space:nowrap}
-.eq small{font:400 12px var(--sans);font-style:normal;color:var(--muted);margin-left:8px}
-.note{font-size:.88rem;color:var(--muted)}
-
-/* instrument */
-.panel{margin-top:22px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:14px;min-width:0}
-.panel-h{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
-.panel-h h3{font-size:.95rem}
-.legend{display:flex;gap:14px;flex-wrap:wrap;font:12px var(--mono);color:var(--muted)}
-.legend i{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
-.legend i.dot{width:9px;height:9px;border:0;border-radius:50%;background:var(--red)}
-.chart{min-width:0}
-.chart svg{display:block;width:100%;height:auto}
-.gl{stroke:var(--grid);stroke-width:1}
-.zero{stroke:var(--line2);stroke-width:1}
-.tk{fill:var(--muted);font:11px var(--mono)}
-.axl{fill:var(--muted);font:12px var(--sans)}
-.mod{stroke:var(--blue);stroke-width:2.6;fill:none;stroke-linejoin:round}
-.virt{stroke:var(--blue);stroke-width:2;fill:none;stroke-dasharray:6 5;opacity:.7}
-.mes{fill:var(--red);opacity:.8}
-.res{stroke:var(--red);stroke-width:1.5;opacity:.55}
-.ref{stroke:var(--ref);stroke-width:1.3;stroke-dasharray:5 4;fill:none}
-.reft{fill:var(--ref);font:500 11px var(--mono)}
-.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px 22px}
-.sl{display:flex;flex-direction:column;gap:6px;min-width:0}
-.sl-h{display:flex;justify-content:space-between;gap:10px;font-size:.9rem}
-.sl-h output{font:500 13px var(--mono);color:var(--blue);white-space:nowrap}
-input[type=range]{width:100%;accent-color:var(--blue);margin:0;min-height:24px}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.btn{font:500 13px var(--sans);padding:9px 13px;border-radius:4px;border:1px solid var(--line2);background:var(--surface);color:var(--ink);cursor:pointer}
-.btn:hover{border-color:var(--blue);color:var(--blue)}
-.btn.pri{background:var(--blue);border-color:var(--blue);color:var(--on-accent)}
-.btn.pri:hover{color:var(--on-accent);filter:brightness(1.08)}
-.chk{display:inline-flex;gap:8px;align-items:center;font-size:.9rem;cursor:pointer}
-.chk input{accent-color:var(--blue);width:18px;height:18px}
-.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-.fig{padding:10px 12px;background:var(--bg);border-radius:4px;min-width:0}
-.fig b{display:block;font:500 11px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:500}
-.fig span{display:block;margin-top:3px;font:500 1.12rem/1.3 var(--mono);overflow-wrap:anywhere}
-.fig span sup{font-size:.6em}
-.pill{display:inline-block;font:500 12px/1.3 var(--mono);padding:5px 9px;border-radius:99px;background:var(--warn-soft);color:var(--warn)}
-.pill.ok{background:var(--ok-soft);color:var(--ok)}
-details{border-top:1px solid var(--line)}
-details:last-of-type{border-bottom:1px solid var(--line)}
-summary{cursor:pointer;padding:13px 2px;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:12px}
-summary::-webkit-details-marker{display:none}
-summary::after{content:"+";font:500 18px/1 var(--mono);color:var(--muted)}
-details[open] summary::after{content:"−"}
-details .d{padding:0 2px 14px;max-width:68ch;color:var(--muted);font-size:.95rem}
-.tblw{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:.92rem}
-th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
-th{font:500 11px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
-td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
-caption{caption-side:bottom;text-align:left;padding-top:8px;font-size:.82rem;color:var(--muted)}
-
-/* démo du moteur */
-.demo{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:18px;align-items:center}
-.motor svg{display:block;width:100%;height:auto;max-width:300px;margin-inline:auto}
-.mg-n{fill:var(--red)} .mg-s{fill:var(--blue)}
-.mgt{fill:#fff;font:700 18px var(--sans)}
-.rot{fill:var(--rotor)} .com{fill:none;stroke:var(--muted);stroke-width:7}
-.mark{stroke:#fff;stroke-width:3;stroke-linecap:round}
-.shaft{fill:var(--ink)}
-.br-p{fill:var(--red)} .br-m{fill:var(--blue)}
-@media (max-width:640px){.demo{grid-template-columns:1fr}}
-
-/* méthode */
-.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:22px}
-.step{display:flex;flex-direction:column;gap:6px;padding:14px;border:1px solid var(--line);border-radius:6px;background:var(--surface);text-decoration:none;color:var(--ink)}
-.step:hover{border-color:var(--blue)}
-.step .k{font:500 12px/1 var(--mono);letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
-.step .t{font-weight:600}
-.step .e{font-family:var(--math);font-style:italic;font-size:.98rem}
-.step .u{font-size:.84rem;color:var(--muted)}
-
-/* bilan */
-.bar{position:relative;height:10px;min-width:110px;background:var(--bg);border-radius:2px}
-.bar i{position:absolute;inset:0 auto 0 0;border-radius:2px;background:var(--ok)}
-.bar i.hi{background:var(--red)}
-.bar u{position:absolute;top:-4px;bottom:-4px;width:0;border-left:2px dashed var(--ref)}
-.ec{display:flex;align-items:center;gap:10px}
-.ec span{font:500 13px var(--mono);min-width:48px}
-
-/* quiz */
-.qz{margin-top:6px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px;display:flex;flex-direction:column;gap:14px;max-width:720px}
-.qz-p{display:flex;gap:4px}
-.qz-p i{flex:1;height:6px;border-radius:2px;background:var(--grid)}
-.qz-p i.on{background:var(--blue)} .qz-p i.ok{background:var(--ok)} .qz-p i.ko{background:var(--red)}
-.qz-n{font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.qz-q{font-size:1.08rem;font-weight:500}
-.qz-o{display:flex;flex-direction:column;gap:8px}
-.opt{text-align:left;font:inherit;padding:11px 14px;border:1px solid var(--line2);border-radius:4px;background:var(--surface);color:var(--ink);cursor:pointer}
-.opt:hover:not(:disabled){border-color:var(--blue)}
-.opt.ok{border-color:var(--ok);background:var(--ok-soft)}
-.opt.ko{border-color:var(--red);background:var(--red-soft)}
-.opt:disabled{cursor:default;opacity:1}
-.qz-x{padding:12px 14px;border-radius:4px;background:var(--bg);font-size:.95rem}
-.qz-score{font:700 2.6rem/1 var(--sans)}
-
-@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 </style>
-
-<div lang="fr">
-<nav class="nav" aria-label="Sections"><div class="wrap">
-  <a href="#demo">Démo</a><a href="#methode">Méthode</a><a href="#essai-1">R, L</a><a href="#essai-2">Ke, Kc</a><a href="#essai-3">Cf, f</a><a href="#essai-4">Je</a><a href="#bilan">Bilan</a><a href="#quiz">Quiz</a>
-</div></nav>
-
-<header class="hero"><div class="wrap">
-  <div class="top"><div class="seg" role="group" aria-label="Thème d'affichage"><button type="button" data-theme-set="auto" aria-pressed="true">Auto</button><button type="button" data-theme-set="light" aria-pressed="false">Clair</button><button type="button" data-theme-set="dark" aria-pressed="false">Sombre</button></div></div>
-  <h1>Identifier un MCC</h1>
-  <p class="lead">Le constructeur donne des valeurs. La paillasse en donne d'autres. À partir du moteur du robot gyropode Geeros, vous refaites l'identification en quatre essais, puis vous jugez l'écart. <span>Tout ce qui est tracé ici se règle à la main.</span></p>
-</div></header>
-
-<main>
-<section id="demo" style="border-top:0;padding-top:12px"><div class="wrap">
+</head>
+<body>
+<div id="app">
+  <header class="band"><div class="inner row">
+    <div class="brand"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="9" fill="none" stroke="var(--accent)" stroke-width="2"/><path d="M2 8h4v10H2zM20 8h4v10h-4z" fill="var(--muted)"/><path d="M13 13l4-4" stroke="var(--ok)" stroke-width="2"/></svg><span>Atelier Identification d’un MCC <small>SLCI · CPGE</small></span></div>
+    <span class="spacer"></span>
+    <div class="files">
+      <a class="btn" href="https://siicpgeamansur.github.io/" title="Toutes les pages du site">← Catalogue</a>
+      <button class="btn" id="bAct" type="button" aria-pressed="false">Activité</button>
+      <button class="btn" id="bCourse" type="button" aria-pressed="false">Cours</button>
+      <button class="btn" id="bQuiz" type="button" aria-pressed="false">Quiz</button>
+      <button class="btn" id="bHelp" type="button">Aide</button>
+      <button class="btn icon" id="bTheme" type="button" aria-pressed="false" aria-label="Thème sombre"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+    </div>
+  </div></header>
+  <div class="band" id="modes"><div class="inner row"><div class="seg" id="wsSeg" role="tablist" aria-label="Ateliers"></div></div></div>
+  <main class="inner work" id="work">
+    <section id="stage"><div id="hint"></div><div id="scroller"><div id="ws"></div></div></section>
+    <aside id="act" hidden aria-label="Activité"></aside>
+  </main>
+  <section id="course" hidden aria-label="Cours"></section>
+  <section id="quiz" hidden aria-label="Quiz"></section>
+</div>
+<div id="dlg" hidden></div>
+<div id="toast" hidden></div>
+<div id="hold" hidden><section id="demo" class="sim keep"><div class="wrap">
   <div class="sec-h"><span class="kicker">Le résultat d'abord</span><h2>Le moteur identifié, à vide</h2></div>
   <div class="prose"><p>Ce simulateur utilise les sept paramètres trouvés dans la suite de la page. Montez la tension : sous une tension de décollage d'environ 0,1 V, le frottement sec garde le rotor à l'arrêt. À 6 V, le modèle donne la vitesse mesurée au TP.</p></div>
   <div class="panel">
@@ -202,27 +376,7 @@ caption{caption-side:bottom;text-align:left;padding-top:8px;font-size:.82rem;col
     </div>
     <p class="note">Animation ralentie : la rotation à l'écran est proportionnelle à la vitesse, pas à l'échelle réelle. Modèle : <span class="m">u</span> = <span class="m">R i</span> + <span class="m">K<sub>e</sub> ω</span> et <span class="m">K<sub>c</sub> i</span> = <span class="m">C<sub>f</sub></span> + <span class="m">f ω</span>, en régime permanent.</p>
   </div>
-</div></section>
-
-<section id="methode"><div class="wrap">
-  <div class="sec-h"><span class="kicker">Méthode</span><h2>Quatre équations, quatre essais</h2></div>
-  <div class="prose">
-    <p>Le modèle de connaissance du moteur tient en quatre relations. Chaque essai isole un morceau du modèle en rendant les autres termes nuls.</p>
-    <div class="eq">u(t) = e(t) + R·i(t) + L·di/dt</div>
-    <div class="eq">e(t) = K<sub>e</sub>·ω<sub>m</sub>(t)</div>
-    <div class="eq">C<sub>m</sub>(t) = K<sub>c</sub>·i(t)</div>
-    <div class="eq">J<sub>e</sub>·dω<sub>m</sub>/dt = C<sub>m</sub> − C<sub>f</sub> − f·ω<sub>m</sub></div>
-    <p>Les essais se suivent parce que chacun réutilise le résultat du précédent. Une erreur sur <span class="m">R</span> se retrouve donc dans <span class="m">K<sub>e</sub></span>, puis dans <span class="m">C<sub>f</sub></span> et <span class="m">f</span>, puis dans <span class="m">J<sub>e</sub></span>.</p>
-  </div>
-  <div class="steps">
-    <a class="step" href="#essai-1"><span class="k">Essai 1</span><span class="t">Rotor bloqué</span><span class="e">ω = 0 ⇒ e = 0</span><span class="u">Trouve R et L. Ne dépend de rien.</span></a>
-    <a class="step" href="#essai-2"><span class="k">Essai 2</span><span class="t">Régime permanent, plusieurs tensions</span><span class="e">e = u − R·i = K<sub>e</sub>·ω</span><span class="u">Trouve K<sub>e</sub> et K<sub>c</sub>. Utilise R.</span></a>
-    <a class="step" href="#essai-3"><span class="k">Essai 3</span><span class="t">Mêmes relevés, côté courant</span><span class="e">K<sub>c</sub>·i = C<sub>f</sub> + f·ω</span><span class="u">Trouve C<sub>f</sub> et f. Utilise K<sub>c</sub>.</span></a>
-    <a class="step" href="#essai-4"><span class="k">Essai 4</span><span class="t">Lâcher</span><span class="e">i = 0 : J<sub>e</sub>·dω/dt = −C<sub>f</sub> − f·ω</span><span class="u">Trouve J<sub>e</sub>. Utilise C<sub>f</sub> et f.</span></a>
-  </div>
-</div></section>
-
-<section id="essai-1"><div class="wrap">
+</div></section><section id="essai-1" class="sim keep"><div class="wrap">
   <div class="sec-h"><span class="kicker">Essai 1 · rotor bloqué</span><h2>R et L : lire un premier ordre</h2></div>
   <div class="prose">
     <p>Rotor bloqué, <span class="m">ω</span> = 0 donc <span class="m">e</span> = 0 et l'équation électrique devient <span class="m">u = R i + L di/dt</span>. Dans le domaine de Laplace, <span class="m">H(p) = I(p)/U(p) = (1/R) / (1 + (L/R)·p)</span> : gain statique 1/<span class="m">R</span>, constante de temps <span class="m">τ = L/R</span>.</p>
@@ -249,9 +403,7 @@ caption{caption-side:bottom;text-align:left;padding-top:8px;font-size:.82rem;col
     </div>
     <p class="note">Mesure simulée d'après les valeurs du TP (échelon de 0,2 V, palier voisin de 225 mA, τ de 3 ms) avec du bruit ajouté. Corrigé : <span class="m">R</span> ≈ 0,88 Ω et <span class="m">L</span> = <span class="m">R·τ</span> ≈ 0,88 × 3 ms ≈ 2,6 mH.</p>
   </div>
-</div></section>
-
-<section id="essai-2"><div class="wrap">
+</div></section><section id="essai-2" class="sim keep"><div class="wrap">
   <div class="sec-h"><span class="kicker">Essai 2 · régime permanent</span><h2>Ke et Kc : une droite qui passe par zéro</h2></div>
   <div class="prose">
     <p>Moteur à vide et tension constante, la dérivée du courant est nulle. La fcem se déduit de la tension et du courant : <span class="m">e = u − R i</span>, et <span class="m">e = K<sub>e</sub> ω</span>. Le tracé de <span class="m">e</span> en fonction de <span class="m">ω</span> est une droite de pente <span class="m">K<sub>e</sub></span>.</p>
@@ -277,9 +429,7 @@ caption{caption-side:bottom;text-align:left;padding-top:8px;font-size:.82rem;col
     <details><summary>Voir les relevés</summary><div class="d tblw"><table><caption>10 tours de l'arbre de sortie, réducteur 34:1. i = lecture de la pince ÷ 3 spires. e = u − R·i avec la valeur de R choisie ci-dessus.</caption><thead><tr><th>u (V)</th><th>t, 10 tours (s)</th><th>ω (rad/s)</th><th>i (mA)</th><th>e (V)</th></tr></thead><tbody id="l2-tb"></tbody></table></div></details>
     <p class="note">Constructeur : <span class="m">K<sub>e</sub></span> = 0,34 V/(rad/s) en sortie de réducteur, soit 0,34 / 34 = 0,01 V/(rad/s) côté rotor. Corrigé : <span class="m">K<sub>e</sub></span> = 9,88 × 10<sup>−3</sup> V/(rad/s), écart de 1,2 %. En unités SI, <span class="m">K<sub>c</sub> = K<sub>e</sub></span> : la puissance électromécanique vaut <span class="m">e·i = C<sub>m</sub>·ω</span>.</p>
   </div>
-</div></section>
-
-<section id="essai-3"><div class="wrap">
+</div></section><section id="essai-3" class="sim keep"><div class="wrap">
   <div class="sec-h"><span class="kicker">Essai 3 · mêmes relevés</span><h2>Cf et f : l'ordonnée et la pente du courant</h2></div>
   <div class="prose">
     <p>En régime permanent, <span class="m">C<sub>m</sub> = C<sub>f</sub> + f ω</span> et <span class="m">C<sub>m</sub> = K<sub>c</sub> i</span>. Le courant est donc une droite de <span class="m">ω</span> : <span class="m">i = C<sub>f</sub>/K<sub>c</sub> + (f/K<sub>c</sub>)·ω</span>. L'ordonnée à l'origine donne le frottement sec, la pente donne le frottement visqueux. Les deux se multiplient par <span class="m">K<sub>c</sub></span> = 0,01 N·m/A.</p>
@@ -302,9 +452,7 @@ caption{caption-side:bottom;text-align:left;padding-top:8px;font-size:.82rem;col
     <p class="note" id="l3-res"></p>
     <p class="note">Corrigé : <span class="m">C<sub>f</sub>/K<sub>c</sub></span> = 0,109 A donc <span class="m">C<sub>f</sub></span> = 1,09 × 10<sup>−3</sup> N·m ; <span class="m">f/K<sub>c</sub></span> = 3,6 × 10<sup>−4</sup> A/(rad/s) donc <span class="m">f</span> = 3,6 × 10<sup>−6</sup> N·m·s.</p>
   </div>
-</div></section>
-
-<section id="essai-4"><div class="wrap">
+</div></section><section id="essai-4" class="sim keep"><div class="wrap">
   <div class="sec-h"><span class="kicker">Essai 4 · lâcher</span><h2>Je : laisser le rotor s'arrêter</h2></div>
   <div class="prose">
     <p>On coupe l'alimentation. Le courant tombe à zéro, il ne reste que les frottements : <span class="m">J<sub>e</sub> dω/dt = −C<sub>f</sub> − f ω</span>. La solution est <span class="m">ω(t) = (ω₀ + C<sub>f</sub>/f)·e<sup>−t/τ</sup> − C<sub>f</sub>/f</span> avec <span class="m">τ = J<sub>e</sub>/f</span>.</p>
@@ -330,45 +478,12 @@ caption{caption-side:bottom;text-align:left;padding-top:8px;font-size:.82rem;col
     </div>
     <p class="note">Mesure simulée d'après le corrigé (<span class="m">τ = J<sub>e</sub>/f</span> = 0,16 s, <span class="m">f</span> = 3,6 × 10<sup>−6</sup> N·m·s), avec du bruit ajouté. Corrigé : <span class="m">J<sub>e</sub></span> = 3,6 × 10<sup>−6</sup> × 0,16 ≈ 5,76 × 10<sup>−7</sup> kg·m². C'est l'inertie du rotor et du réducteur ramenée à l'axe moteur.</p>
   </div>
-</div></section>
-
-<section id="bilan"><div class="wrap">
-  <div class="sec-h"><span class="kicker">Bilan</span><h2>Le constructeur avait-il raison ?</h2></div>
-  <div class="prose"><p><span class="m">K<sub>e</sub></span> est confirmé à environ 1 % près. <span class="m">R</span> s'écarte de 74 %, bien au-delà des 30 % recherchés : c'est la valeur à discuter en premier, puisqu'elle sert à calculer <span class="m">e</span>, donc <span class="m">K<sub>e</sub></span>, <span class="m">C<sub>f</sub></span>, <span class="m">f</span> et <span class="m">J<sub>e</sub></span>.</p></div>
-  <div class="panel tblw" style="padding:6px 12px">
-    <table>
-      <thead><tr><th>Paramètre</th><th>Constructeur</th><th>Identifié</th><th>Écart (repère à 30 %)</th></tr></thead>
-      <tbody>
-        <tr><td><span class="m">R</span> (Ω)</td><td class="n">3,33</td><td class="n">0,88</td><td><div class="ec"><span>74 %</span><div class="bar" style="flex:1"><i class="hi" style="width:73.6%"></i><u style="left:30%"></u></div></div></td></tr>
-        <tr><td><span class="m">L</span> (mH)</td><td class="n">non fournie</td><td class="n">2,6</td><td class="note">Fiche sans inductance</td></tr>
-        <tr><td><span class="m">K<sub>e</sub> = K<sub>c</sub></span> (mV/(rad/s))</td><td class="n">10</td><td class="n">9,88</td><td><div class="ec"><span>1,2 %</span><div class="bar" style="flex:1"><i style="width:1.2%"></i><u style="left:30%"></u></div></div></td></tr>
-        <tr><td><span class="m">C<sub>f</sub></span> (mN·m)</td><td class="n">non fournie</td><td class="n">1,09</td><td class="note">Identifié seulement</td></tr>
-        <tr><td><span class="m">f</span> (µN·m·s)</td><td class="n">non fournie</td><td class="n">3,6</td><td class="note">Identifié seulement</td></tr>
-        <tr><td><span class="m">J<sub>e</sub></span> (10<sup>−7</sup> kg·m²)</td><td class="n">non fournie</td><td class="n">5,76</td><td class="note">Rotor + réducteur, côté moteur</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <div class="prose" style="margin-top:26px"><h3>Pour le rapport d'activité</h3><p class="note">La dernière question du TP demande une synthèse, ses limites de validité et un regard critique. Chaque piste s'ouvre.</p></div>
-  <div style="margin-top:12px;max-width:760px">
-    <details><summary>Pourquoi 0,88 Ω au lieu de 3,33 Ω ?</summary><div class="d">La valeur du constructeur est une extrapolation à rotor bloqué : la fiche la marque « Stall Extrapolation ». La mesure, elle, est faite sous 0,2 V seulement. Quel rôle jouent le contact balais-collecteur, l'échauffement, ou un rotor qui n'est pas réellement bloqué ?</div></details>
-    <details><summary>Que signifie l'ordonnée à l'origine de e(ω) ?</summary><div class="d">Le modèle prévoit une fcem nulle à vitesse nulle. La régression donne environ 0,16 V. Une chute de tension aux balais, ou une erreur sur R, peuvent l'expliquer. Dans le simulateur de l'essai 2, que devient cette ordonnée quand R change ?</div></details>
-    <details><summary>Pourquoi Kc = Ke en unités SI ?</summary><div class="d">Écrivez la puissance électrique convertie en puissance mécanique, sans pertes : e·i = C<sub>m</sub>·ω. Remplacez e et C<sub>m</sub> par leurs expressions et simplifiez.</div></details>
-    <details><summary>Les résidus de la régression i(ω) sont-ils aléatoires ?</summary><div class="d">Dans l'essai 3, le point à plus basse vitesse est nettement sous la droite et les points voisins sont au-dessus. Un frottement sec constant suffit-il à décrire le comportement à basse vitesse ?</div></details>
-    <details><summary>Quelle confiance accorder à Je ?</summary><div class="d">J<sub>e</sub> = f × (J<sub>e</sub>/f). Or f est très petit (3,6 µN·m·s) et vient d'une pente faible. L'erreur relative sur f s'ajoute à celle sur τ. Comment l'incertitude sur J<sub>e</sub> se compare-t-elle à celle sur K<sub>e</sub> ?</div></details>
-    <details><summary>Quel terme domine l'incertitude sur le courant ?</summary><div class="d">L'incertitude totale suit δX<sub>tot</sub> = √(Σ δX<sub>i</sub>²), avec le boîtier PicoScope, la pince ampèremétrique et le bruit. Pour un courant de 225 mA, comparez les trois contributions à partir des fiches de l'annexe.</div></details>
-    <details><summary>Et avec le robot chargé ?</summary><div class="d">J<sub>e</sub> est l'inertie du rotor et du réducteur ramenée à l'axe moteur. Sur le Geeros, les roues et le châssis ajoutent une inertie : comment se ramène-t-elle à l'axe moteur à travers un réducteur de rapport 34 ?</div></details>
-  </div>
-</div></section>
-
-<section id="quiz"><div class="wrap">
+</div></section><section id="quiz" class="sim keep"><div class="wrap">
   <div class="sec-h"><span class="kicker">Pour vérifier</span><h2>Quiz en 8 questions</h2></div>
   <div class="qz" id="qz" aria-live="polite"></div>
-</div></section>
-</main>
-
-</div>
-
+</div></section></div>
 <script>
+
 (function(){
 'use strict';
 var $=function(s,r){return (r||document).querySelector(s);};
@@ -585,24 +700,263 @@ $('#qz').addEventListener('click',function(e){
   }
 });
 
-/* thème clair / sombre / auto */
-var root=document.documentElement;
-function applyTheme(m,save){
-  if(m==='auto')root.removeAttribute('data-theme');else root.setAttribute('data-theme',m);
-  var bs=document.querySelectorAll('[data-theme-set]');
-  for(var i=0;i<bs.length;i++)bs[i].setAttribute('aria-pressed',String(bs[i].getAttribute('data-theme-set')===m));
-  if(save){try{localStorage.setItem('mcc-theme',m);}catch(e){}}
-}
-(function(){
-  var bs=document.querySelectorAll('[data-theme-set]');
-  for(var i=0;i<bs.length;i++)bs[i].addEventListener('click',function(e){applyTheme(e.currentTarget.getAttribute('data-theme-set'),true);});
-  try{var m=localStorage.getItem('mcc-theme');if(m==='light'||m==='dark')applyTheme(m,false);}catch(e){}
-})();
 
 function all(){heroUpdate();drawE1();drawL2();drawL3();drawE4();}
 var raf=0;window.addEventListener('resize',function(){cancelAnimationFrame(raf);raf=requestAnimationFrame(function(){drawE1();drawL2();drawL3();drawE4();});});
 all();renderQ();
 })();
-</script>
 
-</body></html>
+</script>
+<script>
+
+const PAGE = {
+  key: 'atelier-identification-mcc-v1',
+  courseTitle: 'Cours : identifier un moteur à courant continu',
+  quizTitle: 'Identification d’un MCC',
+  quizIntro: 'Huit questions sur les quatre essais d’identification et l’interprétation des résultats.',
+  help: '<p>Identification des paramètres d’un moteur à courant continu (moteur du gyropode Geeros) en quatre essais : rotor bloqué (R, L), régime permanent (Ke, Kc), frottements (Cf, f) et lâcher (Je). Chaque mesure simulée se superpose au modèle en réglant les paramètres à la main.</p>'
+};
+const SECTION = id => root => { root.classList.add('simws'); root.append($('#hold #' + id)); requestAnimationFrame(() => window.dispatchEvent(new Event('resize'))); };   /* les graphiques se redimensionnent à la largeur réelle */
+const WORKSHOPS = [
+  { id: 'demo', title: 'Moteur identifié', hint: 'Faire varier la tension : vitesse, courant et frottement sec du modèle identifié.', mount: SECTION('demo') },
+  { id: 'e1', title: 'R et L', hint: 'Rotor bloqué : superposer le premier ordre du modèle à la réponse en courant mesurée.', mount: SECTION('essai-1') },
+  { id: 'e2', title: 'Ke et Kc', hint: 'Régime permanent : placer la droite e = Ke·ω et voir l’effet de la valeur de R.', mount: SECTION('essai-2') },
+  { id: 'e3', title: 'Cf et f', hint: 'Mêmes relevés côté courant : ordonnée à l’origine et pente donnent les frottements.', mount: SECTION('essai-3') },
+  { id: 'e4', title: 'Je', hint: 'Lâcher : ajuster l’inertie pour superposer la décroissance de la vitesse.', mount: SECTION('essai-4') }
+];
+const qa = (q, o, a, w) => ({ q, o, a, w });
+const ACT = {
+  demo: { title: 'Moteur identifié', level: 'Niveau 1 · Découvrir', time: '10 min', course: 'methode',
+    goal: 'Voir ce que permet le modèle identifié avant de refaire l’identification.',
+    steps: ['Montez la tension de 0 à 6 V. À partir de quelle tension le rotor décolle-t-il ? Quel terme du modèle l’explique ?', 'À 6 V, relevez la vitesse moteur, la vitesse en sortie du réducteur et le courant. Vérifiez le rapport 34:1.', 'Écrivez les deux équations de régime permanent affichées sous le simulateur et repérez les sept paramètres à identifier.'],
+    defi: { q: 'Pourquoi le courant n’est-il pas nul à vide, en régime permanent ?', a: 'Le couple moteur K<sub>c</sub>·i doit compenser les frottements C<sub>f</sub> + f·ω : sans charge, il reste un <b>courant à vide</b> non nul.' },
+    qcm: [qa('Sous la tension de décollage, le rotor reste immobile à cause :', ['de l’inductance', 'du frottement sec C<sub>f</sub>', 'de la fcem', 'du réducteur'], 1, 'Tant que K<sub>c</sub>·i &lt; C<sub>f</sub>, le couple moteur ne vainc pas le frottement sec.'),
+      qa('Le réducteur 34:1 fait tourner l’arbre de sortie :', ['34 fois plus vite que le rotor', '34 fois moins vite que le rotor', 'à la même vitesse', '2 fois moins vite'], 1, 'ω<sub>sortie</sub> = ω<sub>moteur</sub>/34.')] },
+  e1: { title: 'Essai 1 : R et L', level: 'Niveau 2 · Analyser', time: '20 min', course: 'methode',
+    goal: 'Identifier R et L sur la réponse en courant, rotor bloqué.',
+    steps: ['Partez de la valeur constructeur R = 3,33 Ω : le palier du modèle coïncide-t-il avec la mesure ?', 'Réglez R pour que les paliers coïncident. Déduisez R de U/i<sub>∞</sub>.', 'Lisez τ au temps où le courant atteint 63 % de son palier, puis calculez L = R·τ.', 'Affichez l’ajustement et comparez vos valeurs.'],
+    defi: { q: 'Avec un échelon de 0,2 V, le palier vaut 0,227 A et 63 % du palier est atteint en 3 ms. Que valent R et L ?', a: 'R = 0,2/0,227 ≈ <b>0,88 Ω</b> ; L = R·τ = 0,88 × 0,003 ≈ <b>2,6 mH</b>.' },
+    qcm: [qa('Rotor bloqué, la fcem est nulle car :', ['i = 0', 'ω = 0', 'L = 0', 'u = 0'], 1, 'e = K<sub>e</sub>·ω et ω = 0.'),
+      qa('τ se lit à :', ['37 % du palier', '63 % du palier', '95 % du palier', '100 % du palier'], 1, '1 − e<sup>−1</sup> ≈ 0,63.')] },
+  e2: { title: 'Essai 2 : Ke et Kc', level: 'Niveau 2 · Analyser', time: '20 min', course: 'methode',
+    goal: 'Tracer la fcem en fonction de la vitesse et en déduire K<sub>e</sub> = K<sub>c</sub>.',
+    steps: ['Placez la droite à la main (pente et ordonnée), en réduisant les résidus rouges.', 'Lancez les moindres carrés : l’ordonnée est-elle proche de zéro ? Pourquoi devrait-elle l’être ?', 'Changez la valeur de R utilisée pour calculer e = u − R·i : comment varie K<sub>e</sub> ?', 'Comparez K<sub>e</sub> à la valeur constructeur, ramenée à l’arbre moteur.'],
+    defi: { q: 'Le constructeur donne K<sub>e</sub> = 0,34 V/(rad/s) en sortie du réducteur 34:1. Quelle valeur attend-on côté rotor ?', a: 'K<sub>e,rotor</sub> = 0,34/34 = <b>0,01 V/(rad/s)</b>.' },
+    qcm: [qa('La pente de la droite e(ω) donne :', ['R', 'K<sub>e</sub>', 'C<sub>f</sub>', 'J<sub>e</sub>'], 1, 'e = K<sub>e</sub>·ω.'),
+      qa('Une erreur sur R se reporte :', ['sur K<sub>e</sub> seulement', 'sur K<sub>e</sub>, puis sur C<sub>f</sub>, f et J<sub>e</sub>', 'sur aucun autre paramètre', 'sur L seulement'], 1, 'Chaque essai réutilise les résultats du précédent.')] },
+  e3: { title: 'Essai 3 : Cf et f', level: 'Niveau 2 · Analyser', time: '20 min', course: 'methode',
+    goal: 'Exploiter la droite i(ω) pour identifier les frottements sec et visqueux.',
+    steps: ['Placez la droite i(ω), puis lancez les moindres carrés.', 'Déduisez C<sub>f</sub> = K<sub>c</sub> × ordonnée et f = K<sub>c</sub> × pente.', 'Observez le signe des résidus de la plus basse à la plus haute vitesse : sont-ils répartis au hasard ? Que suggère une tendance ?'],
+    defi: { q: 'Ordonnée 0,109 A et pente 3,6·10<sup>−4</sup> A/(rad/s), avec K<sub>c</sub> = 0,01 N·m/A. Que valent C<sub>f</sub> et f ?', a: 'C<sub>f</sub> = 0,01 × 0,109 = <b>1,09·10<sup>−3</sup> N·m</b> ; f = 0,01 × 3,6·10<sup>−4</sup> = <b>3,6·10<sup>−6</sup> N·m·s</b>.' },
+    qcm: [qa('L’ordonnée à l’origine de i(ω) vaut :', ['f/K<sub>c</sub>', 'C<sub>f</sub>/K<sub>c</sub>', 'K<sub>e</sub>', 'R'], 1, 'i = C<sub>f</sub>/K<sub>c</sub> + (f/K<sub>c</sub>)·ω.'),
+      qa('Des résidus qui changent de signe de façon régulière avec ω indiquent :', ['un modèle parfait', 'un modèle linéaire insuffisant', 'une erreur de lecture du courant uniquement', 'un rotor bloqué'], 1, 'Une tendance dans les résidus signale un effet non pris en compte par la droite.')] },
+  e4: { title: 'Essai 4 : Je', level: 'Niveau 3 · Approfondir', time: '20 min', course: 'bilan',
+    goal: 'Identifier l’inertie équivalente à partir de la décroissance de vitesse après coupure.',
+    steps: ['Réglez la vitesse initiale ω₀, puis ajustez J<sub>e</sub> pour superposer modèle et mesure.', 'Relevez τ = J<sub>e</sub>/f et le temps d’arrêt.', 'Décochez le frottement sec : le rotor s’arrête-t-il encore en un temps fini ? Expliquez avec la solution ω(t).'],
+    defi: { q: 'Avec f = 3,6·10<sup>−6</sup> N·m·s et τ = 0,16 s, que vaut J<sub>e</sub> ?', a: 'J<sub>e</sub> = f·τ = 3,6·10<sup>−6</sup> × 0,16 ≈ <b>5,8·10<sup>−7</sup> kg·m²</b>.' },
+    qcm: [qa('Après coupure de l’alimentation, le moteur est freiné par :', ['la fcem seule', 'les frottements sec et visqueux', 'l’inductance', 'le courant'], 1, 'i = 0 donc C<sub>m</sub> = 0 : J<sub>e</sub>·dω/dt = −C<sub>f</sub> − f·ω.'),
+      qa('La tension mesurée aux bornes après coupure est l’image de :', ['la vitesse', 'le courant', 'l’accélération', 'la position'], 0, 'i = 0, donc u = e = K<sub>e</sub>·ω.')] }
+};
+const COURSE = [
+  { id: 'methode', t: 'Méthode : quatre équations, quatre essais', h: '<div class="sim">' + '<div class="wrap">\n  \n  <div class="prose">\n    <p>Le modèle de connaissance du moteur tient en quatre relations. Chaque essai isole un morceau du modèle en rendant les autres termes nuls.</p>\n    <div class="eq">u(t) = e(t) + R·i(t) + L·di/dt</div>\n    <div class="eq">e(t) = K<sub>e</sub>·ω<sub>m</sub>(t)</div>\n    <div class="eq">C<sub>m</sub>(t) = K<sub>c</sub>·i(t)</div>\n    <div class="eq">J<sub>e</sub>·dω<sub>m</sub>/dt = C<sub>m</sub> − C<sub>f</sub> − f·ω<sub>m</sub></div>\n    <p>Les essais se suivent parce que chacun réutilise le résultat du précédent. Une erreur sur <span class="m">R</span> se retrouve donc dans <span class="m">K<sub>e</sub></span>, puis dans <span class="m">C<sub>f</sub></span> et <span class="m">f</span>, puis dans <span class="m">J<sub>e</sub></span>.</p>\n  </div>\n  <div class="steps">\n    <a class="step" href="#essai-1"><span class="k">Essai 1</span><span class="t">Rotor bloqué</span><span class="e">ω = 0 ⇒ e = 0</span><span class="u">Trouve R et L. Ne dépend de rien.</span></a>\n    <a class="step" href="#essai-2"><span class="k">Essai 2</span><span class="t">Régime permanent, plusieurs tensions</span><span class="e">e = u − R·i = K<sub>e</sub>·ω</span><span class="u">Trouve K<sub>e</sub> et K<sub>c</sub>. Utilise R.</span></a>\n    <a class="step" href="#essai-3"><span class="k">Essai 3</span><span class="t">Mêmes relevés, côté courant</span><span class="e">K<sub>c</sub>·i = C<sub>f</sub> + f·ω</span><span class="u">Trouve C<sub>f</sub> et f. Utilise K<sub>c</sub>.</span></a>\n    <a class="step" href="#essai-4"><span class="k">Essai 4</span><span class="t">Lâcher</span><span class="e">i = 0 : J<sub>e</sub>·dω/dt = −C<sub>f</sub> − f·ω</span><span class="u">Trouve J<sub>e</sub>. Utilise C<sub>f</sub> et f.</span></a>\n  </div>\n</div>' + '</div>' },
+  { id: 'bilan', t: 'Bilan : le constructeur avait-il raison ?', h: '<div class="sim">' + '<div class="wrap">\n  \n  <div class="prose"><p><span class="m">K<sub>e</sub></span> est confirmé à environ 1 % près. <span class="m">R</span> s\'écarte de 74 %, bien au-delà des 30 % recherchés : c\'est la valeur à discuter en premier, puisqu\'elle sert à calculer <span class="m">e</span>, donc <span class="m">K<sub>e</sub></span>, <span class="m">C<sub>f</sub></span>, <span class="m">f</span> et <span class="m">J<sub>e</sub></span>.</p></div>\n  <div class="panel tblw" style="padding:6px 12px">\n    <table>\n      <thead><tr><th>Paramètre</th><th>Constructeur</th><th>Identifié</th><th>Écart (repère à 30 %)</th></tr></thead>\n      <tbody>\n        <tr><td><span class="m">R</span> (Ω)</td><td class="n">3,33</td><td class="n">0,88</td><td><div class="ec"><span>74 %</span><div class="bar" style="flex:1"><i class="hi" style="width:73.6%"></i><u style="left:30%"></u></div></div></td></tr>\n        <tr><td><span class="m">L</span> (mH)</td><td class="n">non fournie</td><td class="n">2,6</td><td class="note">Fiche sans inductance</td></tr>\n        <tr><td><span class="m">K<sub>e</sub> = K<sub>c</sub></span> (mV/(rad/s))</td><td class="n">10</td><td class="n">9,88</td><td><div class="ec"><span>1,2 %</span><div class="bar" style="flex:1"><i style="width:1.2%"></i><u style="left:30%"></u></div></div></td></tr>\n        <tr><td><span class="m">C<sub>f</sub></span> (mN·m)</td><td class="n">non fournie</td><td class="n">1,09</td><td class="note">Identifié seulement</td></tr>\n        <tr><td><span class="m">f</span> (µN·m·s)</td><td class="n">non fournie</td><td class="n">3,6</td><td class="note">Identifié seulement</td></tr>\n        <tr><td><span class="m">J<sub>e</sub></span> (10<sup>−7</sup> kg·m²)</td><td class="n">non fournie</td><td class="n">5,76</td><td class="note">Rotor + réducteur, côté moteur</td></tr>\n      </tbody>\n    </table>\n  </div>\n  <div class="prose" style="margin-top:26px"><h3>Pour le rapport d\'activité</h3><p class="note">La dernière question du TP demande une synthèse, ses limites de validité et un regard critique. Chaque piste s\'ouvre.</p></div>\n  <div style="margin-top:12px;max-width:760px">\n    <details><summary>Pourquoi 0,88 Ω au lieu de 3,33 Ω ?</summary><div class="d">La valeur du constructeur est une extrapolation à rotor bloqué : la fiche la marque « Stall Extrapolation ». La mesure, elle, est faite sous 0,2 V seulement. Quel rôle jouent le contact balais-collecteur, l\'échauffement, ou un rotor qui n\'est pas réellement bloqué ?</div></details>\n    <details><summary>Que signifie l\'ordonnée à l\'origine de e(ω) ?</summary><div class="d">Le modèle prévoit une fcem nulle à vitesse nulle. La régression donne environ 0,16 V. Une chute de tension aux balais, ou une erreur sur R, peuvent l\'expliquer. Dans le simulateur de l\'essai 2, que devient cette ordonnée quand R change ?</div></details>\n    <details><summary>Pourquoi Kc = Ke en unités SI ?</summary><div class="d">Écrivez la puissance électrique convertie en puissance mécanique, sans pertes : e·i = C<sub>m</sub>·ω. Remplacez e et C<sub>m</sub> par leurs expressions et simplifiez.</div></details>\n    <details><summary>Les résidus de la régression i(ω) sont-ils aléatoires ?</summary><div class="d">Dans l\'essai 3, le point à plus basse vitesse est nettement sous la droite et les points voisins sont au-dessus. Un frottement sec constant suffit-il à décrire le comportement à basse vitesse ?</div></details>\n    <details><summary>Quelle confiance accorder à Je ?</summary><div class="d">J<sub>e</sub> = f × (J<sub>e</sub>/f). Or f est très petit (3,6 µN·m·s) et vient d\'une pente faible. L\'erreur relative sur f s\'ajoute à celle sur τ. Comment l\'incertitude sur J<sub>e</sub> se compare-t-elle à celle sur K<sub>e</sub> ?</div></details>\n    <details><summary>Quel terme domine l\'incertitude sur le courant ?</summary><div class="d">L\'incertitude totale suit δX<sub>tot</sub> = √(Σ δX<sub>i</sub>²), avec le boîtier PicoScope, la pince ampèremétrique et le bruit. Pour un courant de 225 mA, comparez les trois contributions à partir des fiches de l\'annexe.</div></details>\n    <details><summary>Et avec le robot chargé ?</summary><div class="d">J<sub>e</sub> est l\'inertie du rotor et du réducteur ramenée à l\'axe moteur. Sur le Geeros, les roues et le châssis ajoutent une inertie : comment se ramène-t-elle à l\'axe moteur à travers un réducteur de rapport 34 ?</div></details>\n  </div>\n</div>' + '</div>' }
+];
+const QUIZ = [
+ {q:'Rotor bloqué : pourquoi la fcem est-elle nulle ?',o:['Parce que le courant est nul','Parce que ω = 0 et e = Ke·ω','Parce que L = 0','Parce que la tension est constante'],a:1,x:'La fcem est proportionnelle à la vitesse : ω = 0 donne e = 0, et il reste u = R·i + L·di/dt.'},
+ {q:'Rotor bloqué, quel est le gain statique de H(p) = I(p)/U(p) ?',o:['R','1/R','L/R','1/L'],a:1,x:'H(p) = (1/R)/(1 + (L/R)·p). En régime établi, i = u/R, donc le gain statique vaut 1/R.'},
+ {q:'Sur la réponse i(t) à un échelon, à quel pourcentage de la valeur finale lit-on τ ?',o:['37 %','50 %','63 %','95 %'],a:2,x:'1 − e⁻¹ ≈ 0,63. Le temps à 63 % de la valeur finale vaut τ = L/R.'},
+ {q:'Le constructeur donne Ke = 0,34 V/(rad/s) en sortie du réducteur 34:1. Que vaut Ke côté rotor ?',o:['0,34 V/(rad/s)','0,01 V/(rad/s)','11,6 V/(rad/s)','0,058 V/(rad/s)'],a:1,x:'Le rotor tourne 34 fois plus vite que la sortie : Ke(rotor) = 0,34 / 34 = 0,01 V/(rad/s). Il faut toujours préciser l’arbre de référence.'},
+ {q:'Pourquoi Kc = Ke en unités SI ?',o:['Par définition du constructeur','Parce que la puissance électrique convertie égale la puissance mécanique : e·i = Cm·ω','Parce que R est petite','Parce que le réducteur est idéal'],a:1,x:'Sans pertes, Ke·ω·i = Kc·i·ω, donc Kc = Ke.'},
+ {q:'En régime permanent, que représente l’ordonnée à l’origine de i(ω) ?',o:['f/Kc','Cf/Kc','Ke','R'],a:1,x:'Kc·i = Cf + f·ω, soit i = Cf/Kc + (f/Kc)·ω. L’ordonnée vaut Cf/Kc et la pente f/Kc.'},
+ {q:'Après la coupure de l’alimentation, que mesure la tension aux bornes du moteur ?',o:['La tension de l’alimentation','R·i','La fcem e = Ke·ω, donc la vitesse','Rien : elle est nulle'],a:2,x:'Le courant est nul, donc u = e = Ke·ω. L’oscilloscope visualise la décélération du rotor.'},
+ {q:'Pourquoi le rotor s’arrête-t-il en un temps fini au lieu de décroître indéfiniment ?',o:['L’inductance retient l’énergie','Le frottement sec : l’exponentielle tend vers −Cf/f, qui est négatif','Le réducteur bloque','La résistance est trop faible'],a:1,x:'ω(t) = (ω₀ + Cf/f)·e^(−t/τ) − Cf/f s’annule en un temps fini. Sans Cf, on retrouve une exponentielle pure qui ne s’annule jamais.'}
+].map(x => ({ q: x.q, o: x.o, a: x.a, w: x.x }));
+
+/* ===================== CHARTE COMMUNE SII — moteur des pages =====================
+   La page définit PAGE, WORKSHOPS, ACT, COURSE et QUIZ ; ce moteur gère le bandeau
+   (Catalogue, Activité, Cours, Quiz, Aide, thème), les ateliers, le panneau Activité,
+   la vue Cours et la vue Quiz. */
+const $ = s => document.querySelector(s);
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  if (attrs) for (const k in attrs) {
+    const v = attrs[k];
+    if (v == null || v === false) continue;
+    if (k === 'html') e.innerHTML = v;
+    else if (k.startsWith('on') && typeof v === 'function') e.addEventListener(k.slice(2), v);
+    else if (k === 'class') e.className = v;
+    else if (v === true) e.setAttribute(k, '');
+    else e.setAttribute(k, v);
+  }
+  kids.flat(Infinity).forEach(c => { if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(String(c))); });
+  return e;
+}
+function isSmall() { try { return window.matchMedia('(max-width:820px)').matches; } catch (e) { return false; } }
+function lsGet(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* stockage indisponible */ } }
+function cssVar(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.tm); toast.tm = setTimeout(() => { t.hidden = true; }, 2200); }
+
+/* ---- thème clair / sombre (choix mémorisé pour tout le site) ---- */
+const THEME_KEY = 'sii-theme';
+function themeCur() { return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'; }
+function themeSet(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  try { localStorage.setItem(THEME_KEY, t); } catch (e) { /* stockage indisponible */ }
+  const b = $('#bTheme');
+  if (b) { b.setAttribute('aria-pressed', t === 'dark' ? 'true' : 'false'); b.title = t === 'dark' ? 'Passer en thème clair' : 'Passer en thème sombre'; }
+  window.dispatchEvent(new Event('themechange'));
+}
+
+/* ---- ateliers ---- */
+const UI = { cur: WORKSHOPS[0].id };
+const AS = { key: WORKSHOPS[0].id, tab: 'steps', open: false, st: lsGet(PAGE.key + '-act', {}), arm: null };
+const CS = { open: false, id: COURSE[0].id };
+const QS = { open: false, st: lsGet(PAGE.key + '-quiz', { a: {}, checked: false, shown: false }) };
+function wsById(id) { return WORKSHOPS.find(w => w.id === id) || WORKSHOPS[0]; }
+function renderSeg() {
+  const seg = $('#wsSeg'); seg.innerHTML = '';
+  WORKSHOPS.forEach((w, i) => seg.append(h('button', { type: 'button', role: 'tab', 'aria-pressed': w.id === UI.cur ? 'true' : 'false', 'aria-selected': w.id === UI.cur ? 'true' : 'false', onclick: () => gotoWs(w.id) }, (i + 1) + '. ' + w.title)));
+}
+function mountWs() {
+  const w = wsById(UI.cur), root = $('#ws');
+  $('#hint').textContent = w.hint;
+  root.querySelectorAll(':scope > .keep').forEach(k => $('#hold').append(k));   /* simulateurs persistants : mis de côté, jamais détruits */
+  root.innerHTML = '';
+  w.mount(root);
+  const sc = $('#scroller'); if (sc) sc.scrollTop = 0;
+}
+function gotoWs(id) {
+  const old = wsById(UI.cur); if (old.leave) old.leave();
+  closeViews();
+  UI.cur = id; AS.key = id; AS.tab = 'steps';
+  renderSeg(); mountWs(); renderAct();
+}
+/* une seule vue plein écran à la fois : Cours ou Quiz */
+function closeViews() { if (CS.open) { CS.open = false; renderCourse(); } if (QS.open) { QS.open = false; renderQuiz(); } }
+
+/* ---- QCM partagé (Activité et Quiz) ---- */
+function qcmBlock(list, s, save, rerender, tags) {
+  const frag = h('div'), show = s.checked || s.shown, n = list.length;
+  list.forEach((q, i) => {
+    const fs = h('fieldset', { class: 'q' }, h('legend', null, (i + 1) + '. ', h('span', { html: q.q }), tags && q.c ? h('span', { class: 'qtag' }, q.c) : null));
+    q.o.forEach((o, j) => {
+      const good = show && j === q.a, bad = s.checked && !s.shown && s.a[i] === j && j !== q.a;
+      const inp = h('input', { type: 'radio', name: (tags ? 'qz' : 'qa') + i, checked: show && s.shown ? j === q.a : s.a[i] === j, disabled: show });
+      inp.addEventListener('change', () => { s.a[i] = j; save(); rerender(); });
+      fs.append(h('label', { class: 'opt' + (good ? ' good' : '') + (bad ? ' bad' : '') }, inp, h('span', { html: o + (good ? '  ✓' : '') + (bad ? '  ✗' : '') })));
+    });
+    if (show) { const miss = s.a[i] == null && !s.shown; fs.append(h('p', { class: 'why', html: (miss ? 'Sans réponse. ' : '') + q.w })); }
+    frag.append(fs);
+  });
+  const done = Object.keys(s.a).length, score = list.filter((q, i) => s.a[i] === q.a).length;
+  frag.append(h('p', { class: 'small' }, s.shown ? 'Réponses affichées.' : s.checked ? '' : done + ' réponse(s) sur ' + n + '.'));
+  if (s.checked && !s.shown) frag.append(h('p', { class: 'score' }, 'Score : ' + score + ' / ' + n));
+  const row = h('div', { class: 'files' });
+  if (!show) row.append(h('button', { class: 'btn pri', type: 'button', onclick: () => { s.checked = true; save(); rerender(); } }, 'Corriger'));
+  row.append(h('button', { class: 'btn', type: 'button', onclick: () => { s.shown = true; save(); rerender(); } }, 'Afficher les réponses'));
+  if (show) row.append(h('button', { class: 'btn', type: 'button', onclick: () => { s.a = {}; s.checked = false; s.shown = false; save(); rerender(); } }, 'Recommencer'));
+  frag.append(row);
+  return frag;
+}
+
+/* ---- panneau Activité ---- */
+function actSave() { lsSet(PAGE.key + '-act', AS.st); }
+function actState() { return AS.st[AS.key] || (AS.st[AS.key] = { a: {}, checked: false, shown: false }); }
+function renderAct() {
+  const box = $('#act'), btn = $('#bAct');
+  btn.setAttribute('aria-pressed', AS.open ? 'true' : 'false'); btn.classList.toggle('pri', AS.open);
+  box.hidden = !AS.open;
+  if (!AS.open) { box.innerHTML = ''; return; }
+  const oldB = box.querySelector('.pbody'), tag = AS.key + '|' + AS.tab, keep = oldB && box.dataset.k === tag ? oldB.scrollTop : 0;
+  box.dataset.k = tag; box.innerHTML = '';
+  const a = ACT[AS.key];
+  const close = h('button', { class: 'btn sm', type: 'button', onclick: () => { AS.open = false; renderAct(); } }, 'Fermer');
+  box.append(h('div', { class: 'phead' }, h('b', null, 'Activité'), h('span', { class: 'sub' }, a.title), close));
+  box.append(h('div', { class: 'tabs', role: 'tablist' },
+    h('button', { type: 'button', role: 'tab', 'aria-selected': AS.tab === 'steps' ? 'true' : 'false', onclick: () => { AS.tab = 'steps'; renderAct(); } }, 'Consignes'),
+    h('button', { type: 'button', role: 'tab', 'aria-selected': AS.tab === 'qcm' ? 'true' : 'false', onclick: () => { AS.tab = 'qcm'; renderAct(); } }, 'Questions (' + a.qcm.length + ')')));
+  const body = h('div', { class: 'pbody' });
+  if (AS.tab === 'steps') {
+    body.append(h('p', { class: 'small' }, a.level + ' · environ ' + a.time), h('div', { class: 'goal' }, h('b', null, 'Objectif. '), h('span', { html: a.goal })));
+    body.append(h('ol', { class: 'steps' }, a.steps.map(s => h('li', { html: s }))));
+    if (a.defi) body.append(h('div', { class: 'defi' }, h('b', null, 'Défi'), h('p', { html: a.defi.q }), h('details', null, h('summary', null, 'Voir la réponse'), h('p', { html: a.defi.a }))));
+    if (a.course) body.append(h('p', null, h('button', { class: 'btn', type: 'button', onclick: () => openCourse(a.course) }, 'Voir le cours : ' + courseSection(a.course).t)));
+    body.append(h('p', null, h('button', { class: 'btn', type: 'button', onclick: ev => {
+      const b = ev.currentTarget;
+      if (!AS.arm) { b.textContent = 'Confirmer ? Les réglages seront effacés'; AS.arm = setTimeout(() => { b.textContent = 'Recommencer l’atelier'; AS.arm = null; }, 3500); return; }
+      clearTimeout(AS.arm); AS.arm = null; const w = wsById(UI.cur); if (w.reset) w.reset(); mountWs(); renderAct(); } }, 'Recommencer l’atelier')));
+    body.append(h('p', null, h('button', { class: 'btn pri', type: 'button', onclick: () => { AS.tab = 'qcm'; renderAct(); } }, 'Passer aux questions')));
+  } else body.append(qcmBlock(a.qcm, actState(), actSave, renderAct, false));
+  box.append(body); body.scrollTop = keep;
+}
+
+/* ---- vue Cours ---- */
+function courseSection(id) { return COURSE.find(s => s.id === id) || COURSE[0]; }
+function renderCourse() {
+  const box = $('#course'), btn = $('#bCourse');
+  btn.setAttribute('aria-pressed', CS.open ? 'true' : 'false'); btn.classList.toggle('pri', CS.open);
+  box.hidden = !CS.open; syncWork();
+  if (!CS.open) { box.innerHTML = ''; return; }
+  box.innerHTML = '';
+  const cur = courseSection(CS.id), idx = COURSE.indexOf(cur), go = id => { CS.id = id; renderCourse(); };
+  const nav = h('nav', { class: 'ctoc', 'aria-label': 'Sommaire du cours' }, COURSE.map((s, i) => h('button', { type: 'button', class: s.id === cur.id ? 'on' : '', 'aria-current': s.id === cur.id ? 'true' : 'false', onclick: () => go(s.id) }, (i + 1) + '. ' + s.t)));
+  const sel = h('select', { class: 'ctoc-sel', 'aria-label': 'Choisir une section', onchange: e => go(e.target.value) }, COURSE.map((s, i) => h('option', { value: s.id, selected: s.id === cur.id }, (i + 1) + '. ' + s.t)));
+  const art = h('article', { class: 'cbody' });
+  art.append(h('p', { class: 'ckick' }, 'Cours · section ' + (idx + 1) + ' sur ' + COURSE.length), h('h2', null, cur.t), h('div', { html: cur.h }));
+  art.append(h('div', { class: 'cpn' },
+    idx > 0 ? h('button', { class: 'btn', type: 'button', onclick: () => go(COURSE[idx - 1].id) }, '← ' + COURSE[idx - 1].t) : h('span'),
+    idx < COURSE.length - 1 ? h('button', { class: 'btn pri', type: 'button', onclick: () => go(COURSE[idx + 1].id) }, COURSE[idx + 1].t + ' →') : h('span')));
+  box.append(h('div', { class: 'ctop' }, h('b', null, PAGE.courseTitle), h('button', { class: 'btn pri sm', type: 'button', onclick: () => { CS.open = false; renderCourse(); } }, 'Retour à l’atelier')),
+    sel, h('div', { class: 'cwrap' }, nav, art));
+  if (cur.after) cur.after(art);
+}
+function openCourse(id) { if (QS.open) { QS.open = false; renderQuiz(); } if (id) CS.id = id; CS.open = true; renderCourse(); }
+
+/* ---- vue Quiz (QCM de synthèse de la page) ---- */
+function quizSave() { lsSet(PAGE.key + '-quiz', QS.st); }
+function renderQuiz() {
+  const box = $('#quiz'), btn = $('#bQuiz');
+  btn.setAttribute('aria-pressed', QS.open ? 'true' : 'false'); btn.classList.toggle('pri', QS.open);
+  box.hidden = !QS.open; syncWork();
+  if (!QS.open) { box.innerHTML = ''; return; }
+  const keep = box.querySelector('.qwrap') ? box.querySelector('.qwrap').scrollTop : 0;
+  box.innerHTML = '';
+  const body = h('div', { class: 'qbody' }, h('p', { class: 'ckick' }, 'Quiz de synthèse · ' + QUIZ.length + ' questions'), h('h2', null, PAGE.quizTitle || 'Quiz'),
+    PAGE.quizIntro ? h('p', { class: 'small', html: PAGE.quizIntro }) : null);
+  body.append(qcmBlock(QUIZ, QS.st, quizSave, renderQuiz, true));
+  const wrap = h('div', { class: 'qwrap' }, body);
+  box.append(h('div', { class: 'ctop' }, h('b', null, 'Quiz'), h('button', { class: 'btn pri sm', type: 'button', onclick: () => { QS.open = false; renderQuiz(); } }, 'Retour à l’atelier')), wrap);
+  wrap.scrollTop = keep;
+}
+function syncWork() {
+  const full = CS.open || QS.open;
+  $('#work').hidden = full; $('#modes').hidden = full;
+  if (!full) { const w = wsById(UI.cur); if (w.show) w.show(); }
+}
+
+/* ---- aide ---- */
+function closeDlg() { $('#dlg').hidden = true; $('#dlg').innerHTML = ''; }
+function openDlg(title, body) {
+  const d = $('#dlg'); d.innerHTML = ''; d.hidden = false;
+  d.append(h('div', { class: 'dlgbox', role: 'dialog', 'aria-label': title }, h('header', null, h('b', null, title), h('button', { class: 'btn sm', type: 'button', onclick: closeDlg }, 'Fermer')), h('div', { class: 'dbody' }, body)));
+  d.onclick = ev => { if (ev.target === d) closeDlg(); };
+}
+const HELP_COMMON = '<h3>Utilisation</h3><ul><li>Choisissez un atelier dans la barre sous le titre.</li>'
+  + '<li><b>Activité</b> : consignes guidées, un défi et quelques questions corrigées pour l’atelier en cours.</li>'
+  + '<li><b>Cours</b> : le cours complet, section par section.</li>'
+  + '<li><b>Quiz</b> : un QCM de synthèse sur toute la page, avec correction.</li>'
+  + '<li>Le bouton ☾ / ☀ bascule entre thème clair et thème sombre ; <b>← Catalogue</b> ramène à la liste de toutes les pages.</li></ul>'
+  + '<h3>Vos données</h3><p>Vos réponses et le thème choisi sont mémorisés dans ce navigateur uniquement.</p>';
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#dlg').hidden) closeDlg(); });
+$('#bAct').addEventListener('click', () => { closeViews(); AS.open = !AS.open; renderAct(); });
+$('#bCourse').addEventListener('click', () => { if (CS.open) { CS.open = false; renderCourse(); } else openCourse(); });
+$('#bQuiz').addEventListener('click', () => { if (CS.open) { CS.open = false; renderCourse(); } QS.open = !QS.open; renderQuiz(); });
+$('#bHelp').addEventListener('click', () => openDlg('Aide', h('div', { html: PAGE.help + HELP_COMMON })));
+$('#bTheme').addEventListener('click', () => themeSet(themeCur() === 'dark' ? 'light' : 'dark'));
+(function init() { themeSet(themeCur()); AS.open = !isSmall(); renderSeg(); mountWs(); renderAct(); renderCourse(); renderQuiz(); })();
+
+</script>
+</body>
+</html>
