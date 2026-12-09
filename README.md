@@ -40,8 +40,7 @@ Aucune installation : chaque outil s'ouvre directement dans le navigateur. Toute
 
 | Outil | Description |
 |---|---|
-| [Capteurs de position angulaire](https://siicpgeamansur.github.io/SLCI/capteurs.html) | Trois onglets : [potentiomètre rotatif](https://siicpgeamansur.github.io/SLCI/capteurs.html#pot) (pont diviseur, sensibilité), [codeur incrémental](https://siicpgeamansur.github.io/SLCI/capteurs.html#inc) (signaux, vitesse, quadrature) et [codeur absolu](https://siicpgeamansur.github.io/SLCI/capteurs.html#abs) (binaire et code Gray). |
-| [Pont de Wheatstone](https://siicpgeamansur.github.io/SLCI/pont_Wheatstone.html) | Étude du pont de Wheatstone pour le conditionnement de capteurs résistifs. |
+| [Capteurs](https://siicpgeamansur.github.io/SLCI/capteurs.html) | Quatre onglets : [potentiomètre rotatif](https://siicpgeamansur.github.io/SLCI/capteurs.html#pot) (pont diviseur, sensibilité), [codeur incrémental](https://siicpgeamansur.github.io/SLCI/capteurs.html#inc) (signaux, vitesse, quadrature), [codeur absolu](https://siicpgeamansur.github.io/SLCI/capteurs.html#abs) (binaire et code Gray) et [jauge de contrainte et pont de Wheatstone](https://siicpgeamansur.github.io/SLCI/capteurs.html#pont) (conditionnement d'un capteur résistif). |
 
 ## Énergie et actionneurs
 

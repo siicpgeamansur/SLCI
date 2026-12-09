@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Atelier Capteurs — SLCI · CPGE</title>
-<meta name="description" content="Trois capteurs de position angulaire en onglets : potentiomètre rotatif, codeur incrémental et codeur absolu. Simulateurs, activités guidées, cours et quiz corrigé.">
+<meta name="description" content="Quatre capteurs en onglets : potentiomètre rotatif, codeur incrémental, codeur absolu et jauge de contrainte avec pont de Wheatstone. Simulateurs, activités guidées, cours et quiz corrigé.">
 <script>(function(){try{var t=localStorage.getItem('sii-theme');if(t==='dark'||(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -167,21 +167,21 @@ a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
 /* --- propre à cette page --- */
 .sim{
   --bg:#e8ecf0; --panel:#f6f8fa; --ink:#16202a; --muted:#5a6672; --line:#cbd3db; --grid:#dde3e9;
-  --disk:#2c3642; --body:#46515d; --bl:40%;
-  --a:#1b66e0; --b:#e06a00; --k:#0b8a66; --rev:#c2255c; --beam:#f5c400; --acc:#1b66e0;
+  --disk:#2c3642; --body:#46515d; --bl:40%; --metal:#b9c3cd;
+  --a:#1b66e0; --b:#e06a00; --k:#0b8a66; --rev:#c2255c; --beam:#f5c400; --acc:#1b66e0; --f:#c2255c;
   --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
 }
 [data-theme="dark"] .sim{
     --bg:#11161c; --panel:#192027; --ink:#e6ebf0; --muted:#9aa7b4; --line:#2d3843; --grid:#26303a;
-    --disk:#556372; --body:#7a8998; --bl:66%;
-    --a:#6ea8ff; --b:#ffa04d; --k:#3ed3a3; --rev:#ff6b9a; --beam:#ffd84d; --acc:#6ea8ff;
+    --disk:#556372; --body:#7a8998; --bl:66%; --metal:#5b6978;
+    --a:#6ea8ff; --b:#ffa04d; --k:#3ed3a3; --rev:#ff6b9a; --beam:#ffd84d; --acc:#6ea8ff; --f:#ff6b9a;
     color-scheme:dark;
   }
 [data-theme="dark"] .sim{
   --bg:#11161c; --panel:#192027; --ink:#e6ebf0; --muted:#9aa7b4; --line:#2d3843; --grid:#26303a;
-  --disk:#556372; --body:#7a8998; --bl:66%;
-  --a:#6ea8ff; --b:#ffa04d; --k:#3ed3a3; --rev:#ff6b9a; --beam:#ffd84d; --acc:#6ea8ff;
+  --disk:#556372; --body:#7a8998; --bl:66%; --metal:#5b6978;
+  --a:#6ea8ff; --b:#ffa04d; --k:#3ed3a3; --rev:#ff6b9a; --beam:#ffd84d; --acc:#6ea8ff; --f:#ff6b9a;
   color-scheme:dark;
 }
 .sim *, .sim{box-sizing:border-box}
@@ -195,16 +195,9 @@ a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
 .sim .top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px 28px;flex-wrap:wrap}
 .sim .top>div:first-child{min-width:0;flex:1 1 360px}
 .sim header h1{font-size:1.7rem;line-height:1.15;margin:0 0 6px;font-weight:600;letter-spacing:-.01em;text-wrap:balance}
-.sim header p{margin:0;color:var(--muted);max-width:65ch}
-.sim .themes{width:250px;max-width:100%}
-.sim .layout{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:16px;margin-top:18px;align-items:start}
-@media (max-width:900px){.sim .layout{grid-template-columns:minmax(0,1fr)}}
-.sim .col{display:flex;flex-direction:column;gap:16px;min-width:0}
-.sim .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;min-width:0}
-.sim h2{font-size:.76rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:0 0 4px;font-weight:600}
-.sim .sub{margin:0 0 10px;font-size:.88rem;color:var(--muted);max-width:70ch}
-.sim canvas{display:block;width:100%}
 /* Potentiomètre */
+.sim.s-pot header p{margin:0;color:var(--muted);max-width:65ch}
+.sim.s-pot .sub{margin:0 0 10px;font-size:.88rem;color:var(--muted);max-width:70ch}
 .sim.s-pot #pot-dial{aspect-ratio:1/1.15;max-width:460px;margin:0 auto;cursor:grab;touch-action:none}
 .sim.s-pot #pot-dial:active{cursor:grabbing}
 .sim.s-pot #pot-schem{height:380px}
@@ -217,18 +210,28 @@ a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
 .sim.s-pot .wires .wb{background:var(--b)}
 .sim.s-pot .wires p{margin:0;font-size:.86rem;color:var(--muted);min-width:0}
 .sim.s-pot .wires strong{display:block;font-size:1.06rem;line-height:1.3;color:var(--ink);font-weight:600;margin-bottom:2px}
+.sim.s-pot .ctl+.ctl{margin-top:16px}
 .sim.s-pot .seg input:focus-visible+label{outline:2px solid var(--a);outline-offset:-3px}
+.sim.s-pot .btns{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
 .sim.s-pot button:focus-visible{outline:2px solid var(--a);outline-offset:2px}
 .sim.s-pot button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.sim.s-pot .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:12px}
 .sim.s-pot .tile.ta{border-color:var(--a)}
 .sim.s-pot .tile.tb{border-color:var(--b)}
+.sim.s-pot .tile .v{font-family:var(--mono);font-size:1.12rem;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .sim.s-pot .dot.a{background:var(--a)}
 .sim.s-pot .dot.b{background:var(--b)}
+.sim.s-pot .note{margin:10px 0 0;font-size:.86rem;color:var(--muted);max-width:75ch}
+.sim.s-pot .formulas{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:18px 22px;margin-top:6px}
 /* Codeur incrémental */
+.sim.s-inc header p{margin:0;color:var(--muted);max-width:65ch}
+.sim.s-inc .sub{margin:0 0 10px;font-size:.88rem;color:var(--muted);max-width:70ch}
 .sim.s-inc #inc-disk{aspect-ratio:1;max-width:460px;margin:0 auto}
 .sim.s-inc #inc-chrono{height:270px}
 .sim.s-inc #inc-stairs{height:210px}
+.sim.s-inc .ctl+.ctl{margin-top:16px}
 .sim.s-inc .seg input:focus-visible+label{outline:2px solid var(--a);outline-offset:-3px}
+.sim.s-inc .btns{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
 .sim.s-inc button:focus-visible{outline:2px solid var(--a);outline-offset:2px}
 .sim.s-inc .toolbar{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;margin:0 0 12px}
 .sim.s-inc .grp{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
@@ -242,17 +245,25 @@ a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
 .sim.s-inc .toolbar .seg{min-width:210px}
 .sim.s-inc .zoom{display:grid;gap:2px;flex:1 1 230px;min-width:200px}
 .sim.s-inc .zoom .t{font-size:.88rem;font-weight:500}
+.sim.s-inc .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:12px}
 .sim.s-inc .tile.ta{border-color:var(--a)}
 .sim.s-inc .tile.tb{border-color:var(--b)}
+.sim.s-inc .tile .v{font-family:var(--mono);font-size:1.12rem;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .sim.s-inc .tile .s{font-family:var(--mono);font-size:.78rem;color:var(--muted);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;margin-top:2px}
 .sim.s-inc .dot.a{background:var(--a)}
 .sim.s-inc .dot.b{background:var(--b)}
 .sim.s-inc .dot.r{background:var(--rev)}
+.sim.s-inc .note{margin:10px 0 0;font-size:.86rem;color:var(--muted);max-width:75ch}
+.sim.s-inc .formulas{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:18px 22px;margin-top:6px}
 /* Codeur absolu */
+.sim.s-abs header p{margin:0;color:var(--muted);max-width:65ch}
+.sim.s-abs .sub{margin:0 0 10px;font-size:.88rem;color:var(--muted);max-width:70ch}
 .sim.s-abs #abs-disk{aspect-ratio:1;max-width:460px;margin:0 auto}
 .sim.s-abs #abs-chrono{height:200px}
 .sim.s-abs #abs-pos{height:220px}
+.sim.s-abs .ctl+.ctl{margin-top:16px}
 .sim.s-abs .seg input:focus-visible+label{outline:2px solid var(--acc);outline-offset:-3px}
+.sim.s-abs .btns{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
 .sim.s-abs button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .sim.s-abs .toolbar{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;margin:0 0 12px}
 .sim.s-abs .zoom{display:grid;gap:2px;flex:1 1 260px;min-width:200px}
@@ -261,15 +272,52 @@ a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
 .sim.s-abs .bit{display:inline-flex;flex-direction:column;align-items:center;font-family:var(--mono);font-weight:600;font-size:1.3rem;line-height:1.2;min-width:34px;padding:4px 6px;border:2px solid currentColor;border-radius:6px}
 .sim.s-abs .bit small{font-size:.65rem;font-weight:500;opacity:.85}
 .sim.s-abs .wordinfo{text-align:center;margin-top:8px;font-family:var(--mono);font-size:.88rem;color:var(--muted)}
+.sim.s-abs .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:12px}
 .sim.s-abs .tile.ta{border-color:var(--acc)}
 .sim.s-abs .tile.tr{border-color:var(--rev)}
 .sim.s-abs .tile .l.nowrap{white-space:nowrap;font-size:.7rem;letter-spacing:-.01em}
+.sim.s-abs .tile .v{font-family:var(--mono);font-size:1.12rem;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .sim.s-abs .tile .v.bad{color:var(--rev)}
 .sim.s-abs .tile.tr .v{min-height:3em;min-height:2lh}
 .sim.s-abs .dot.r{background:var(--rev)}
 .sim.s-abs .dot.m{background:var(--muted)}
+.sim.s-abs .note{margin:10px 0 0;font-size:.86rem;color:var(--muted);max-width:75ch}
+.sim.s-abs .formulas{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:18px 22px;margin-top:6px}
+/* Pont de Wheatstone */
+.sim.s-pont header p{margin:0;color:var(--muted);max-width:68ch}
+@media (min-width:901px) and (min-height:800px){.sim.s-pont .sticky{position:sticky;top:12px}}
+.sim.s-pont .sub{margin:0 0 10px;font-size:.88rem;color:var(--muted);max-width:72ch}
+.sim.s-pont #pont-piece, .sim.s-pont #pont-zoom{height:410px}
+.sim.s-pont .bridge{height:330px}
+.sim.s-pont #pont-graph{height:260px}
+.sim.s-pont .pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px 16px}
+.sim.s-pont .cell{min-width:0}
+.sim.s-pont .cap{font-size:.86rem;margin:0 0 4px}
+.sim.s-pont .cap b{font-weight:600}
+.sim.s-pont .ctl+.ctl{margin-top:14px}
+.sim.s-pont .seg input:focus-visible+label{outline:2px solid var(--a);outline-offset:-3px}
+.sim.s-pont .btns{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.sim.s-pont button:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+.sim.s-pont button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.sim.s-pont .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:12px}
+.sim.s-pont .tile.tf{border-color:var(--f)}
+.sim.s-pont .tile.tm{border-color:var(--muted)}
+.sim.s-pont .tile.tb{border-color:var(--b)}
+.sim.s-pont .tile .v{font-family:var(--mono);font-size:1.05rem;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.sim.s-pont .dot.a{background:var(--a)}
+.sim.s-pont .dot.b{background:var(--b)}
+.sim.s-pont .dot.f{background:var(--f)}
+.sim.s-pont .note{margin:8px 0 0;font-size:.86rem;color:var(--muted);max-width:75ch}
+.sim.s-pont .note.big{color:var(--ink)}
+.sim.s-pont .formulas{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px 22px;margin-top:6px}
+.sim .themes{width:250px;max-width:100%}
+.sim .layout{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:16px;margin-top:18px;align-items:start}
+@media (max-width:900px){.sim .layout{grid-template-columns:minmax(0,1fr)}}
+.sim .col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.sim .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;min-width:0}
+.sim h2{font-size:.76rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:0 0 4px;font-weight:600}
+.sim canvas{display:block;width:100%}
 .sim .ctl{display:grid;gap:6px}
-.sim .ctl+.ctl{margin-top:16px}
 .sim .ctl-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .sim .ctl-head .t{font-weight:500}
 .sim output{font-family:var(--mono);font-weight:600;font-variant-numeric:tabular-nums}
@@ -280,20 +328,15 @@ a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
 .sim .seg label{padding:8px 10px;text-align:center;cursor:pointer;font-size:.9rem;background:var(--panel);border-left:1px solid var(--line)}
 .sim .seg label:first-of-type{border-left:0}
 .sim .seg input:checked+label{background:var(--ink);color:var(--panel)}
-.sim .btns{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
 .sim button{font:inherit;padding:8px 14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;cursor:pointer}
 .sim button:hover{border-color:var(--muted)}
-.sim .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:12px}
 .sim .tile{border-left:3px solid var(--line);padding:2px 0 2px 10px;min-width:0}
 .sim .tile.tk{border-color:var(--k)}
 .sim .tile .l{font-size:.74rem;color:var(--muted)}
-.sim .tile .v{font-family:var(--mono);font-size:1.12rem;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .sim .legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 0 0;font-size:.82rem;color:var(--muted)}
 .sim .legend span{display:inline-flex;align-items:center;gap:6px}
 .sim .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
 .sim .dot.k{background:var(--k)}
-.sim .note{margin:10px 0 0;font-size:.86rem;color:var(--muted);max-width:75ch}
-.sim .formulas{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:18px 22px;margin-top:6px}
 .sim .f{border-top:1px solid var(--line);padding-top:10px;min-width:0}
 .sim .f h3{margin:0 0 6px;font-size:.88rem;font-weight:600}
 .sim .math{font-family:Georgia,"Times New Roman",serif;font-size:1.2rem;font-style:italic;overflow-x:auto;padding-bottom:2px}
@@ -740,6 +783,185 @@ a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
       </div>
     </div>
   </section>
+</div><div class="wrap sim keep s-pont">
+  
+
+  <div class="layout">
+    <div class="col sticky">
+      <section class="panel" aria-label="Réglages">
+        <h2>Réglages</h2>
+        <div class="ctl">
+          <div class="ctl-head"><span class="t">Mode de sollicitation</span></div>
+          <div class="seg" role="radiogroup" aria-label="Mode de sollicitation">
+            <input type="radio" name="pont-mode" id="pont-mTrac" value="trac" checked><label for="pont-mTrac">Traction / compression</label>
+            <input type="radio" name="pont-mode" id="pont-mFlex" value="flex"><label for="pont-mFlex">Flexion</label>
+          </div>
+          <div class="hint" id="pont-modeHint"></div>
+        </div>
+        <div class="ctl">
+          <div class="ctl-head"><label class="t" for="pont-F">Force appliquée <i>F</i></label><output id="pont-FOut" for="pont-F">1 000 N</output></div>
+          <input type="range" id="pont-F" min="-2000" max="2000" step="10" value="1000">
+          <div class="hint" id="pont-FHint"></div>
+        </div>
+        <div class="ctl">
+          <div class="ctl-head"><label class="t" for="pont-U">Tension d'alimentation du pont <i>U</i></label><output id="pont-UOut" for="pont-U">5,0 V</output></div>
+          <input type="range" id="pont-U" min="1" max="12" step="0.5" value="5">
+        </div>
+        <div class="ctl">
+          <div class="ctl-head"><span class="t">Résistance <i>R</i> de la jauge au repos</span></div>
+          <div class="seg" role="radiogroup" aria-label="Résistance de la jauge">
+            <input type="radio" name="pont-res" id="pont-r120" value="0"><label for="pont-r120">120 Ω</label>
+            <input type="radio" name="pont-res" id="pont-r350" value="1" checked><label for="pont-r350">350 Ω</label>
+            <input type="radio" name="pont-res" id="pont-r1000" value="2"><label for="pont-r1000">1 000 Ω</label>
+          </div>
+          <div class="hint">Changez R : Um ne bouge pas.</div>
+        </div>
+        <div class="ctl">
+          <div class="ctl-head"><label class="t" for="pont-K">Facteur de jauge <i>K</i></label><output id="pont-KOut" for="pont-K">2,0</output></div>
+          <input type="range" id="pont-K" min="1.5" max="4" step="0.1" value="2">
+          <div class="hint">Jauge métallique (constantan) : K ≈ 2.</div>
+        </div>
+        <div class="btns">
+          <button type="button" id="pont-zero">F = 0 (pont équilibré)</button>
+          <button type="button" id="pont-sweep" aria-pressed="false">Balayage automatique</button>
+        </div>
+      </section>
+
+      <section class="panel" aria-label="Mesures">
+        <h2>Chaîne de mesure en direct</h2>
+        <div class="tiles">
+          <div class="tile tf"><div class="l">Force F</div><div class="v" id="pont-tF">—</div></div>
+          <div class="tile tm"><div class="l" id="pont-tSl">Contrainte σ = F / Sp</div><div class="v" id="pont-tS">—</div></div>
+          <div class="tile tm"><div class="l">Déformation ε (µε = µm/m)</div><div class="v" id="pont-tE">—</div></div>
+          <div class="tile tb"><div class="l">ΔR / R</div><div class="v" id="pont-tRR">—</div></div>
+          <div class="tile tb"><div class="l">ΔR</div><div class="v" id="pont-tdR">—</div></div>
+          <div class="tile tk"><div class="l">Tension Um du pont</div><div class="v" id="pont-tU">—</div></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="col">
+      <section class="panel" aria-label="La pièce et la jauge">
+        <h2>1 · La force déforme la pièce</h2>
+        <p class="sub mt">Une pièce d'acier en forme de S, une tige percée d'un trou en lunettes, est fixée en haut. La force F la tire vers le bas (traction) ou la pousse vers le haut (compression). Les parois minces autour des trous se déforment le plus : on y colle la jauge de contrainte. Les déformations sont fortement exagérées pour qu'on les voie.</p>
+        <p class="sub mf" hidden>La même pièce est encastrée en haut. Une force horizontale F, appliquée en bas, la fait fléchir comme une poutre. Quand F est dirigée vers la droite, la face gauche, où est collée la jauge, s'allonge et la face droite se raccourcit. Si F est dirigée vers la gauche, c'est l'inverse. Les déformations sont fortement exagérées pour qu'on les voie.</p>
+        <div class="pair">
+          <div class="cell">
+            <div class="cap"><b>La pièce</b> (pointillés : sans force)</div>
+            <canvas id="pont-piece" role="img" aria-label="Pièce métallique en S avec un trou en lunettes, une jauge collée et la force F appliquée"></canvas>
+          </div>
+          <div class="cell">
+            <div class="cap"><b>La jauge</b> vue de dessus, au repos puis déformée</div>
+            <canvas id="pont-zoom" role="img" aria-label="Jauge de contrainte au repos et déformée : le fil résistif s'allonge et sa section diminue"></canvas>
+          </div>
+        </div>
+        <p class="note">La jauge est un patch isolant qui porte un fil résistif replié en serpentin. Il suit la déformation de la pièce : sa longueur L augmente, sa section S diminue.</p>
+      </section>
+
+      <section class="panel" aria-label="Résistance de la jauge">
+        <h2>2 · La résistance de la jauge augmente</h2>
+        <p class="sub">La résistance d'un fil de résistivité ρ, de longueur L et de section S vaut R = ρL/S. Quand la jauge est étirée, L augmente et S diminue : R augmente et devient R + ΔR.</p>
+        <div class="formulas">
+          <div class="f">
+            <h3>Au repos</h3>
+            <div class="math">R = ρ × <span class="frac"><span>L</span><span>S</span></span></div>
+            <div class="num" id="pont-c1"></div>
+          </div>
+          <div class="f">
+            <h3>Sous charge</h3>
+            <div class="math">R + ΔR = ρ × <span class="frac"><span>L + ΔL</span><span>S − ΔS</span></span></div>
+            <div class="num" id="pont-c2"></div>
+          </div>
+          <div class="f">
+            <h3>Variation relative</h3>
+            <div class="math">ΔR / R = K · ε</div>
+            <div class="num" id="pont-c3"></div>
+          </div>
+        </div>
+        <p class="note">ΔR est minuscule : quelques centaines de milliohms sur 350 Ω. Un ohmmètre ne la mesure pas avec précision. On la transforme en tension grâce à un pont de Wheatstone.</p>
+      </section>
+
+      <section class="panel" aria-label="Pont de Wheatstone">
+        <h2>3 · Le pont de Wheatstone mesure ΔR</h2>
+        <p class="sub">Quatre résistances forment un carré. On applique la tension U entre les coins A et C, et on mesure la tension Um entre les deux autres coins B et D. La jauge est placée dans un bras du pont (R2). Les trois autres résistances valent R.</p>
+        <div class="pair">
+          <div class="cell">
+            <div class="cap"><b>Sans force</b> · F = 0</div>
+            <canvas id="pont-b0" class="bridge" role="img" aria-label="Pont de Wheatstone équilibré : quatre résistances égales, tension de sortie nulle"></canvas>
+            <p class="note big" id="pont-st0"></p>
+          </div>
+          <div class="cell">
+            <div class="cap"><b>Avec la force</b> · <span id="pont-capF">F = 1 000 N</span></div>
+            <canvas id="pont-b1" class="bridge" role="img" aria-label="Pont de Wheatstone déséquilibré : la jauge vaut R plus delta R, la tension de sortie n'est plus nulle"></canvas>
+            <p class="note big" id="pont-st1"></p>
+          </div>
+        </div>
+        <div class="legend">
+          <span><i class="dot a"></i>résistances fixes R</span>
+          <span><i class="dot b"></i>jauge de contrainte</span>
+          <span><i class="dot k"></i>voltmètre (Um)</span>
+        </div>
+      </section>
+
+      <section class="panel" aria-label="Tension en fonction de la force">
+        <h2>4 · La tension Um est proportionnelle à F</h2>
+        <p class="sub">Faites varier F dans le panneau de gauche : le point se déplace sur une droite qui passe par l'origine. En compression (F &lt; 0), la résistance diminue et Um change de signe.</p>
+        <canvas id="pont-graph" role="img" aria-label="Tension Um du pont en fonction de la force F, droite passant par l'origine"></canvas>
+        <div class="legend">
+          <span><i class="dot k"></i>Um exacte</span>
+          <span><i class="dot f"></i>point de fonctionnement</span>
+          <span>- - - approximation Um ≈ U·ΔR / 4R</span>
+        </div>
+        <p class="note" id="pont-slope"></p>
+      </section>
+    </div>
+  </div>
+
+  <section class="panel" style="margin-top:16px" aria-label="Formules">
+    <h2>Formules à retenir</h2>
+    <p class="sub mt">Avec <i>R</i> la résistance de la jauge au repos, <i>K</i> son facteur de jauge, <i>E</i> = 200 GPa le module d'Young de l'acier et <i>S</i><sub>p</sub> = 10 mm² la section utile de la pièce (modèle simplifié). Les lignes en dessous reprennent vos réglages.</p>
+    <p class="sub mf" hidden>Avec <i>R</i> la résistance de la jauge au repos, <i>K</i> son facteur de jauge, <i>E</i> = 200 GPa le module d'Young de l'acier, <i>a</i> = 90 mm la distance entre la jauge et la force, <i>b</i> = 20 mm la largeur et <i>h</i> = 10 mm l'épaisseur de la pièce (modèle de poutre simplifié). Les lignes en dessous reprennent vos réglages.</p>
+    <div class="formulas">
+      <div class="f">
+        <h3>Pont équilibré (F = 0)</h3>
+        <div class="math">V<sub>B</sub> = U × <span class="frac"><span>R</span><span>R + R</span></span> = <span class="frac"><span>U</span><span class="u">2</span></span> = V<sub>D</sub> &nbsp;⇒&nbsp; U<sub>m</sub> = 0</div>
+        <div class="num" id="pont-g1"></div>
+        <p>Chaque branche est un pont diviseur de tension : B et D sont au même potentiel.</p>
+      </div>
+      <div class="f">
+        <h3>Résistance d'un fil</h3>
+        <div class="math">R = ρ × <span class="frac"><span>L</span><span>S</span></span></div>
+        <div class="num" id="pont-g2"></div>
+        <p>L augmente et S diminue sous traction : la résistance augmente.</p>
+      </div>
+      <div class="f">
+        <h3>Déformation de la pièce</h3>
+        <div class="math mt">σ = <span class="frac"><span>F</span><span>S<sub>p</sub></span></span> &nbsp;;&nbsp; ε = <span class="frac"><span>σ</span><span>E</span></span> = <span class="frac"><span>F</span><span>E · S<sub>p</sub></span></span></div>
+        <div class="math mf" hidden>σ = <span class="frac"><span>6 · F · a</span><span>b · h²</span></span> &nbsp;;&nbsp; ε = <span class="frac"><span>σ</span><span>E</span></span></div>
+        <div class="num" id="pont-g3"></div>
+        <p>Loi de Hooke : la déformation relative ε est proportionnelle à la force.</p>
+      </div>
+      <div class="f">
+        <h3>Variation de résistance de la jauge</h3>
+        <div class="math"><span class="frac"><span>ΔR</span><span>R</span></span> = K · ε</div>
+        <div class="num" id="pont-g4"></div>
+        <p>K est le facteur de jauge, voisin de 2 pour une jauge métallique.</p>
+      </div>
+      <div class="f">
+        <h3>Tension de sortie du pont</h3>
+        <div class="math">U<sub>m</sub> = V<sub>B</sub> − V<sub>D</sub> = U × <span class="frac"><span>ΔR</span><span>4R + 2ΔR</span></span></div>
+        <div class="num" id="pont-g5"></div>
+        <p>La jauge R + ΔR est dans le bras B–C : V<sub>B</sub> = U (R + ΔR) / (2R + ΔR) et V<sub>D</sub> = U/2.</p>
+      </div>
+      <div class="f">
+        <h3>Um proportionnelle à F</h3>
+        <div class="math mt">U<sub>m</sub> ≈ U × <span class="frac"><span>ΔR</span><span>4R</span></span> = <span class="frac"><span>U · K · ε</span><span class="u">4</span></span> = <span class="frac"><span>U · K</span><span>4 · E · S<sub>p</sub></span></span> × F</div>
+        <div class="math mf" hidden>U<sub>m</sub> ≈ <span class="frac"><span>U · K · ε</span><span class="u">4</span></span> = <span class="frac"><span>6 · U · K · a</span><span>4 · E · b · h²</span></span> × F</div>
+        <div class="num" id="pont-g6"></div>
+        <p>Comme ΔR est très petit devant R, on néglige 2ΔR au dénominateur.</p>
+      </div>
+    </div>
+  </section>
 </div></div>
 <script>
 (function(){
@@ -764,7 +986,7 @@ function niceStep(range,maxTicks){
   return 90;
 }
 function tok(){
-  var cs=getComputedStyle(document.querySelector('.sim')||document.documentElement);
+  var cs=getComputedStyle(document.querySelector('.s-pot')||document.documentElement);
   var g=function(n){return cs.getPropertyValue(n).trim();};
   return {bg:g('--bg'),panel:g('--panel'),ink:g('--ink'),muted:g('--muted'),line:g('--line'),grid:g('--grid'),a:g('--a'),b:g('--b'),k:g('--k'),mono:g('--mono'),sans:g('--sans')};
 }
@@ -1136,7 +1358,7 @@ function startIdx(t0){
 }
 
 function tok(){
-  var cs=getComputedStyle(document.querySelector('.sim')||document.documentElement);
+  var cs=getComputedStyle(document.querySelector('.s-inc')||document.documentElement);
   var g=function(n){return cs.getPropertyValue(n).trim();};
   return {panel:g('--panel'),ink:g('--ink'),muted:g('--muted'),line:g('--line'),grid:g('--grid'),disk:g('--disk'),body:g('--body'),
     a:g('--a'),b:g('--b'),k:g('--k'),rev:g('--rev'),beam:g('--beam'),mono:g('--mono')};
@@ -1508,7 +1730,7 @@ function startIdx(t0){
 }
 
 function tok(){
-  var cs=getComputedStyle(document.querySelector('.sim')||document.documentElement);
+  var cs=getComputedStyle(document.querySelector('.s-abs')||document.documentElement);
   var g=function(n){return cs.getPropertyValue(n).trim();};
   return {panel:g('--panel'),ink:g('--ink'),muted:g('--muted'),line:g('--line'),grid:g('--grid'),disk:g('--disk'),body:g('--body'),
     k:g('--k'),rev:g('--rev'),beam:g('--beam'),acc:g('--acc'),bl:g('--bl')||'40%',mono:g('--mono')};
@@ -1758,13 +1980,452 @@ requestAnimationFrame(frame);
 })();
 </script>
 <script>
+(function(){
+
+(function(){
+'use strict';
+var $=function(id){return document.getElementById('pont-'+id);};
+var PI=Math.PI,FMAX=2000,E=200e9,SEC=10e-6,AA=0.09,BB=0.02,HH=0.01,RL=[120,350,1000],NU=0.3,EXG=200;
+var S={F:1000,U:5,ri:1,K:2,sweep:false,ph:0,mode:'trac'};
+
+function fmt(x,d){
+  if(Math.abs(x)<0.5*Math.pow(10,-d))x=0;
+  return x.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
+}
+function fmtV(x){
+  var a=Math.abs(x);
+  if(a<1e-12)return '0 V';
+  if(a>=1)return fmt(x,3)+' V';
+  if(a>=1e-3)return fmt(x*1e3,3)+' mV';
+  return fmt(x*1e6,2)+' µV';
+}
+function fmtOhm(x){
+  var a=Math.abs(x);
+  if(a<1e-12)return '0 Ω';
+  if(a>=1)return fmt(x,2)+' Ω';
+  return fmt(x*1e3,0)+' mΩ';
+}
+function fmtPct(x,d){return fmt(x*100,d===undefined?3:d)+' %';}
+function sg(x){return x>0?'+':'';}
+
+function vals(F){
+  var R=RL[S.ri],sig=S.mode==='flex'?6*F*AA/(BB*HH*HH):F/SEC,eps=sig/E,dRR=S.K*eps,dR=R*dRR;
+  return {R:R,sig:sig,eps:eps,dRR:dRR,dR:dR,Um:S.U*dRR/(4+2*dRR),apx:S.U*dRR/4,
+          VB:S.U*(R+dR)/(2*R+dR),VD:S.U/2};
+}
+
+function tok(){
+  var cs=getComputedStyle(document.querySelector('.s-pont')||document.documentElement);
+  var g=function(n){return cs.getPropertyValue(n).trim();};
+  return {panel:g('--panel'),ink:g('--ink'),muted:g('--muted'),line:g('--line'),grid:g('--grid'),metal:g('--metal'),
+    a:g('--a'),b:g('--b'),k:g('--k'),f:g('--f'),mono:g('--mono'),sans:g('--sans')};
+}
+function fit(c){
+  var dpr=Math.min(window.devicePixelRatio||1,2);
+  var w=c.clientWidth,h=c.clientHeight;
+  var pw=Math.round(w*dpr),ph=Math.round(h*dpr);
+  if(c.width!==pw||c.height!==ph){c.width=pw;c.height=ph;}
+  var ctx=c.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,w,h);
+  return {ctx:ctx,w:w,h:h};
+}
+function vfit(c,vw,vh){
+  var f=fit(c),sc=Math.min(f.w/vw,f.h/vh);
+  f.ctx.save();
+  f.ctx.translate((f.w-vw*sc)/2,(f.h-vh*sc)/2);
+  f.ctx.scale(sc,sc);
+  return f.ctx;
+}
+var pc=$('piece'),zc=$('zoom'),b0=$('b0'),b1=$('b1'),gc=$('graph');
+
+function arrow(ctx,x1,y1,x2,y2,col,lw){
+  var a=Math.atan2(y2-y1,x2-x1),hl=11;
+  ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=lw;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2-hl*0.6*Math.cos(a),y2-hl*0.6*Math.sin(a));ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x2,y2);
+  ctx.lineTo(x2-hl*Math.cos(a-0.45),y2-hl*Math.sin(a-0.45));
+  ctx.lineTo(x2-hl*Math.cos(a+0.45),y2-hl*Math.sin(a+0.45));
+  ctx.closePath();ctx.fill();
+}
+
+function drawPiece(T,v){
+  if(S.mode==='flex')drawPieceFlex(T,v);else drawPieceTrac(T,v);
+}
+function drawPieceFlex(T,v){
+  var ctx=vfit(pc,300,410);
+  var cx=150,bw=120,bh=200,y0=64,r=bw*0.26,i,L=bh;
+  var dl=36*S.F/FMAX;
+  var uu=function(yl){var x=yl/L;return dl*(3*x*x-x*x*x)/2;};
+  var ph=function(yl){var x=yl/L;return Math.atan(dl/L*(3*x-1.5*x*x));};
+  var P=function(xl,yl){var a=ph(yl);return [cx+uu(yl)+xl*Math.cos(a),y0+yl-xl*Math.sin(a)];};
+  var path=function(pts){ctx.beginPath();for(var j=0;j<pts.length;j++){if(j===0)ctx.moveTo(pts[j][0],pts[j][1]);else ctx.lineTo(pts[j][0],pts[j][1]);}ctx.closePath();};
+  ctx.font='11px '+T.mono;ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillStyle=T.line;ctx.fillRect(cx-bw/2-16,y0-16,bw+32,16);
+  ctx.strokeStyle=T.muted;ctx.lineWidth=1.2;
+  for(i=0;i<=8;i++){var xx=cx-bw/2-16+i*(bw+32)/8;ctx.beginPath();ctx.moveTo(xx,y0-16);ctx.lineTo(xx+8,y0-26);ctx.stroke();}
+  ctx.fillStyle=T.muted;ctx.fillText('encastrement',cx,y0-40);
+  ctx.setLineDash([4,3]);ctx.strokeStyle=T.muted;ctx.lineWidth=1;ctx.strokeRect(cx-bw/2,y0,bw,bh);ctx.setLineDash([]);
+  var pts=[];
+  for(i=0;i<=50;i++)pts.push(P(-bw/2,bh*i/50));
+  for(i=50;i>=0;i--)pts.push(P(bw/2,bh*i/50));
+  ctx.fillStyle=T.metal;path(pts);ctx.fill();
+  ctx.strokeStyle=T.ink;ctx.lineWidth=1.6;ctx.stroke();
+  var yc1=bh*0.5-0.9*r,yc2=bh*0.5+0.9*r;
+  var hole=function(yc){var q=[],t,a;for(t=0;t<40;t++){a=2*PI*t/40;q.push(P(r*Math.cos(a),yc+r*Math.sin(a)));}return q;};
+  var h1=hole(yc1),h2=hole(yc2);
+  ctx.strokeStyle=T.ink;ctx.lineWidth=4;path(h1);ctx.stroke();path(h2);ctx.stroke();
+  ctx.fillStyle=T.panel;path(h1);ctx.fill();path(h2);ctx.fill();
+  var xa=-bw*0.38-8,xb=-bw*0.38+8,ya=yc1-28,yb2=yc1+28,gp=[];
+  for(i=0;i<=12;i++)gp.push(P(xa,ya+(yb2-ya)*i/12));
+  for(i=12;i>=0;i--)gp.push(P(xb,ya+(yb2-ya)*i/12));
+  ctx.globalAlpha=0.35;ctx.fillStyle=T.b;path(gp);ctx.fill();ctx.globalAlpha=1;
+  ctx.strokeStyle=T.b;ctx.lineWidth=1.6;path(gp);ctx.stroke();
+  ctx.lineWidth=1.2;
+  [0.25,0.5,0.75].forEach(function(p){
+    var xl=xa+(xb-xa)*p,j,q;ctx.beginPath();
+    for(j=0;j<=12;j++){q=P(xl,ya+3+(yb2-ya-6)*j/12);if(j===0)ctx.moveTo(q[0],q[1]);else ctx.lineTo(q[0],q[1]);}
+    ctx.stroke();
+  });
+  var gm=P(xa,yc1);
+  ctx.fillStyle=T.b;ctx.font='600 12px '+T.sans;ctx.textAlign='left';
+  ctx.fillText('jauge de',6,gm[1]-8);ctx.fillText('contrainte',6,gm[1]+7);
+  ctx.strokeStyle=T.b;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(72,gm[1]);ctx.lineTo(gm[0]-1,gm[1]);ctx.stroke();
+  var yf=bh-16,len=14+56*Math.abs(S.F)/FMAX;
+  if(Math.abs(S.F)>=1){
+    if(S.F>0){var pl=P(-bw/2,yf);arrow(ctx,pl[0]-4-len,pl[1],pl[0]-3,pl[1],T.f,3.2);}
+    else{var pr=P(bw/2,yf);arrow(ctx,pr[0]+4+len,pr[1],pr[0]+3,pr[1],T.f,3.2);}
+  }
+  var tip=P(0,bh);
+  ctx.fillStyle=T.f;ctx.font='600 13px '+T.mono;ctx.textAlign='center';
+  ctx.fillText('F = '+fmt(S.F,0)+' N',tip[0],y0+bh+28);
+  ctx.fillStyle=T.muted;ctx.font='11px '+T.mono;
+  ctx.fillText(S.F>0?'vers la droite':(S.F<0?'vers la gauche':'aucune force'),tip[0],y0+bh+43);
+  ctx.restore();
+}
+function drawPieceTrac(T,v){
+  var ctx=vfit(pc,300,410);
+  var ey=v.eps*50,ex=-0.5*ey;
+  var cx=150,bw=120,bh=200,y0=64,r=bw*0.26,i;
+  var X=function(xl){return cx+xl*(1+ex);};
+  var Y=function(yl){return y0+yl*(1+ey);};
+  ctx.font='11px '+T.mono;ctx.textAlign='center';ctx.textBaseline='middle';
+  // support fixe
+  ctx.fillStyle=T.line;ctx.fillRect(cx-bw/2-16,y0-16,bw+32,16);
+  ctx.strokeStyle=T.muted;ctx.lineWidth=1.2;
+  for(i=0;i<=8;i++){
+    var xx=cx-bw/2-16+i*(bw+32)/8;
+    ctx.beginPath();ctx.moveTo(xx,y0-16);ctx.lineTo(xx+8,y0-26);ctx.stroke();
+  }
+  ctx.fillStyle=T.muted;ctx.fillText('support fixe',cx,y0-40);
+  // contour sans force
+  ctx.setLineDash([4,3]);ctx.strokeStyle=T.muted;ctx.lineWidth=1;
+  ctx.strokeRect(cx-bw/2,y0,bw,bh);ctx.setLineDash([]);
+  // barre
+  ctx.fillStyle=T.metal;ctx.fillRect(X(-bw/2),y0,bw*(1+ex),bh*(1+ey));
+  ctx.strokeStyle=T.ink;ctx.lineWidth=1.6;ctx.strokeRect(X(-bw/2),y0,bw*(1+ex),bh*(1+ey));
+  // trou en lunettes (deux cercles qui se chevauchent)
+  var yc1=bh*0.5-0.9*r,yc2=bh*0.5+0.9*r;
+  var ell=function(yl){ctx.beginPath();ctx.ellipse(cx,Y(yl),r*(1+ex),r*(1+ey),0,0,2*PI);};
+  ctx.strokeStyle=T.ink;ctx.lineWidth=4;
+  ell(yc1);ctx.stroke();ell(yc2);ctx.stroke();
+  ctx.fillStyle=T.panel;
+  ell(yc1);ctx.fill();ell(yc2);ctx.fill();
+  // jauge collée sur la paroi mince
+  var gx0=X(-bw*0.38-8),gx1=X(-bw*0.38+8),gy0=Y(yc1-28),gy1=Y(yc1+28);
+  ctx.globalAlpha=0.35;ctx.fillStyle=T.b;ctx.fillRect(gx0,gy0,gx1-gx0,gy1-gy0);ctx.globalAlpha=1;
+  ctx.strokeStyle=T.b;ctx.lineWidth=1.6;ctx.strokeRect(gx0,gy0,gx1-gx0,gy1-gy0);
+  ctx.lineWidth=1.2;
+  [0.25,0.5,0.75].forEach(function(p){
+    var xg=gx0+(gx1-gx0)*p;ctx.beginPath();ctx.moveTo(xg,gy0+3);ctx.lineTo(xg,gy1-3);ctx.stroke();
+  });
+  var gym=(gy0+gy1)/2;
+  ctx.fillStyle=T.b;ctx.font='600 12px '+T.sans;ctx.textAlign='left';
+  ctx.fillText('jauge de',6,gym-8);ctx.fillText('contrainte',6,gym+7);
+  ctx.strokeStyle=T.b;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(72,gym);ctx.lineTo(gx0-1,gym);ctx.stroke();
+  // allongement
+  var yb=y0+bh*(1+ey);
+  if(Math.abs(ey*bh)>=5){
+    var xd=cx+bw/2+26;
+    ctx.strokeStyle=T.ink;ctx.lineWidth=1.2;
+    ctx.beginPath();ctx.moveTo(xd,y0+bh);ctx.lineTo(xd,yb);
+    ctx.moveTo(xd-5,y0+bh);ctx.lineTo(xd+5,y0+bh);ctx.moveTo(xd-5,yb);ctx.lineTo(xd+5,yb);ctx.stroke();
+    ctx.fillStyle=T.ink;ctx.font='600 12px '+T.mono;ctx.textAlign='left';ctx.fillText('ΔL',xd+9,(y0+bh+yb)/2);
+  }
+  // force
+  var len=14+56*Math.abs(S.F)/FMAX;
+  if(Math.abs(S.F)>=1){
+    if(S.F>0)arrow(ctx,cx,yb,cx,yb+len,T.f,3.2);
+    else arrow(ctx,cx,yb+len,cx,yb,T.f,3.2);
+  }
+  ctx.fillStyle=T.f;ctx.font='600 13px '+T.mono;ctx.textAlign='center';
+  var ly=yb+(Math.abs(S.F)>=1?len:0)+18;
+  ctx.fillText('F = '+fmt(S.F,0)+' N',cx,ly);
+  ctx.fillStyle=T.muted;ctx.font='11px '+T.mono;
+  ctx.fillText(S.F>0?'traction':(S.F<0?'compression':'aucune force'),cx,ly+15);
+  ctx.restore();
+}
+
+function gauge(ctx,cx,e,T,title,loaded){
+  var q=Math.max(0.35,1-0.9*e);
+  var ty=52,Lg0=170,Lg=Lg0*(1+e),pad=14,wb=80*Math.sqrt(q),i;
+  ctx.font='600 13px '+T.sans;ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillStyle=T.ink;ctx.fillText(title,cx,22);
+  if(loaded){
+    ctx.setLineDash([4,3]);ctx.strokeStyle=T.muted;ctx.lineWidth=1;
+    ctx.strokeRect(cx-40,ty,80,Lg0+2*pad);ctx.setLineDash([]);
+  }
+  ctx.globalAlpha=0.28;ctx.fillStyle=T.b;ctx.fillRect(cx-wb/2,ty,wb,Lg+2*pad);ctx.globalAlpha=1;
+  ctx.strokeStyle=T.b;ctx.lineWidth=1.5;ctx.strokeRect(cx-wb/2,ty,wb,Lg+2*pad);
+  var lw=Math.max(1.5,5*q),n=5,yT=ty+pad,yB=ty+pad+Lg;
+  var gap=(wb-24)/(n-1),xi=function(k){return cx-(wb-24)/2+k*gap;};
+  ctx.strokeStyle=T.b;ctx.lineWidth=lw;ctx.lineJoin='miter';ctx.lineCap='butt';
+  ctx.beginPath();ctx.moveTo(xi(0),yT-11);ctx.lineTo(xi(0),yB);
+  for(i=1;i<n;i++){
+    var a=(i%2===1)?yB:yT,b=(i%2===1)?yT:yB;
+    ctx.lineTo(xi(i),a);ctx.lineTo(xi(i),b);
+  }
+  ctx.lineTo(xi(n-1),yB+11);ctx.stroke();
+  ctx.fillStyle=T.b;
+  ctx.beginPath();ctx.arc(xi(0),yT-11,3.5,0,2*PI);ctx.fill();
+  ctx.beginPath();ctx.arc(xi(n-1),yB+11,3.5,0,2*PI);ctx.fill();
+  // longueur
+  var xd=cx+50;
+  ctx.strokeStyle=T.ink;ctx.lineWidth=1.2;
+  ctx.beginPath();ctx.moveTo(xd,yT);ctx.lineTo(xd,yB);
+  ctx.moveTo(xd-5,yT);ctx.lineTo(xd+5,yT);ctx.moveTo(xd-5,yB);ctx.lineTo(xd+5,yB);ctx.stroke();
+  ctx.fillStyle=T.ink;ctx.font='600 12px '+T.mono;ctx.textAlign='left';
+  ctx.fillText(loaded?'L + ΔL':'L',xd+7,(yT+yB)/2);
+  // section du fil
+  var r0=16,cy=372;
+  ctx.fillStyle=T.muted;ctx.font='11px '+T.mono;ctx.textAlign='center';
+  ctx.fillText('section du fil',cx,344);
+  ctx.setLineDash([3,3]);ctx.strokeStyle=T.muted;ctx.lineWidth=1;
+  ctx.beginPath();ctx.arc(cx,cy,r0,0,2*PI);ctx.stroke();ctx.setLineDash([]);
+  ctx.globalAlpha=0.75;ctx.fillStyle=T.b;ctx.beginPath();ctx.arc(cx,cy,r0*q,0,2*PI);ctx.fill();ctx.globalAlpha=1;
+  ctx.strokeStyle=T.b;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(cx,cy,r0*q,0,2*PI);ctx.stroke();
+  ctx.fillStyle=T.ink;ctx.font='600 12px '+T.mono;
+  ctx.fillText(loaded?'S − ΔS':'S',cx,402);
+}
+function drawZoom(T,v){
+  var ctx=vfit(zc,340,410);
+  gauge(ctx,85,0,T,'Au repos',false);
+  gauge(ctx,255,Math.max(-0.45,Math.min(0.45,v.eps*EXG)),T,'Sous charge',true);
+  ctx.restore();
+}
+
+function drawBridge(c,dR,T){
+  var ctx=vfit(c,340,330),U=S.U,R=RL[S.ri];
+  var VB=U*(R+dR)/(2*R+dR),VD=U/2,Um=VB-VD;
+  var A=[170,40],C=[170,250],B=[70,145],D=[270,145],ctr=[170,145];
+  ctx.lineCap='round';ctx.lineJoin='round';
+  // fils de la source
+  ctx.strokeStyle=T.ink;ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(A[0],A[1]);ctx.lineTo(22,40);ctx.lineTo(22,137);
+  ctx.moveTo(22,151);ctx.lineTo(22,250);ctx.lineTo(C[0],C[1]);ctx.stroke();
+  ctx.strokeStyle=T.k;ctx.lineWidth=3;
+  ctx.beginPath();ctx.moveTo(11,137);ctx.lineTo(33,137);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(16,151);ctx.lineTo(28,151);ctx.stroke();
+  ctx.fillStyle=T.k;ctx.font='600 12px '+T.mono;ctx.textAlign='left';ctx.textBaseline='middle';
+  ctx.fillText('U',38,145);ctx.fillText('+',3,128);
+  // résistances
+  function res(P,Q,col,l1,l2){
+    var mx=(P[0]+Q[0])/2,my=(P[1]+Q[1])/2,ang=Math.atan2(Q[1]-P[1],Q[0]-P[0]);
+    ctx.strokeStyle=T.ink;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(P[0],P[1]);ctx.lineTo(Q[0],Q[1]);ctx.stroke();
+    ctx.save();ctx.translate(mx,my);ctx.rotate(ang);
+    ctx.fillStyle=T.panel;ctx.fillRect(-32,-10,64,20);
+    ctx.globalAlpha=0.25;ctx.fillStyle=col;ctx.fillRect(-32,-10,64,20);ctx.globalAlpha=1;
+    ctx.strokeStyle=col;ctx.lineWidth=2.4;ctx.strokeRect(-32,-10,64,20);
+    ctx.restore();
+    var nx=mx-ctr[0],ny=my-ctr[1],nl=Math.hypot(nx,ny);nx/=nl;ny/=nl;
+    var lx=mx+nx*46,ly=my+ny*46;
+    ctx.textAlign=nx<0?'right':'left';ctx.fillStyle=col;
+    ctx.font='600 12px '+T.mono;ctx.fillText(l1,lx,ly-7);
+    ctx.font='12px '+T.mono;ctx.fillText(l2,lx,ly+8);
+  }
+  res(A,B,T.a,'R1','R');
+  res(B,C,T.b,'R2 (jauge)',dR===0?'R':'R + ΔR');
+  res(A,D,T.a,'R3','R');
+  res(D,C,T.a,'R4','R');
+  // voltmètre
+  ctx.strokeStyle=T.ink;ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(B[0],B[1]);ctx.lineTo(155,145);ctx.moveTo(185,145);ctx.lineTo(D[0],D[1]);ctx.stroke();
+  ctx.fillStyle=T.panel;ctx.strokeStyle=T.k;ctx.lineWidth=2.4;
+  ctx.beginPath();ctx.arc(170,145,15,0,2*PI);ctx.fill();ctx.stroke();
+  ctx.fillStyle=T.k;ctx.font='600 14px '+T.mono;ctx.textAlign='center';ctx.fillText('V',170,146);
+  ctx.font='600 12px '+T.mono;ctx.fillText('Um',170,119);
+  // nœuds
+  ctx.fillStyle=T.ink;
+  [A,B,C,D].forEach(function(P){ctx.beginPath();ctx.arc(P[0],P[1],4.5,0,2*PI);ctx.fill();});
+  ctx.font='600 13px '+T.mono;ctx.textAlign='center';
+  ctx.fillText('A',170,24);ctx.fillText('C',170,267);
+  ctx.textAlign='right';ctx.fillText('B',58,145);
+  ctx.textAlign='left';ctx.fillText('D',282,145);
+  // potentiels
+  ctx.textAlign='center';ctx.fillStyle=T.muted;ctx.font='12px '+T.mono;
+  ctx.fillText('VB = '+fmt(VB,5)+' V   VD = '+fmt(VD,5)+' V',170,298);
+  ctx.fillStyle=Math.abs(Um)<1e-12?T.k:T.f;ctx.font='600 14px '+T.mono;
+  ctx.fillText('Um = VB − VD = '+fmtV(Um),170,320);
+  ctx.restore();
+  return Um;
+}
+
+function niceStep(max){
+  var raw=max/2.5,p=Math.pow(10,Math.floor(Math.log(raw)/Math.LN10)),m=raw/p;
+  var f=m<1.5?1:(m<3.5?2:(m<7.5?5:10));
+  return f*p;
+}
+function drawGraph(T,v){
+  var f=fit(gc),ctx=f.ctx,w=f.w,h=f.h;
+  var ml=62,mr=16,mt=18,mb=36,pw=w-ml-mr,ph=h-mt-mb,i;
+  var kU=S.U*S.K*vals(FMAX).eps/4*1000;
+  var step=niceStep(kU),n=Math.max(1,Math.ceil(kU/step-1e-9)),ym=n*step;
+  var X=function(F){return ml+(F+FMAX)/(2*FMAX)*pw;};
+  var Y=function(u){return mt+ph/2-u/ym*(ph/2);};
+  var dec=step>=1?0:(step>=0.1?1:(step>=0.01?2:3));
+  ctx.font='11px '+T.mono;
+  for(i=-n;i<=n;i++){
+    var yy=Y(i*step);
+    ctx.strokeStyle=i===0?T.muted:T.grid;ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(ml,yy);ctx.lineTo(ml+pw,yy);ctx.stroke();
+    ctx.fillStyle=T.muted;ctx.textAlign='right';ctx.textBaseline='middle';
+    ctx.fillText(fmt(i*step,dec),ml-6,yy);
+  }
+  var tS=FMAX>=1000?500:100,nT=Math.round(FMAX/tS);
+  for(i=-nT;i<=nT;i++){
+    var F0=i*tS,xx=X(F0);
+    ctx.strokeStyle=i===0?T.muted:T.grid;ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(xx,mt);ctx.lineTo(xx,mt+ph);ctx.stroke();
+    ctx.fillStyle=T.muted;ctx.textAlign='center';ctx.textBaseline='alphabetic';
+    ctx.fillText(fmt(F0,0),xx,h-18);
+  }
+  ctx.fillStyle=T.muted;ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.fillText('Um (mV)',6,12);
+  ctx.textAlign='right';ctx.fillText('F (N)',w-4,h-4);
+  // approximation
+  var e1=vals(FMAX).eps;
+  ctx.strokeStyle=T.muted;ctx.lineWidth=1.4;ctx.setLineDash([5,4]);
+  ctx.beginPath();ctx.moveTo(X(-FMAX),Y(-S.U*S.K*e1/4*1000));ctx.lineTo(X(FMAX),Y(S.U*S.K*e1/4*1000));ctx.stroke();ctx.setLineDash([]);
+  // exacte
+  ctx.strokeStyle=T.k;ctx.lineWidth=2.6;ctx.lineJoin='round';ctx.beginPath();
+  var F1,first=true;
+  for(F1=-FMAX;F1<=FMAX;F1+=50){
+    var u=vals(F1).Um*1000,px=X(F1),py=Y(u);
+    if(first){ctx.moveTo(px,py);first=false;}else ctx.lineTo(px,py);
+  }
+  ctx.stroke();
+  // point courant
+  var xc=X(S.F),yc=Y(v.Um*1000);
+  ctx.strokeStyle=T.ink;ctx.lineWidth=1.2;ctx.setLineDash([3,3]);
+  ctx.beginPath();ctx.moveTo(xc,mt+ph/2);ctx.lineTo(xc,yc);ctx.moveTo(ml,yc);ctx.lineTo(xc,yc);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle=T.f;ctx.strokeStyle=T.panel;ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(xc,yc,5.5,0,2*PI);ctx.fill();ctx.stroke();
+  ctx.fillStyle=T.f;ctx.font='600 12px '+T.mono;ctx.textBaseline='middle';
+  var lab='Um = '+fmtV(v.Um);
+  if(xc>ml+pw*0.62){ctx.textAlign='right';ctx.fillText(lab,xc-10,yc+(v.Um>=0?16:-16));}
+  else{ctx.textAlign='left';ctx.fillText(lab,xc+10,yc+(v.Um>=0?-14:14));}
+}
+
+var cache={};
+function setT(id,s){if(cache[id]!==s){cache[id]=s;$(id).textContent=s;}}
+function info(v){
+  var U=S.U,R=v.R,K=S.K;
+  setT('tF',fmt(S.F,0)+' N');
+  setT('tSl',S.mode==='flex'?'Contrainte σ = 6·F·a / (b·h²)':'Contrainte σ = F / Sp');
+  setT('tS',fmt(v.sig/1e6,1)+' MPa');
+  setT('tE',fmt(v.eps*1e6,0)+' µε');
+  setT('tRR',fmtPct(v.dRR));
+  setT('tdR',sg(v.dR)+fmtOhm(v.dR));
+  setT('tU',fmtV(v.Um));
+  setT('FOut',fmt(S.F,0)+' N');
+  setT('UOut',fmt(U,1)+' V');
+  setT('KOut',fmt(K,1));
+  setT('FHint',S.mode==='flex'
+    ?(S.F>0?'force vers la droite : la jauge s\'allonge':(S.F<0?'force vers la gauche : la jauge se raccourcit':'aucune force : jauge au repos'))
+    :(S.F>0?'traction : la jauge s\'allonge':(S.F<0?'compression : la jauge se raccourcit':'aucune force : jauge au repos')));
+  setT('capF','F = '+fmt(S.F,0)+' N');
+  setT('c1','R = '+fmt(R,0)+' Ω  (L et S de départ)');
+  setT('c2','ΔL/L = '+sg(v.eps)+fmtPct(v.eps)+'  ·  ΔS/S = '+sg(-2*NU*v.eps)+fmtPct(-2*NU*v.eps)+'  ⇒  R + ΔR = '+fmt(R+v.dR,2)+' Ω');
+  setT('c3','ΔR/R = '+fmt(K,1)+' × '+fmt(v.eps*1e6,0)+' µε = '+fmtPct(v.dRR)+'  ⇒  ΔR = '+sg(v.dR)+fmtOhm(v.dR));
+  setT('st0','R1 = R2 = R3 = R4 = '+fmt(R,0)+' Ω : VB = VD = U/2 = '+fmt(U/2,2)+' V, donc Um = 0. Le pont est équilibré.');
+  setT('st1',Math.abs(S.F)<0.5
+    ?'F = 0 : la jauge vaut R, VB = VD et Um = 0. Le pont est équilibré.'
+    :'La jauge passe de R à R + ΔR = '+fmt(R+v.dR,2)+' Ω : VB ≠ VD, le pont est déséquilibré et Um = '+fmtV(v.Um)+'.');
+  var slope=U*K*vals(1).eps/4;
+  setT('slope','Pente de la droite : Um / F = '+(S.mode==='flex'?'6·U·K·a / (4·E·b·h²)':'U·K / (4·E·Sp)')+' = '+fmt(slope*1e6,3)+' µV par newton. Elle augmente avec U et avec K, mais ne dépend pas de R.');
+  setT('g1','VB = '+fmt(U,1)+' × '+fmt(R,0)+' / ('+fmt(R,0)+' + '+fmt(R,0)+') = '+fmt(U/2,2)+' V = VD');
+  setT('g2','R = '+fmt(R,0)+' Ω au repos · sous charge : R + ΔR = '+fmt(R+v.dR,2)+' Ω');
+  setT('g3',(S.mode==='flex'
+    ?'σ = 6 × '+fmt(S.F,0)+' N × 90 mm / (20 mm × (10 mm)²) = '+fmt(v.sig/1e6,1)+' MPa'
+    :'σ = '+fmt(S.F,0)+' N / 10 mm² = '+fmt(v.sig/1e6,1)+' MPa')+' · ε = '+fmt(v.sig/1e6,1)+' MPa / 200 GPa = '+fmt(v.eps*1e6,0)+' µε');
+  setT('g4','ΔR/R = '+fmt(K,1)+' × '+fmt(v.eps*1e6,0)+' µε = '+fmtPct(v.dRR)+' · ΔR = '+sg(v.dR)+fmtOhm(v.dR));
+  setT('g5','Um = '+fmt(U,1)+' × '+fmt(v.dR,3)+' / (4 × '+fmt(R,0)+' + 2 × '+fmt(v.dR,3)+') = '+fmtV(v.Um));
+  setT('g6','Um ≈ '+fmtV(v.apx)+' · pente = '+fmt(slope*1e6,3)+' µV/N · écart avec la valeur exacte : '+(Math.abs(v.apx)<1e-15?'0':fmt((v.Um-v.apx)/v.apx*100,3))+' %');
+}
+function syncCtl(){
+  var fe=$('F');
+  if(Number(fe.value)!==S.F)fe.value=S.F;
+}
+
+
+
+function stopSweep(){S.sweep=false;$('sweep').setAttribute('aria-pressed','false');}
+$('F').addEventListener('input',function(e){S.F=+e.target.value;stopSweep();});
+$('U').addEventListener('input',function(e){S.U=+e.target.value;});
+$('K').addEventListener('input',function(e){S.K=+e.target.value;});
+['r120','r350','r1000'].forEach(function(id){
+  $(id).addEventListener('change',function(e){S.ri=+e.target.value;});
+});
+$('zero').addEventListener('click',function(){S.F=0;stopSweep();});
+$('sweep').addEventListener('click',function(){
+  S.sweep=!S.sweep;
+  $('sweep').setAttribute('aria-pressed',S.sweep?'true':'false');
+  if(S.sweep)S.ph=Math.asin(Math.max(-1,Math.min(1,S.F/FMAX)))/(2*PI);
+});
+
+function setMode(m){
+  var old=FMAX,step=m==='flex'?5:10,fe=$('F'),els,i;
+  S.mode=m;FMAX=m==='flex'?500:2000;
+  fe.min=-FMAX;fe.max=FMAX;fe.step=step;
+  S.F=Math.round(S.F/old*FMAX/step)*step;
+  fe.value=S.F;
+  els=document.querySelectorAll('.mt');
+  for(i=0;i<els.length;i++)els[i].hidden=(m!=='trac');
+  els=document.querySelectorAll('.mf');
+  for(i=0;i<els.length;i++)els[i].hidden=(m!=='flex');
+  $('modeHint').textContent=m==='flex'?'Force horizontale : la pièce fléchit comme une poutre encastrée.':'Force verticale, dans l\'axe de la pièce.';
+}
+$('mTrac').addEventListener('change',function(){setMode('trac');});
+$('mFlex').addEventListener('change',function(){setMode('flex');});
+setMode('trac');
+
+var last=performance.now();
+function frame(now){
+  var dt=Math.min((now-last)/1000,0.05);last=now;
+  if(S.sweep){
+    S.ph=(S.ph+dt/8)%1;
+    S.F=Math.round(FMAX*Math.sin(2*PI*S.ph)/10)*10;
+  }
+  var _sim=document.querySelector('#ws .s-pont');if(!_sim||!_sim.offsetWidth){requestAnimationFrame(frame);return;}   /* simulateur masqué */
+  var T=tok(),v=vals(S.F);
+  syncCtl();
+  drawPiece(T,v);drawZoom(T,v);
+  drawBridge(b0,0,T);drawBridge(b1,v.dR,T);
+  drawGraph(T,v);info(v);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+})();
+
+})();
+</script>
+<script>
 
 const PAGE = {
   key: 'atelier-capteurs-v1',
-  courseTitle: 'Cours : capteurs de position angulaire',
-  quizTitle: 'Capteurs : potentiomètre, codeur incrémental, codeur absolu',
-  quizIntro: 'Dix-huit questions sur les trois capteurs : pont diviseur et sensibilité du potentiomètre, résolution, vitesse et quadrature du codeur incrémental, binaire et code Gray du codeur absolu.',
-  help: '<p>Trois capteurs de position angulaire réunis sur une même page, un onglet par capteur (barre sous le titre).</p><p>Simulateur d’un potentiomètre rotatif utilisé comme capteur d’angle (SLCI, capteurs de position) : partage de la piste en R1 et R2, pont diviseur de tension, caractéristique Vs(α) et sensibilité.</p><p>Simulateur d’un codeur optique incrémental (SLCI, capteurs de position et de vitesse) : disque à n fentes, un ou deux capteurs en quadrature, comptage des fronts, mesure de la vitesse angulaire et de son incertitude.</p><p>Simulateur d’un codeur optique absolu (SLCI, capteurs de position) : disque à n pistes, lecture du mot de n bits, comparaison du binaire naturel et du code Gray, effet d’un désalignement des capteurs et d’une coupure d’alimentation.</p>'
+  courseTitle: 'Cours : les capteurs',
+  quizTitle: 'Capteurs : potentiomètre, codeurs incrémental et absolu, pont de Wheatstone',
+  quizIntro: 'Vingt-quatre questions sur les quatre capteurs : pont diviseur et sensibilité du potentiomètre, résolution, vitesse et quadrature du codeur incrémental, binaire et code Gray du codeur absolu, jauge de contrainte et pont de Wheatstone.',
+  help: '<p>Quatre capteurs réunis sur une même page, un onglet par capteur (barre sous le titre).</p><p>Simulateur d’un potentiomètre rotatif utilisé comme capteur d’angle (SLCI, capteurs de position) : partage de la piste en R1 et R2, pont diviseur de tension, caractéristique Vs(α) et sensibilité.</p><p>Simulateur d’un codeur optique incrémental (SLCI, capteurs de position et de vitesse) : disque à n fentes, un ou deux capteurs en quadrature, comptage des fronts, mesure de la vitesse angulaire et de son incertitude.</p><p>Simulateur d’un codeur optique absolu (SLCI, capteurs de position) : disque à n pistes, lecture du mot de n bits, comparaison du binaire naturel et du code Gray, effet d’un désalignement des capteurs et d’une coupure d’alimentation.</p><p>Simulateur d’un capteur de force à jauge de contrainte (SLCI, capteurs) : déformation d’une pièce en traction ou en flexion, variation de résistance de la jauge, mesure par un pont de Wheatstone en quart de pont.</p>'
 };
 const WORKSHOPS = [
 { id: 'pot', title: 'Potentiomètre rotatif', hint: 'Tourner le curseur : R1 et R2, pont diviseur, tension de sortie proportionnelle à l’angle.',
@@ -1775,7 +2436,9 @@ const WORKSHOPS = [
   mount: root => {
     root.classList.add('simws');
     root.append(h('h2', null, 'Codeur absolu'), h('p', null, 'Un disque porte n pistes codées, lues chacune par une photodiode. Le mot de n bits obtenu donne directement la position angulaire θ du disque, sans remise à zéro ni comptage.'), $('#hold .s-abs'));
-  } }
+  } },
+{ id: 'pont', title: 'Jauge et pont de Wheatstone', hint: 'Appliquer une force : déformation de la pièce, variation de résistance de la jauge et tension de déséquilibre du pont.',
+  mount: root => { root.classList.add('simws'); root.append(h('h2', null, 'Pont de Wheatstone'), h('p', { html: 'Comment mesurer une force avec une jauge de contrainte ? La force déforme une pièce, la jauge collée dessus change de résistance, et un pont de Wheatstone transforme cette toute petite variation en une tension mesurable, proportionnelle à la force F.' }), $('#hold .s-pont')); } }
 ];
 const ACT = {
 pot: {
@@ -1828,6 +2491,23 @@ abs: {
     { q: 'Un codeur absolu de 8 pistes distingue :', o: ['8 positions', '64 positions', '256 positions', '360 positions'], a: 2, w: 'M = 2<sup>n</sup> = 2<sup>8</sup> = 256 positions, soit une résolution de 360/256 ≈ 1,41°.' },
     { q: 'En code Gray, d’un secteur au suivant :', o: ['un seul bit change', 'tous les bits changent', 'le bit de poids faible change toujours', 'deux bits changent'], a: 0, w: 'C’est la propriété du code binaire réfléchi : deux mots consécutifs (y compris le dernier et le premier) ne diffèrent que d’un bit.' },
     { q: 'Après une coupure d’alimentation, un codeur absolu :', o: ['doit repasser par une position de référence', 'donne immédiatement la bonne position', 'perd un tour', 'renvoie toujours 0'], a: 1, w: 'La position est inscrite sur le disque : il suffit de relire le mot. Un codeur incrémental, lui, doit refaire une prise d’origine.' }
+  ] },
+pont: {
+  title: 'Pont de Wheatstone', level: 'Niveau 2 · Analyser', time: '35 min', course: 'pont-pont',
+  goal: 'Suivre la chaîne de mesure d’une force et justifier l’usage d’un pont de Wheatstone.',
+  steps: [
+    'En traction, réglez F = 1 000 N. Relevez σ, ε et ΔR/R. Vérifiez ΔR/R = K·ε.',
+    'Comparez ΔR à R : pourquoi un ohmmètre ne suffit-il pas à mesurer ΔR ?',
+    'Placez F = 0 : quelle est la tension Um ? Expliquez avec les deux ponts diviseurs du schéma.',
+    'Changez la résistance R de la jauge (120, 350, 1 000 Ω). Um change-t-elle ? Pourquoi ?',
+    'Passez en flexion et inversez le sens de F : que devient le signe de Um ? Comparez avec la compression.'
+  ],
+  defi: { q: 'Une jauge (K = 2) subit ε = 500 µm/m. Le pont, en quart de pont, est alimenté sous U = 5 V. Quelle tension Um mesure-t-on ?',
+    a: 'ΔR/R = K·ε = 2 × 500·10<sup>−6</sup> = 10<sup>−3</sup>. Um ≈ U·ΔR/(4R) = 5 × 10<sup>−3</sup> / 4 = <b>1,25 mV</b>. La tension est faible : il faut l’amplifier avant le CAN.' },
+  qcm: [
+    { q: 'Le facteur de jauge K relie :', o: ['ΔR/R à la déformation ε', 'la force à la contrainte', 'Um à U', 'R à la longueur du fil'], a: 0, w: 'Par définition ΔR/R = K·ε, avec K ≈ 2 pour une jauge métallique.' },
+    { q: 'À F = 0, le pont est équilibré car :', o: ['U = 0', 'les deux points de mesure sont au même potentiel U/2', 'la jauge est déconnectée', 'le courant est nul'], a: 1, w: 'Chaque branche est un pont diviseur de deux résistances égales : V<sub>B</sub> = V<sub>D</sub> = U/2, donc Um = 0.' },
+    { q: 'En quart de pont, pour ΔR ≪ R :', o: ['Um ≈ U·ΔR/R', 'Um ≈ U·ΔR/(2R)', 'Um ≈ U·ΔR/(4R)', 'Um ≈ U'], a: 2, w: 'Le développement limité de la tension de déséquilibre donne Um ≈ U·ΔR/(4R) = U·K·ε/4.' }
   ] }
 };
 const COURSE = [
@@ -1888,7 +2568,24 @@ const COURSE = [
     + '<tr><td>Après une coupure</td><td>position connue immédiatement</td><td>prise d’origine nécessaire</td></tr>'
     + '<tr><td>Liaison avec le calculateur</td><td>n fils ou une liaison série</td><td>2 voies A et B (+ top zéro)</td></tr>'
     + '<tr><td>Coût, encombrement</td><td>plus élevés</td><td>plus faibles</td></tr></tbody></table>'
-    + '<p>On choisit un codeur absolu quand la position doit être connue dès la mise sous tension (robot, vanne, axe de machine-outil sans prise d’origine).</p>' }
+    + '<p>On choisit un codeur absolu quand la position doit être connue dès la mise sous tension (robot, vanne, axe de machine-outil sans prise d’origine).</p>' },
+  /* ---- Pont de Wheatstone ---- */
+  { id: 'pont-chaine', t: 'Pont de Wheatstone · La chaîne de mesure d’une force', h: '<p>Un capteur de force à jauges transforme une force en tension par quatre étapes :</p>'
+    + '<ol><li>la force F déforme une pièce élastique (corps d’épreuve) : contrainte σ, déformation ε ;</li><li>la jauge collée sur la pièce s’allonge ou se raccourcit avec elle : sa résistance varie de ΔR ;</li><li>un pont de Wheatstone transforme ΔR en une tension Um ;</li><li>un amplificateur et un CAN rendent Um exploitable par le calculateur.</li></ol>'
+    + '<div class="retain">Chaque étape est linéaire tant que la pièce reste élastique : Um est proportionnelle à F.</div>' },
+  { id: 'pont-deformation', t: 'Pont de Wheatstone · Déformation de la pièce', h: '<p>En traction-compression, pour une section utile S<sub>p</sub> :</p><div class="formula">σ = F / S<sub>p</sub> &nbsp;&nbsp;&nbsp; ε = σ / E (loi de Hooke)</div>'
+    + '<p>En flexion d’une poutre encastrée de largeur b et d’épaisseur h, la contrainte au niveau de la jauge, à la distance a de la force, vaut σ = 6·F·a/(b·h²). Une face s’allonge, la face opposée se raccourcit.</p>'
+    + '<p>Ordres de grandeur : E ≈ 200 GPa pour l’acier ; les déformations mesurées sont de quelques centaines de µm/m (micro-déformations, µε).</p>' },
+  { id: 'pont-jauge', t: 'Pont de Wheatstone · La jauge de contrainte', h: '<p>Une jauge est un fil (ou une piste) résistif replié en serpentin sur un support isolant. Sa résistance vaut R = ρ·L/S. Étirée, sa longueur L augmente et sa section S diminue : R augmente.</p>'
+    + '<div class="formula">ΔR / R = K · ε</div>'
+    + '<p>K est le <b>facteur de jauge</b> (K ≈ 2 pour le constantan). Avec ε = 500 µε, ΔR/R = 10<sup>−3</sup> : sur une jauge de 350 Ω, ΔR = 0,35 Ω, trop peu pour un ohmmètre ordinaire.</p>' },
+  { id: 'pont-pont', t: 'Pont de Wheatstone · Le pont de Wheatstone', h: '<p>Quatre résistances forment un carré alimenté sous U entre deux coins opposés ; on mesure Um entre les deux autres coins. Chaque branche est un pont diviseur.</p>'
+    + '<p>À l’équilibre (quatre résistances égales), les deux points de mesure sont au potentiel U/2 et Um = 0. Si la jauge (dans un bras) devient R + ΔR, le pont se déséquilibre :</p>'
+    + '<div class="formula">Um = U · ( (R + ΔR)/(2R + ΔR) − 1/2 ) ≈ U · ΔR / (4R) = U · K · ε / 4</div>'
+    + '<p>La mesure est <b>différentielle</b> : seule la variation ΔR produit une tension, ce qui rend visible une variation relative de 10<sup>−3</sup>. Um ne dépend que de ΔR/R : changer la valeur nominale R ne change pas Um.</p>' },
+  { id: 'pont-montages', t: 'Pont de Wheatstone · Quart, demi et pont complet', h: '<table class="ctable"><thead><tr><th>Montage</th><th>Jauges actives</th><th>Tension Um</th></tr></thead><tbody>'
+    + '<tr><td>Quart de pont</td><td>1</td><td>U·K·ε/4</td></tr><tr><td>Demi-pont (jauges en traction et en compression)</td><td>2</td><td>U·K·ε/2</td></tr><tr><td>Pont complet</td><td>4</td><td>U·K·ε</td></tr></tbody></table>'
+    + '<p>Avec plusieurs jauges actives, la sensibilité augmente et les effets de la température (qui agissent de la même façon sur toutes les jauges) se compensent. La tension reste de l’ordre du millivolt : un <b>amplificateur d’instrumentation</b> est indispensable avant le CAN.</p>' }
 ];
 const QUIZ = [
 { c: 'Potentiomètre · Diviseur', q: 'Ve = 5 V, α<sub>max</sub> = 270°, α = 54°. À vide, Vs vaut :', o: ['0,5 V', '1 V', '2,7 V', '5 V'], a: 1, w: 'Vs = 5 × 54/270 = 1 V.' },
@@ -1908,7 +2605,13 @@ const QUIZ = [
   { c: 'Absolu · Gray', q: 'Quel est le code Gray de b = 0101 (5) ?', o: ['0111', '0101', '1101', '0110'], a: 0, w: 'b ≫ 1 = 0010, puis g = 0101 ⊕ 0010 = 0111.' },
   { c: 'Absolu · Gray', q: 'Le mot Gray lu est g = 1100. Quelle est la position N ?', o: ['12', '8', '3', '9'], a: 1, w: 'b<sub>3</sub> = 1, b<sub>2</sub> = 1 ⊕ 1 = 0, b<sub>1</sub> = 0 ⊕ 0 = 0, b<sub>0</sub> = 0 ⊕ 0 = 0 : b = 1000 = 8.' },
   { c: 'Absolu · Choix du code', q: 'Pourquoi le code Gray limite-t-il les erreurs de lecture ?', o: ['Il utilise moins de pistes', 'Un seul bit change entre deux secteurs voisins', 'Il double la résolution', 'Il supprime le besoin de photodiodes'], a: 1, w: 'Si un capteur commute un peu tôt ou un peu tard, le mot lu est celui de l’un des deux secteurs voisins : l’erreur reste d’un pas.' },
-  { c: 'Absolu · Choix du capteur', q: 'Pour un bras de robot qui doit connaître sa position dès la mise sous tension, on choisit :', o: ['un codeur incrémental', 'un codeur absolu', 'une génératrice tachymétrique', 'un potentiomètre de vitesse'], a: 1, w: 'Seul le codeur absolu fournit la position sans prise d’origine après une coupure d’alimentation.' }
+  { c: 'Absolu · Choix du capteur', q: 'Pour un bras de robot qui doit connaître sa position dès la mise sous tension, on choisit :', o: ['un codeur incrémental', 'un codeur absolu', 'une génératrice tachymétrique', 'un potentiomètre de vitesse'], a: 1, w: 'Seul le codeur absolu fournit la position sans prise d’origine après une coupure d’alimentation.' },
+{ c: 'Wheatstone · Jauge', q: 'Une jauge de K = 2 subit ε = 1 000 µm/m. ΔR/R vaut :', o: ['0,1 %', '0,2 %', '2 %', '20 %'], a: 1, w: 'ΔR/R = K·ε = 2 × 10<sup>−3</sup> = 0,2 %.' },
+  { c: 'Wheatstone · Pont', q: 'Quart de pont, U = 10 V, ΔR/R = 2·10<sup>−3</sup>. Um vaut environ :', o: ['0,5 mV', '5 mV', '20 mV', '50 mV'], a: 1, w: 'Um ≈ U·ΔR/(4R) = 10 × 2·10<sup>−3</sup> / 4 = 5 mV.' },
+  { c: 'Wheatstone · Pont', q: 'On remplace la jauge de 120 Ω par une jauge de 350 Ω de même facteur K. À même force, Um :', o: ['est multipliée par 350/120', 'est inchangée', 'est divisée par 350/120', 's’annule'], a: 1, w: 'Um ≈ U·K·ε/4 ne dépend que de ΔR/R, pas de la valeur nominale de R.' },
+  { c: 'Wheatstone · Déformation', q: 'En compression, la tension Um :', o: ['est nulle', 'garde le même signe qu’en traction', 'change de signe', 'double'], a: 2, w: 'La jauge raccourcit, ΔR < 0, donc Um change de signe.' },
+  { c: 'Wheatstone · Chaîne', q: 'Pourquoi faut-il amplifier Um avant le CAN ?', o: ['Um est trop grande', 'Um est de l’ordre du millivolt, petite devant le quantum utile', 'Le CAN ne lit que des courants', 'Pour inverser le signe'], a: 1, w: 'Avec quelques mV de pleine échelle, un CAN 0-5 V n’utiliserait qu’une infime partie de ses niveaux.' },
+  { c: 'Wheatstone · Montages', q: 'En pont complet avec quatre jauges actives, la sensibilité est, par rapport au quart de pont :', o: ['identique', '2 fois plus grande', '4 fois plus grande', '4 fois plus petite'], a: 2, w: 'Um = U·K·ε au lieu de U·K·ε/4.' }
 ];
 
 /* ===================== CHARTE COMMUNE SII — moteur des pages =====================
@@ -2101,7 +2804,7 @@ $('#bTheme').addEventListener('click', () => themeSet(themeCur() === 'dark' ? 'l
 (function init() { themeSet(themeCur()); AS.open = !isSmall(); renderSeg(); mountWs(); renderAct(); renderCourse(); renderQuiz(); })();
 
 
-/* ---- onglet choisi par l'adresse : capteurs.html#pot, #inc ou #abs ---- */
+/* ---- onglet choisi par l'adresse : capteurs.html#pot, #inc, #abs ou #pont ---- */
 (function () {
   function fromHash() { const id = location.hash.slice(1); if (id && id !== UI.cur && WORKSHOPS.some(w => w.id === id)) gotoWs(id); }
   fromHash();
