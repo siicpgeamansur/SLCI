@@ -1,10 +1,171 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>Atelier d'asservissement</title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Atelier Correcteurs P, PI, PID — SLCI · CPGE</title>
+<meta name="description" content="Simulateur d’asservissement : boucle ouverte et boucle fermée corrigée par P, PI ou PID sur un bras de robot, un drone et un four ; cours sur la précision et quiz corrigé.">
+<script>try{var t=localStorage.getItem('sii-theme');if(t==='dark'||(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
-/* Concept : feuille de TP millimétrée. Commandes à gauche, courbes à droite, théorie dessous. */
+
+/* Mise en page : barre d'outils en haut, onglets d'ateliers, zone de travail blanche, panneau Activité à droite (feuille basse sur téléphone), vue Cours avec sommaire. */
+*{box-sizing:border-box}
+[hidden]{display:none!important}
 :root{
+  --font-ui:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
+  --font-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  --bg:#ffffff;--bar:#eeeeee;--panel:#ffffff;--panel2:#f1f3f6;--field:#ffffff;--line:#b9bfc7;
+  --fg:#111111;--muted:#5a6068;--accent:#2e6da4;--accent-fg:#ffffff;--accent-soft:#dcebf8;--accent-ink:#1b4a76;--run:#2e8b3a;
+  --node-stroke:#33475b;
+  --ok:#1e7a2e;--warn:#9a5b00;--bad:#c0281f;--violet:#7b4fc2;
+  color-scheme:light;
+}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 var(--font-ui)}
+button,input,select,textarea{font:inherit;color:inherit}
+.inner{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+#app{height:100%;display:flex;flex-direction:column;min-height:0}
+.band{background:var(--bar);border-bottom:1px solid var(--line);flex:none}
+.row{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;padding-block:7px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:16px;letter-spacing:.01em}
+.brand small{font-weight:400;color:var(--muted);font-size:13px}
+.files{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.btn{font-weight:500;font-size:13px;padding:6px 11px;border:1px solid var(--line);background:var(--panel);border-radius:7px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.pri{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.btn.sm{padding:3px 8px;font-size:12px}
+:is(button,input,select,textarea,summary):focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;background:var(--panel);max-width:100%;overflow-x:auto}
+.seg button{border:0;background:transparent;padding:7px 14px;font-weight:500;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg)}
+.work{flex:1;min-height:0;display:flex;gap:10px;padding-block:10px}
+#stage{flex:1;min-width:0;position:relative;border:1px solid var(--line);border-radius:10px;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+#hint{flex:none;padding:6px 12px;font-size:12.5px;color:var(--muted);border-bottom:1px solid var(--line);background:var(--bar)}
+#scroller{flex:1;min-height:0;overflow:auto}
+.phead{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line);flex:none}
+.phead b{font-size:15px}
+.phead .sub{color:var(--muted);font-size:12.5px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tabs{display:flex;gap:2px;padding:6px 8px 0;border-bottom:1px solid var(--line);overflow-x:auto;flex:none}
+.tabs button{border:0;border-bottom:2px solid transparent;background:transparent;padding:6px 10px;font-weight:500;font-size:13px;cursor:pointer;white-space:nowrap;color:var(--muted)}
+.tabs button[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--accent)}
+.pbody{overflow:auto;padding:12px;flex:1;min-height:0}
+.fld{display:flex;flex-direction:column;gap:3px;margin-bottom:9px;font-size:12.5px;color:var(--muted)}
+input[type=text],input[type=number],textarea,select{width:100%;background:var(--field);border:1px solid var(--line);border-radius:6px;padding:5px 8px;color:var(--fg)}
+input[type=range]{width:100%;padding:0;accent-color:var(--accent)}
+.mono{font-family:var(--font-mono);font-size:12.5px}
+.small{font-size:12px;color:var(--muted);margin:0 0 9px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:13px;z-index:60;max-width:90vw}
+#dlg{position:fixed;inset:0;background:rgba(10,16,22,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.dlgbox{background:var(--panel);border:1px solid var(--line);border-radius:12px;width:min(640px,100%);max-height:88%;display:flex;flex-direction:column}
+.dlgbox header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.dlgbox header b{font-size:16px}
+.dlgbox .dbody{padding:14px 16px;overflow:auto}
+.dlgbox h3{margin:14px 0 4px;font-size:14px}.dlgbox p,.dlgbox li{margin:4px 0;font-size:13.5px}
+#act{flex:none;width:clamp(280px,24vw,340px);display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;background:var(--panel);min-height:0;max-height:100%}
+#act .pbody{font-size:13.5px}
+.goal{background:var(--accent-soft);color:var(--accent-ink);border-radius:8px;padding:8px 10px;margin:0 0 10px}
+.steps{margin:0 0 10px;padding-left:20px}.steps li{margin-bottom:9px}
+.defi{border:1px dashed var(--accent);border-radius:8px;padding:8px 10px;margin:0 0 12px}.defi p{margin:6px 0}
+.defi summary{cursor:pointer;font-weight:500;color:var(--accent-ink)}
+fieldset.q{border:1px solid var(--line);border-radius:8px;padding:8px 10px 6px;margin:0 0 10px;min-width:0}
+fieldset.q legend{font-weight:600;padding:0 4px;max-width:100%}
+.opt{display:flex;gap:8px;align-items:flex-start;padding:4px 6px;border-radius:6px;cursor:pointer}
+.opt input{margin-top:3px;width:auto;flex:none}
+.opt.good{background:rgba(30,122,46,.15)}.opt.bad{background:rgba(192,40,31,.15)}
+.why{font-size:12.5px;color:var(--muted);margin:6px 4px 2px}
+.score{font-weight:600;font-size:15px;margin:4px 0 8px}
+/* cours */
+#course{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--bg)}
+.ctop,.cwrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.ctop{flex:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding-block:8px;border-bottom:1px solid var(--line);background:var(--bar)}
+.cwrap{flex:1;min-height:0;display:flex;gap:28px;padding-block:14px}
+.ctoc{flex:none;width:250px;overflow:auto;display:flex;flex-direction:column;gap:1px}
+.ctoc button{display:block;width:100%;text-align:left;padding:6px 10px;border:0;border-left:3px solid transparent;background:transparent;cursor:pointer;font-size:13.5px}
+.ctoc button:hover{background:var(--panel2)}
+.ctoc button.on{border-left-color:var(--accent);background:var(--accent-soft);color:var(--accent-ink);font-weight:600}
+.ctoc-sel{display:none;margin:8px max(16px,env(safe-area-inset-left,0px)) 0;width:auto}
+.cbody{flex:1;min-width:0;overflow:auto;max-width:860px;padding-right:6px}
+.ckick{color:var(--muted);font-size:12.5px;margin:0}
+.cbody h2{font-size:26px;margin:2px 0 12px;text-wrap:balance}
+.cbody h3{font-size:16.5px;margin:22px 0 6px}
+.cbody p,.cbody li{font-size:14.5px;line-height:1.6}
+.cbody ul,.cbody ol{padding-left:22px}.cbody li{margin-bottom:4px}
+.cbody table{display:block;overflow-x:auto;max-width:100%}
+.ctable{border-collapse:collapse;font-size:13.5px;margin:8px 0 12px}
+.ctable th,.ctable td{border:1px solid var(--line);padding:5px 9px;text-align:left;vertical-align:top}
+.ctable th{background:var(--panel2);font-weight:600}
+.retain{background:var(--accent-soft);color:var(--accent-ink);border-radius:8px;padding:9px 12px;margin:16px 0 6px;font-size:14px}
+.formula{background:var(--panel2);border-left:3px solid var(--accent);padding:8px 12px;margin:8px 0;font-size:15px;overflow-x:auto}
+pre.code{font:12.5px/1.55 var(--font-mono);margin:8px 0;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;overflow-x:auto;white-space:pre}
+.gloss{display:grid;grid-template-columns:max-content 1fr;gap:5px 18px;font-size:14px}.gloss dt{font-weight:600}.gloss dd{margin:0}
+.cpn{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:24px 0 32px}
+/* ateliers */
+#ws{padding:16px max(16px,env(safe-area-inset-left,0px)) 30px;max-width:980px}
+#ws h2{font-size:24px;margin:0 0 8px;text-wrap:balance}
+#ws h3{font-size:16.5px;margin:24px 0 6px}
+#ws p,#ws li{font-size:14.5px;line-height:1.55}
+#ws .small{font-size:12.5px}
+.opts{display:flex;gap:10px 18px;flex-wrap:wrap;align-items:flex-end;margin:6px 0 10px}.opts .fld{margin:0}
+.opts input[type=range]{width:200px;max-width:100%}
+.opts input[type=text]{font-family:var(--font-mono);min-width:240px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:4px 11px;font-size:13px;cursor:pointer}
+.chip:hover{border-color:var(--accent)}.chip.on{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.gstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}
+.stat{border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--panel);display:flex;flex-direction:column;gap:2px;min-width:0}
+.stat span{font-size:12px;color:var(--muted)}.stat b{font-size:14px;font-family:var(--font-mono);overflow-wrap:anywhere}
+.verdict{border-radius:8px;padding:9px 12px;margin:10px 0;font-size:14px;background:var(--panel2);border:1px solid var(--line)}
+.verdict.yes{background:rgba(30,122,46,.15);border-color:var(--ok)}.verdict.no{background:rgba(192,40,31,.13);border-color:var(--bad)}.verdict.warn{background:rgba(154,91,0,.13);border-color:var(--warn)}
+.dwrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;margin:8px 0}
+.dt{border-collapse:collapse;width:100%;font-size:13.5px}
+.dt th,.dt td{padding:5px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.dt thead th{background:var(--panel2);font-weight:600}
+.dt td.m{font-family:var(--font-mono);font-size:12.5px}
+.dt tr:last-child td{border-bottom:0}
+@media (max-width:820px){
+  .ctoc{display:none}.ctoc-sel{display:block}.cwrap{padding-top:8px}.cbody{padding-right:0}.gloss{grid-template-columns:1fr}.gloss dd{margin-bottom:6px}
+  #act{position:fixed;left:0;right:0;bottom:0;width:auto;height:70%;max-height:none;border-radius:14px 14px 0 0;z-index:35;box-shadow:0 -8px 30px rgba(0,0,0,.28);padding-bottom:env(safe-area-inset-bottom,0px)}
+  .work{flex-direction:column;gap:8px}
+}
+@media (prefers-reduced-motion:no-preference){.btn{transition:border-color .12s,background .12s}}
+/* --- charte commune SII : thème sombre, lien catalogue, vue Quiz, tracés --- */
+[data-theme="dark"]{
+  --bg:#14181d;--bar:#1d232a;--panel:#1a2026;--panel2:#232a32;--field:#11161b;--line:#3a434d;
+  --fg:#e8ebee;--muted:#9aa4ae;--accent:#5b9bd5;--accent-fg:#0d1620;--accent-soft:#1f3347;--accent-ink:#a9cdf0;--run:#5fbf6a;
+  --node-stroke:#a9b6c4;
+  --ok:#5fbf6a;--warn:#e0a040;--bad:#ef6b61;--violet:#b08cf0;
+  color-scheme:dark;
+}
+.spacer{flex:1}
+a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
+.btn.icon{padding:5px 8px;line-height:0}
+.btn.icon svg{width:16px;height:16px}
+#quiz{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--bg)}
+.qwrap{flex:1;min-height:0;overflow:auto;padding:14px max(16px,env(safe-area-inset-left,0px)) 30px}
+.qbody{max-width:860px}
+.qbody h2{font-size:24px;margin:2px 0 6px}
+.qbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 14px}
+.qtag{font:500 11.5px var(--font-mono);color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:1px 6px;margin-left:6px;white-space:nowrap}
+.plot{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:8px;margin:8px 0}
+.plot canvas{display:block;width:100%;height:320px}
+.leg{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:2px 2px 6px}
+.leg i{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:middle;margin-right:5px}
+.leg i.dash{border-top-style:dashed}
+.leg i.dot{width:8px;height:8px;border:0;border-radius:50%;vertical-align:0}
+.twocol{display:grid;grid-template-columns:minmax(250px,320px) 1fr;gap:16px;align-items:start}
+.twocol>.panelbox{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel)}
+.panelbox h3{margin:2px 0 8px!important;font-size:14.5px!important}
+.chk{display:flex;gap:7px;align-items:flex-start;font-size:13px;margin:5px 0;cursor:pointer}
+.chk input{margin-top:3px}
+@media (max-width:820px){.twocol{grid-template-columns:1fr}.plot canvas{height:260px}.files .btn{padding:5px 8px}.brand small{display:block}}
+
+/* --- propre à cette page --- */
+.sim{
   --bg:#EDF0F4; --panel:#FAFBFC; --ink:#14202E; --muted:#566476; --line:#CCD4DD; --grid:#E3E8EE;
   --accent:#1F4FD8; --on-accent:#FFFFFF; --soft:#E4EBFB;
   --c-ol:#6F7B8A; --c-p:#0A6BC4; --c-pi:#C74F08; --c-pid:#08875A; --ref:#14202E; --warn:#B3261E;
@@ -12,127 +173,141 @@
   --f-body:'IBM Plex Sans','Segoe UI',system-ui,sans-serif;
   --f-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0D131A; --panel:#141C25; --ink:#E6ECF3; --muted:#9AA8B9; --line:#2A3643; --grid:#1D2833;
-  --accent:#7AA2FF; --on-accent:#0D131A; --soft:#1B2740;
-  --c-ol:#93A0B0; --c-p:#4DA3FF; --c-pi:#FF8A47; --c-pid:#3DD6A0; --ref:#E6ECF3; --warn:#FF8A80; color-scheme:dark}}
-:root[data-theme="dark"]{
+[data-theme="dark"] .sim{
   --bg:#0D131A; --panel:#141C25; --ink:#E6ECF3; --muted:#9AA8B9; --line:#2A3643; --grid:#1D2833;
   --accent:#7AA2FF; --on-accent:#0D131A; --soft:#1B2740;
   --c-ol:#93A0B0; --c-p:#4DA3FF; --c-pi:#FF8A47; --c-pid:#3DD6A0; --ref:#E6ECF3; --warn:#FF8A80; color-scheme:dark}
-
-*{box-sizing:border-box}
-body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55;
+[data-theme="dark"] .sim{
+  --bg:#0D131A; --panel:#141C25; --ink:#E6ECF3; --muted:#9AA8B9; --line:#2A3643; --grid:#1D2833;
+  --accent:#7AA2FF; --on-accent:#0D131A; --soft:#1B2740;
+  --c-ol:#93A0B0; --c-p:#4DA3FF; --c-pi:#FF8A47; --c-pid:#3DD6A0; --ref:#E6ECF3; --warn:#FF8A80; color-scheme:dark}
+.sim *, .sim{box-sizing:border-box}
+.sim{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55;
   padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-.wrap{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
-h1,h2,h3{font-family:var(--f-display);line-height:1.15;text-wrap:balance;margin:0}
-h1{font-size:clamp(26px,4.2vw,40px);font-weight:800;letter-spacing:-.01em}
-h2{font-size:22px;font-weight:800}
-h3{font-size:17px;font-weight:600}
-p{margin:0}
-var{font-family:var(--f-mono);font-style:normal;font-size:.92em}
-code,.mono{font-family:var(--f-mono);font-size:.9em}
-#t1,#t2{text-transform:none;letter-spacing:.02em;font-size:13px}
-.lbl{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
-button{font:inherit;color:inherit;cursor:pointer}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sim .wrap{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+.sim h1, .sim h2, .sim h3{font-family:var(--f-display);line-height:1.15;text-wrap:balance;margin:0}
+.sim h1{font-size:clamp(26px,4.2vw,40px);font-weight:800;letter-spacing:-.01em}
+.sim h2{font-size:22px;font-weight:800}
+.sim h3{font-size:17px;font-weight:600}
+.sim p{margin:0}
+.sim var{font-family:var(--f-mono);font-style:normal;font-size:.92em}
+.sim code, .sim .mono{font-family:var(--f-mono);font-size:.9em}
+.sim #t1, .sim #t2{text-transform:none;letter-spacing:.02em;font-size:13px}
+.sim .lbl{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.sim button{font:inherit;color:inherit;cursor:pointer}
+.sim :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sim .top{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:flex-end}
+.sim .top .sub{color:var(--muted);max-width:62ch;margin-top:6px}
+.sim .seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--panel)}
+.sim .seg button{border:0;background:none;padding:6px 12px;font-size:13px}
+.sim .seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.sim .tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.sim .tab{text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.sim .tab b{font-family:var(--f-display);font-size:16px}
+.sim .tab span{font-size:13px;color:var(--muted)}
+.sim .tab[aria-selected="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--soft)}
+.sim .scenario{display:grid;grid-template-columns:1.3fr 1fr;gap:20px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+.sim .scenario>div{min-width:0;display:flex;flex-direction:column;gap:8px}
+.sim .scenario .eq{font-family:var(--f-mono);font-size:14px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;overflow-x:auto}
+.sim .warnbox{border-left:3px solid var(--warn);padding-left:12px}
+.sim .layout{display:grid;grid-template-columns:330px minmax(0,1fr);gap:20px;align-items:start}
+.sim .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.sim .controls{display:flex;flex-direction:column;gap:18px;min-width:0}
+.sim .grp{display:flex;flex-direction:column;gap:14px}
+.sim .grp+.grp{border-top:1px solid var(--line);padding-top:16px}
+.sim .sl{display:flex;flex-direction:column;gap:3px}
+.sim .sl .row{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.sim .sl label{font-weight:500;font-size:14px}
+.sim .sl output{font-family:var(--f-mono);font-size:13px;color:var(--accent);white-space:nowrap}
+.sim .sl small{color:var(--muted);font-size:12.5px}
+.sim .sl.off{opacity:.45}
+.sim input[type=range]{width:100%;accent-color:var(--accent);margin:2px 0}
+.sim .btn{border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:7px 12px;font-size:13.5px}
+.sim .btn:hover{border-color:var(--accent)}
+.sim main{display:flex;flex-direction:column;gap:16px;min-width:0}
+.sim .diagram{width:100%;height:auto;display:block}
+.sim .diagram text{font-family:var(--f-mono);font-size:12px;fill:var(--ink)}
+.sim .diagram .mut{fill:var(--muted)}
+.sim .diagram .ln{stroke:var(--ink);stroke-width:1.5;fill:none}
+.sim .diagram .bx{fill:var(--bg);stroke:var(--ink);stroke-width:1.5}
+.sim .diagram .pt{stroke:var(--warn);fill:none;stroke-width:1.5}
+.sim .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.sim .chip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:5px 12px 5px 9px;font-size:13.5px}
+.sim .chip i{width:18px;height:0;border-top:3px solid var(--c);display:inline-block}
+.sim .chip.ol i{border-top-style:dashed}
+.sim .chip[aria-pressed="false"]{opacity:.45}
+.sim .chip[aria-pressed="false"] i{border-top-color:var(--muted)}
+.sim .plotbox{position:relative}
+.sim canvas{width:100%;height:290px;display:block;touch-action:pan-y}
+.sim .read{font-family:var(--f-mono);font-size:12.5px;color:var(--muted);min-height:20px;display:flex;flex-wrap:wrap;gap:4px 16px;margin:4px 0 10px}
+.sim .read b{font-weight:500}
+.sim .tw{overflow-x:auto}
+.sim table{border-collapse:collapse;width:100%;font-size:14px}
+.sim th, .sim td{text-align:right;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.sim th:first-child, .sim td:first-child{text-align:left}
+.sim th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.sim td{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-size:13.5px}
+.sim td:first-child{font-family:var(--f-body);font-weight:500}
+.sim td:first-child::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--c);margin-right:8px}
+.sim .theory{margin-top:10px;color:var(--muted);font-size:13.5px}
+.sim .three{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.sim .three .card{display:flex;flex-direction:column;gap:10px;min-width:0;border-top:4px solid var(--c)}
+.sim .three .eq{font-family:var(--f-mono);font-size:13.5px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;overflow-x:auto}
+.sim .three ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+.sim .sec{display:flex;flex-direction:column;gap:12px}
+.sim .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.sim .cols>*{min-width:0}
+.sim ol.exp{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px}
+.sim .anbar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.sim .anbar input[type=range]{flex:1;min-width:160px;width:auto}
+.sim .anbar output{font-size:13px;color:var(--muted);white-space:nowrap}
+.sim .threea{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px}
+.sim .an{border-top:4px solid var(--c);display:flex;flex-direction:column;gap:10px;min-width:0}
+.sim .an h3 .mut{font-family:var(--f-body);font-weight:400;font-size:13px;color:var(--muted);margin-left:6px}
+.sim .an canvas{height:260px;background:var(--bg);border:1px solid var(--line);border-radius:6px}
+.sim .an .st{font-family:var(--f-mono);font-size:12.5px;color:var(--muted)}
+@media (max-width:900px){.sim .layout{grid-template-columns:minmax(0,1fr)}
+.sim main{order:-1}
+.sim .scenario{grid-template-columns:minmax(0,1fr)}
+.sim canvas{height:230px}}
+@media (prefers-reduced-motion:no-preference){.sim .tab, .sim .chip, .sim .btn{transition:border-color .15s,opacity .15s}}
+/* simulateur d'origine, encapsulé dans .sim */
+#ws.simws{max-width:none}
+.sim{background:transparent!important;padding:0!important;font-size:14.5px;--acc:var(--accent)}
+#ws .sim h2{font-size:12px;letter-spacing:.06em;margin:0 0 4px}
+#ws .sim h3{font-size:14px;margin:0 0 6px}
+#ws .sim p,#ws .sim li{font-size:inherit;line-height:1.5}
+.sim #tabs{display:none}
+#ws .sim .wrap,.sim.wrap{max-width:none}
 
-.top{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:flex-end}
-.top .sub{color:var(--muted);max-width:62ch;margin-top:6px}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--panel)}
-.seg button{border:0;background:none;padding:6px 12px;font-size:13px}
-.seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
-
-.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
-.tab{text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
-.tab b{font-family:var(--f-display);font-size:16px}
-.tab span{font-size:13px;color:var(--muted)}
-.tab[aria-selected="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--soft)}
-
-.scenario{display:grid;grid-template-columns:1.3fr 1fr;gap:20px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
-.scenario>div{min-width:0;display:flex;flex-direction:column;gap:8px}
-.scenario .eq{font-family:var(--f-mono);font-size:14px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;overflow-x:auto}
-.warnbox{border-left:3px solid var(--warn);padding-left:12px}
-
-.layout{display:grid;grid-template-columns:330px minmax(0,1fr);gap:20px;align-items:start}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
-.controls{display:flex;flex-direction:column;gap:18px;min-width:0}
-.grp{display:flex;flex-direction:column;gap:14px}
-.grp+.grp{border-top:1px solid var(--line);padding-top:16px}
-.sl{display:flex;flex-direction:column;gap:3px}
-.sl .row{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
-.sl label{font-weight:500;font-size:14px}
-.sl output{font-family:var(--f-mono);font-size:13px;color:var(--accent);white-space:nowrap}
-.sl small{color:var(--muted);font-size:12.5px}
-.sl.off{opacity:.45}
-input[type=range]{width:100%;accent-color:var(--accent);margin:2px 0}
-.btn{border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:7px 12px;font-size:13.5px}
-.btn:hover{border-color:var(--accent)}
-
-main{display:flex;flex-direction:column;gap:16px;min-width:0}
-.diagram{width:100%;height:auto;display:block}
-.diagram text{font-family:var(--f-mono);font-size:12px;fill:var(--ink)}
-.diagram .mut{fill:var(--muted)}
-.diagram .ln{stroke:var(--ink);stroke-width:1.5;fill:none}
-.diagram .bx{fill:var(--bg);stroke:var(--ink);stroke-width:1.5}
-.diagram .pt{stroke:var(--warn);fill:none;stroke-width:1.5}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-.chip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:5px 12px 5px 9px;font-size:13.5px}
-.chip i{width:18px;height:0;border-top:3px solid var(--c);display:inline-block}
-.chip.ol i{border-top-style:dashed}
-.chip[aria-pressed="false"]{opacity:.45}
-.chip[aria-pressed="false"] i{border-top-color:var(--muted)}
-.plotbox{position:relative}
-canvas{width:100%;height:290px;display:block;touch-action:pan-y}
-.read{font-family:var(--f-mono);font-size:12.5px;color:var(--muted);min-height:20px;display:flex;flex-wrap:wrap;gap:4px 16px;margin:4px 0 10px}
-.read b{font-weight:500}
-.tw{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:14px}
-th,td{text-align:right;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
-th:first-child,td:first-child{text-align:left}
-th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
-td{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-size:13.5px}
-td:first-child{font-family:var(--f-body);font-weight:500}
-td:first-child::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--c);margin-right:8px}
-.theory{margin-top:10px;color:var(--muted);font-size:13.5px}
-
-.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
-.three .card{display:flex;flex-direction:column;gap:10px;min-width:0;border-top:4px solid var(--c)}
-.three .eq{font-family:var(--f-mono);font-size:13.5px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;overflow-x:auto}
-.three ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
-.sec{display:flex;flex-direction:column;gap:12px}
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
-.cols>*{min-width:0}
-ol.exp{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px}
-.anbar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
-.anbar input[type=range]{flex:1;min-width:160px;width:auto}
-.anbar output{font-size:13px;color:var(--muted);white-space:nowrap}
-.threea{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px}
-.an{border-top:4px solid var(--c);display:flex;flex-direction:column;gap:10px;min-width:0}
-.an h3 .mut{font-family:var(--f-body);font-weight:400;font-size:13px;color:var(--muted);margin-left:6px}
-.an canvas{height:260px;background:var(--bg);border:1px solid var(--line);border-radius:6px}
-.an .st{font-family:var(--f-mono);font-size:12.5px;color:var(--muted)}
-@media (max-width:900px){
-  .layout{grid-template-columns:minmax(0,1fr)}
-  main{order:-1}
-  .scenario{grid-template-columns:minmax(0,1fr)}
-  canvas{height:230px}
-}
-@media (prefers-reduced-motion:no-preference){.tab,.chip,.btn{transition:border-color .15s,opacity .15s}}
 </style>
-
-<div class="wrap">
-  <header class="top">
-    <div>
-      <h1>Atelier d'asservissement</h1>
-      <p class="sub">Un même système, avec ou sans boucle de retour, corrigé par P, PI ou PID. Déplace les curseurs : toutes les courbes sont recalculées en direct.</p>
+</head>
+<body>
+<div id="app">
+  <header class="band"><div class="inner row">
+    <div class="brand"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="2" y="9" width="8" height="8" rx="1.5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="16" y="9" width="8" height="8" rx="1.5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><path d="M10 13h6M20 17v5H6v-5" fill="none" stroke="var(--ok)" stroke-width="1.6"/></svg><span>Atelier Correcteurs P, PI, PID <small>SLCI · CPGE</small></span></div>
+    <span class="spacer"></span>
+    <div class="files">
+      <a class="btn" href="https://siicpgeamansur.github.io/" title="Toutes les pages du site">← Catalogue</a>
+      <button class="btn" id="bAct" type="button" aria-pressed="false">Activité</button>
+      <button class="btn" id="bCourse" type="button" aria-pressed="false">Cours</button>
+      <button class="btn" id="bQuiz" type="button" aria-pressed="false">Quiz</button>
+      <button class="btn" id="bHelp" type="button">Aide</button>
+      <button class="btn icon" id="bTheme" type="button" aria-pressed="false" aria-label="Thème sombre"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
     </div>
-    <div class="seg" role="group" aria-label="Thème d'affichage">
-      <button type="button" data-theme-set="auto" aria-pressed="true">Auto</button>
-      <button type="button" data-theme-set="light" aria-pressed="false">Clair</button>
-      <button type="button" data-theme-set="dark" aria-pressed="false">Sombre</button>
-    </div>
-  </header>
+  </div></header>
+  <div class="band" id="modes"><div class="inner row"><div class="seg" id="wsSeg" role="tablist" aria-label="Ateliers"></div></div></div>
+  <main class="inner work" id="work">
+    <section id="stage"><div id="hint"></div><div id="scroller"><div id="ws"></div></div></section>
+    <aside id="act" hidden aria-label="Activité"></aside>
+  </main>
+  <section id="course" hidden aria-label="Cours"></section>
+  <section id="quiz" hidden aria-label="Quiz"></section>
+</div>
+<div id="dlg" hidden></div>
+<div id="toast" hidden></div>
+<div id="hold" hidden><div class="wrap sim keep">
+  
 
   <nav class="tabs" id="tabs" role="tablist" aria-label="Choix du système"></nav>
   <section class="scenario" id="scenario"></section>
@@ -246,8 +421,10 @@ ol.exp{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px}
       <p class="theory">La perturbation est ici appliquée avant l'intégrateur du système (couple de charge, poids). Le poids du drone joue le rôle du couple de charge du moteur : c'est une perturbation permanente, donc il faut un terme intégral.</p>
     </div>
   </section>
-</div>
+</div></div>
 <script>
+(function(){
+
 /* ===== Moteur de simulation (SI en interne) ===== */
 const G0 = 9.81;
 
@@ -421,7 +598,7 @@ const TXT = {
 
 const CURVES = [['ol', 'Boucle ouverte', '--c-ol'], ['P', 'P', '--c-p'], ['PI', 'PI', '--c-pi'], ['PID', 'PID', '--c-pid']];
 const $ = s => document.querySelector(s);
-const cssv = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const cssv = n => getComputedStyle(document.querySelector('.sim') || document.documentElement).getPropertyValue(n).trim();
 
 let animT = 0;
 let cur = 'mcc', S = SYS.mcc, vals = {}, sims = {}, mets = {}, hoverT = null;
@@ -607,15 +784,7 @@ function selectSys(k) {
   buildTabs(); buildControls(); buildScenario(); compute();
 }
 
-function applyTheme(m) {
-  const r = document.documentElement;
-  if (m === 'auto') r.removeAttribute('data-theme'); else r.setAttribute('data-theme', m);
-  document.querySelectorAll('[data-theme-set]').forEach(b => b.setAttribute('aria-pressed', b.dataset.themeSet === m));
-  try { localStorage.setItem('slci-theme', m); } catch (e) { }
-  drawAll();
-}
-
-document.querySelectorAll('[data-theme-set]').forEach(b => b.onclick = () => applyTheme(b.dataset.themeSet));
+window.addEventListener('themechange', () => drawAll());
 /* ===== Animation des trois correcteurs ===== */
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 let playing = !reduceMotion, speed = 1, lastTs = 0, lastCT = -1;
@@ -749,7 +918,258 @@ hook($('#cy')); hook($('#cu'));
 new ResizeObserver(() => drawAll()).observe($('#cy'));
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => drawAll());
 buildChips(); selectSys('mcc');
-try { const m = localStorage.getItem('slci-theme'); if (m === 'light' || m === 'dark') applyTheme(m); } catch (e) { }
-</script>
+window.SIMAPI = { selectSys: selectSys, drawAll: drawAll, TXT: TXT };
 
-</body></html>
+})();
+</script>
+<script>
+const SIM_STEPS = {"mcc": ["Gardez seulement P. Avant tₚ, l’écart de position est nul : l’intégrateur du moteur suffit pour une consigne en échelon.", "Après tₚ, P laisse un écart d/Kₚ. Augmentez Kₚ : l’écart diminue sans jamais s’annuler, et le bras oscille davantage.", "Ajoutez PI : l’écart après la charge disparaît, mais le dépassement augmente.", "Ajoutez PID avec Tᵈ voisin de τ : les oscillations sont amorties, le pic au moment de la charge est plus faible.", "Montez le bruit de mesure : regardez la commande u du PID devenir agitée. C’est le prix de la dérivée."], "drone": ["En boucle ouverte, la poussée vaut le poids de 1 kg. Le drone reste au sol à zéro et tombe quand le colis arrive.", "Gardez seulement P : le drone s’arrête sous la consigne. Comparez l’écart à m·g/Kₚ, donné sous le tableau.", "Ajoutez PI : l’intégrale apprend le poids. L’écart s’annule, y compris après l’arrivée du colis.", "Diminuez le frottement de l’air : P et PI oscillent. Le PID amortit grâce à Tᵈ.", "Passez Tᵢ à une valeur très courte : le PI devient oscillant, voire instable."], "four": ["En boucle ouverte, la température monte en quelques minutes vers une valeur fausse, puis baisse à la porte.", "Gardez seulement P : la montée est rapide mais un écart reste, même avant tₚ. Comparez à (θc − θa)/(1 + Kₚ·G).", "Ajoutez PI : l’écart s’annule avant et après la porte. Le four finit par compenser les pertes.", "Ajoutez PID : peu de gain. Un 1er ordre ne dépasse pas, il n’y a rien à amortir.", "Le bruit de mesure rend la puissance du PID agitée : une raison de ne pas mettre de D partout."]};
+
+const PAGE = {
+  key: 'atelier-asservissement-v1',
+  courseTitle: 'Cours : correcteurs P, PI et PID',
+  quizTitle: 'Correcteurs P, PI et PID',
+  quizIntro: 'Huit questions sur l’intérêt de la boucle fermée, la précision et l’action de chaque terme du correcteur.',
+  help: '<p>Un même système, en boucle ouverte ou en boucle fermée corrigée par P, PI ou PID (SLCI) : bras de robot entraîné par un moteur à courant continu, drone en maintien d’altitude, four régulé en température. Toutes les courbes sont recalculées en direct.</p>'
+};
+const mk = k => root => { root.classList.add('simws'); root.append($('#hold .sim')); window.SIMAPI.selectSys(k); requestAnimationFrame(() => window.SIMAPI.drawAll()); };
+const WORKSHOPS = [
+  { id: 'mcc', title: 'Bras de robot', hint: 'Position d’un bras entraîné par un moteur à courant continu, avec un couple de charge à tₚ.', mount: mk('mcc') },
+  { id: 'drone', title: 'Drone', hint: 'Maintien d’altitude d’un drone, avec un colis accroché à tₚ.', mount: mk('drone') },
+  { id: 'four', title: 'Four', hint: 'Régulation de la température d’un four, avec ouverture de la porte à tₚ.', mount: mk('four') }
+];
+const qa = (q, o, a, w) => ({ q, o, a, w });
+const ACT = {
+  mcc: { title: 'Bras de robot', level: 'Niveau 2 · Analyser', time: '30 min', course: 'precision',
+    goal: 'Voir l’effet de P, PI et PID sur un système qui contient déjà un intégrateur, soumis à un couple de charge.',
+    steps: window.SIMAPI ? [] : [], defi: { q: 'Avec un correcteur P, le couple de charge laisse un écart d/K<sub>p</sub>. Pour diviser cet écart par 4, que faut-il faire de K<sub>p</sub>, et quel inconvénient apparaît ?', a: 'Multiplier <b>K<sub>p</sub> par 4</b>. La réponse devient plus oscillante (marge de phase réduite) : c’est pourquoi on ajoute plutôt un terme intégral, qui annule l’écart.' },
+    qcm: [qa('Pour une consigne en échelon, le bras corrigé par P atteint la consigne sans écart car :', ['K<sub>p</sub> est grand', 'le moteur contient déjà un intégrateur', 'il n’y a pas de perturbation', 'le capteur est parfait'], 1, 'La boucle ouverte est de classe 1 : l’erreur statique vis-à-vis de la consigne est nulle.'),
+      qa('Le terme intégral annule l’écart dû au couple de charge car :', ['il amortit les oscillations', 'il accumule l’écart jusqu’à fournir l’effort permanent', 'il filtre le bruit', 'il réduit K<sub>p</sub>'], 1, 'La commande ne se stabilise que lorsque l’écart est nul : l’intégrale fournit seule l’effort nécessaire.')] },
+  drone: { title: 'Drone', level: 'Niveau 2 · Analyser', time: '30 min', course: 'pi',
+    goal: 'Comprendre pourquoi le poids impose un terme intégral pour tenir l’altitude.',
+    steps: [], defi: { q: 'Drone de 1 kg, g = 9,81 m/s², correcteur P avec K<sub>p</sub> = 20 N/m. De combien le drone reste-t-il sous la consigne ?', a: 'Pour fournir une poussée égale au poids, il faut K<sub>p</sub>·ε = m·g, soit ε = 9,81/20 ≈ <b>0,49 m</b>.' },
+    qcm: [qa('Avec P seul, le drone se stabilise sous la consigne car :', ['l’hélice est trop petite', 'il faut un écart pour produire une poussée égale au poids', 'le frottement de l’air est nul', 'la consigne est trop haute'], 1, 'La poussée vaut K<sub>p</sub>·ε : sans écart, pas de poussée pour compenser m·g.'),
+      qa('Un T<sub>i</sub> très court rend le PI :', ['plus précis et plus stable', 'oscillant, voire instable', 'sans effet', 'équivalent à un P'], 1, 'Le terme intégral apporte −90° de phase : trop d’action intégrale réduit la marge de phase.')] },
+  four: { title: 'Four', level: 'Niveau 1 · Découvrir', time: '25 min', course: 'precision',
+    goal: 'Comparer les correcteurs sur un premier ordre sans intégrateur.',
+    steps: [], defi: { q: 'Four de gain G = 0,2 °C/W, ambiante 20 °C, consigne 180 °C, correcteur P avec K<sub>p</sub> = 20 W/°C. Quel écart reste-t-il ?', a: 'ε = (θ<sub>c</sub> − θ<sub>a</sub>)/(1 + K<sub>p</sub>·G) = 160/(1 + 4) = <b>32 °C</b> : le four se stabilise à 148 °C.' },
+    qcm: [qa('Sur le four, le PID apporte peu par rapport au PI car :', ['le four est trop lent', 'un premier ordre ne dépasse pas : il n’y a rien à amortir', 'la dérivée est interdite', 'le capteur est bruité'], 1, 'Le terme dérivé amortit les oscillations ; un premier ordre corrigé par PI en a peu.'),
+      qa('Pourquoi la boucle ouverte n’atteint-elle pas 180 °C quand l’isolation a vieilli ?', ['La puissance est calculée pour l’ancien gain du four', 'Le capteur est faux', 'La porte est fermée', 'Le four est un intégrateur'], 0, 'Sans mesure, la commande ignore la modification du système : seule la boucle fermée la corrige.')] }
+};
+const COURSE = [
+  { id: 'boucle', t: 'Pourquoi boucler ?', h: '<p>En <b>boucle ouverte</b>, la commande est calculée à l’avance à partir d’un modèle du système. Elle ignore les perturbations (charge, poids, pertes) et les écarts entre le modèle et la réalité (vieillissement, dispersion).</p>'
+    + '<p>En <b>boucle fermée</b>, un capteur mesure la sortie ; le correcteur agit sur l’écart ε = consigne − mesure. Le système corrige lui-même les effets des perturbations.</p>'
+    + '<div class="retain">Les critères du cahier des charges : <b>stabilité</b>, <b>précision</b> (écart en régime permanent), <b>rapidité</b> (temps de réponse à 5 %) et <b>amortissement</b> (dépassement).</div>' },
+  { id: 'p', t: 'Correcteur proportionnel', h: '<div class="formula">C(p) = K<sub>p</sub></div><p>La commande est proportionnelle à l’écart, comme la force d’un ressort de rappel. Augmenter K<sub>p</sub> rend la réponse plus rapide et réduit l’écart statique, mais diminue la marge de phase : le dépassement augmente, jusqu’à l’instabilité.</p>'
+    + '<p>Pour exercer un effort permanent (poids, couple de charge, pertes thermiques), le correcteur P a besoin d’un écart : effort/K<sub>p</sub>.</p>' },
+  { id: 'pi', t: 'Correcteur proportionnel intégral', h: '<div class="formula">C(p) = K<sub>p</sub> (1 + 1/(T<sub>i</sub> p))</div><p>Le terme intégral cumule l’écart au cours du temps. La commande ne peut se stabiliser que si l’écart est nul : l’intégrale « apprend » l’effort permanent nécessaire.</p>'
+    + '<p>Il augmente d’une unité la classe de la boucle ouverte et apporte un retard de phase (jusqu’à −90° aux basses pulsations) : T<sub>i</sub> trop court fait osciller. On choisit en général 1/T<sub>i</sub> nettement inférieur à la pulsation de coupure.</p>' },
+  { id: 'pid', t: 'Correcteur PID', h: '<div class="formula">C(p) = K<sub>p</sub> (1 + 1/(T<sub>i</sub> p) + T<sub>d</sub> p)</div><p>Le terme dérivé s’oppose à la vitesse de variation de l’écart, comme un amortisseur. Il apporte une avance de phase autour de 1/T<sub>d</sub>, ce qui amortit les oscillations et permet d’augmenter K<sub>p</sub> sans perdre en stabilité.</p>'
+    + '<p>Il amplifie le bruit de mesure : en pratique la dérivée est filtrée, et l’on évite le terme D quand le système ne dépasse pas (premier ordre).</p>' },
+  { id: 'precision', t: 'Précision et classe', h: '<p>L’écart en régime permanent dépend de la <b>classe</b> α (nombre d’intégrateurs) de la boucle ouverte, et de l’endroit où s’applique la perturbation.</p>'
+    + '<table class="ctable"><thead><tr><th>Boucle ouverte</th><th>Échelon de consigne</th><th>Perturbation constante (avant l’intégrateur)</th></tr></thead><tbody>'
+    + '<tr><td>Classe 0 avec P (four)</td><td>ε = E₀/(1 + K<sub>BO</sub>) ≠ 0</td><td>ε ≠ 0</td></tr>'
+    + '<tr><td>Classe 1 avec P (moteur, drone)</td><td>ε = 0</td><td>ε = d/K<sub>p</sub> ≠ 0</td></tr>'
+    + '<tr><td>Avec PI</td><td>ε = 0</td><td>ε = 0</td></tr></tbody></table>'
+    + '<div class="retain">Pour annuler l’effet d’une perturbation constante, il faut un intégrateur <b>en amont</b> du point d’application de la perturbation, donc dans le correcteur.</div>' }
+];
+const QUIZ = [
+  qa('Le principal avantage de la boucle fermée sur la boucle ouverte est :', ['un coût plus faible', 'la correction des effets des perturbations et des erreurs de modèle', 'l’absence de capteur', 'une commande plus faible'], 1, 'Le correcteur agit sur l’écart mesuré, quelle qu’en soit la cause.'),
+  qa('Augmenter K<sub>p</sub> d’un correcteur P a en général pour effet :', ['de ralentir le système', 'd’accélérer le système et de réduire la marge de phase', 'd’annuler l’écart statique', 'de supprimer le dépassement'], 1, 'La pulsation de coupure augmente et la marge de phase diminue.'),
+  qa('Un système de classe 0 corrigé par P, de gain de boucle K<sub>BO</sub> = 9, soumis à un échelon de consigne unitaire, a un écart statique de :', ['0', '0,1', '0,9', '1'], 1, 'ε = 1/(1 + K<sub>BO</sub>) = 1/10 = 0,1.'),
+  qa('Le terme intégral d’un PI :', ['apporte de l’avance de phase', 'augmente la classe de la boucle ouverte', 'amplifie le bruit de mesure', 'supprime la boucle'], 1, '1/(T<sub>i</sub>p) ajoute un intégrateur.'),
+  qa('Le terme dérivé d’un PID :', ['annule l’écart statique', 'amortit les oscillations par une avance de phase', 'réduit la rapidité', 'remplace le capteur'], 1, 'T<sub>d</sub>p apporte jusqu’à +90° de phase autour de 1/T<sub>d</sub>.'),
+  qa('Inconvénient du terme dérivé :', ['il rend le système plus lent', 'il amplifie le bruit de mesure', 'il crée un écart statique', 'il réduit le gain statique'], 1, 'Un signal bruité a des variations rapides que la dérivée amplifie ; on filtre la dérivée en pratique.'),
+  qa('Un drone corrigé par P reste sous sa consigne d’altitude. Le remède est :', ['diminuer K<sub>p</sub>', 'ajouter un terme intégral', 'ajouter un terme dérivé seul', 'supprimer le capteur'], 1, 'Le poids est une perturbation permanente : seul un intégrateur dans le correcteur annule l’écart.'),
+  qa('Un T<sub>i</sub> trop court :', ['améliore la stabilité', 'rend le système oscillant, voire instable', 'supprime l’effet intégral', 'n’a pas d’effet'], 1, 'L’action intégrale forte ajoute du retard de phase près de la coupure.')
+];
+WORKSHOPS.forEach(w => { ACT[w.id].steps = SIM_STEPS[w.id]; });
+
+/* ===================== CHARTE COMMUNE SII — moteur des pages =====================
+   La page définit PAGE, WORKSHOPS, ACT, COURSE et QUIZ ; ce moteur gère le bandeau
+   (Catalogue, Activité, Cours, Quiz, Aide, thème), les ateliers, le panneau Activité,
+   la vue Cours et la vue Quiz. */
+const $ = s => document.querySelector(s);
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  if (attrs) for (const k in attrs) {
+    const v = attrs[k];
+    if (v == null || v === false) continue;
+    if (k === 'html') e.innerHTML = v;
+    else if (k.startsWith('on') && typeof v === 'function') e.addEventListener(k.slice(2), v);
+    else if (k === 'class') e.className = v;
+    else if (v === true) e.setAttribute(k, '');
+    else e.setAttribute(k, v);
+  }
+  kids.flat(Infinity).forEach(c => { if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(String(c))); });
+  return e;
+}
+function isSmall() { try { return window.matchMedia('(max-width:820px)').matches; } catch (e) { return false; } }
+function lsGet(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* stockage indisponible */ } }
+function cssVar(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.tm); toast.tm = setTimeout(() => { t.hidden = true; }, 2200); }
+
+/* ---- thème clair / sombre (choix mémorisé pour tout le site) ---- */
+const THEME_KEY = 'sii-theme';
+function themeCur() { return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'; }
+function themeSet(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  try { localStorage.setItem(THEME_KEY, t); } catch (e) { /* stockage indisponible */ }
+  const b = $('#bTheme');
+  if (b) { b.setAttribute('aria-pressed', t === 'dark' ? 'true' : 'false'); b.title = t === 'dark' ? 'Passer en thème clair' : 'Passer en thème sombre'; }
+  window.dispatchEvent(new Event('themechange'));
+}
+
+/* ---- ateliers ---- */
+const UI = { cur: WORKSHOPS[0].id };
+const AS = { key: WORKSHOPS[0].id, tab: 'steps', open: false, st: lsGet(PAGE.key + '-act', {}), arm: null };
+const CS = { open: false, id: COURSE[0].id };
+const QS = { open: false, st: lsGet(PAGE.key + '-quiz', { a: {}, checked: false, shown: false }) };
+function wsById(id) { return WORKSHOPS.find(w => w.id === id) || WORKSHOPS[0]; }
+function renderSeg() {
+  const seg = $('#wsSeg'); seg.innerHTML = '';
+  WORKSHOPS.forEach((w, i) => seg.append(h('button', { type: 'button', role: 'tab', 'aria-pressed': w.id === UI.cur ? 'true' : 'false', 'aria-selected': w.id === UI.cur ? 'true' : 'false', onclick: () => gotoWs(w.id) }, (i + 1) + '. ' + w.title)));
+}
+function mountWs() {
+  const w = wsById(UI.cur), root = $('#ws');
+  $('#hint').textContent = w.hint;
+  root.querySelectorAll(':scope > .keep').forEach(k => $('#hold').append(k));   /* simulateurs persistants : mis de côté, jamais détruits */
+  root.innerHTML = '';
+  w.mount(root);
+  const sc = $('#scroller'); if (sc) sc.scrollTop = 0;
+}
+function gotoWs(id) {
+  const old = wsById(UI.cur); if (old.leave) old.leave();
+  closeViews();
+  UI.cur = id; AS.key = id; AS.tab = 'steps';
+  renderSeg(); mountWs(); renderAct();
+}
+/* une seule vue plein écran à la fois : Cours ou Quiz */
+function closeViews() { if (CS.open) { CS.open = false; renderCourse(); } if (QS.open) { QS.open = false; renderQuiz(); } }
+
+/* ---- QCM partagé (Activité et Quiz) ---- */
+function qcmBlock(list, s, save, rerender, tags) {
+  const frag = h('div'), show = s.checked || s.shown, n = list.length;
+  list.forEach((q, i) => {
+    const fs = h('fieldset', { class: 'q' }, h('legend', null, (i + 1) + '. ', h('span', { html: q.q }), tags && q.c ? h('span', { class: 'qtag' }, q.c) : null));
+    q.o.forEach((o, j) => {
+      const good = show && j === q.a, bad = s.checked && !s.shown && s.a[i] === j && j !== q.a;
+      const inp = h('input', { type: 'radio', name: (tags ? 'qz' : 'qa') + i, checked: show && s.shown ? j === q.a : s.a[i] === j, disabled: show });
+      inp.addEventListener('change', () => { s.a[i] = j; save(); rerender(); });
+      fs.append(h('label', { class: 'opt' + (good ? ' good' : '') + (bad ? ' bad' : '') }, inp, h('span', { html: o + (good ? '  ✓' : '') + (bad ? '  ✗' : '') })));
+    });
+    if (show) { const miss = s.a[i] == null && !s.shown; fs.append(h('p', { class: 'why', html: (miss ? 'Sans réponse. ' : '') + q.w })); }
+    frag.append(fs);
+  });
+  const done = Object.keys(s.a).length, score = list.filter((q, i) => s.a[i] === q.a).length;
+  frag.append(h('p', { class: 'small' }, s.shown ? 'Réponses affichées.' : s.checked ? '' : done + ' réponse(s) sur ' + n + '.'));
+  if (s.checked && !s.shown) frag.append(h('p', { class: 'score' }, 'Score : ' + score + ' / ' + n));
+  const row = h('div', { class: 'files' });
+  if (!show) row.append(h('button', { class: 'btn pri', type: 'button', onclick: () => { s.checked = true; save(); rerender(); } }, 'Corriger'));
+  row.append(h('button', { class: 'btn', type: 'button', onclick: () => { s.shown = true; save(); rerender(); } }, 'Afficher les réponses'));
+  if (show) row.append(h('button', { class: 'btn', type: 'button', onclick: () => { s.a = {}; s.checked = false; s.shown = false; save(); rerender(); } }, 'Recommencer'));
+  frag.append(row);
+  return frag;
+}
+
+/* ---- panneau Activité ---- */
+function actSave() { lsSet(PAGE.key + '-act', AS.st); }
+function actState() { return AS.st[AS.key] || (AS.st[AS.key] = { a: {}, checked: false, shown: false }); }
+function renderAct() {
+  const box = $('#act'), btn = $('#bAct');
+  btn.setAttribute('aria-pressed', AS.open ? 'true' : 'false'); btn.classList.toggle('pri', AS.open);
+  box.hidden = !AS.open;
+  if (!AS.open) { box.innerHTML = ''; return; }
+  const oldB = box.querySelector('.pbody'), tag = AS.key + '|' + AS.tab, keep = oldB && box.dataset.k === tag ? oldB.scrollTop : 0;
+  box.dataset.k = tag; box.innerHTML = '';
+  const a = ACT[AS.key];
+  const close = h('button', { class: 'btn sm', type: 'button', onclick: () => { AS.open = false; renderAct(); } }, 'Fermer');
+  box.append(h('div', { class: 'phead' }, h('b', null, 'Activité'), h('span', { class: 'sub' }, a.title), close));
+  box.append(h('div', { class: 'tabs', role: 'tablist' },
+    h('button', { type: 'button', role: 'tab', 'aria-selected': AS.tab === 'steps' ? 'true' : 'false', onclick: () => { AS.tab = 'steps'; renderAct(); } }, 'Consignes'),
+    h('button', { type: 'button', role: 'tab', 'aria-selected': AS.tab === 'qcm' ? 'true' : 'false', onclick: () => { AS.tab = 'qcm'; renderAct(); } }, 'Questions (' + a.qcm.length + ')')));
+  const body = h('div', { class: 'pbody' });
+  if (AS.tab === 'steps') {
+    body.append(h('p', { class: 'small' }, a.level + ' · environ ' + a.time), h('div', { class: 'goal' }, h('b', null, 'Objectif. '), h('span', { html: a.goal })));
+    body.append(h('ol', { class: 'steps' }, a.steps.map(s => h('li', { html: s }))));
+    if (a.defi) body.append(h('div', { class: 'defi' }, h('b', null, 'Défi'), h('p', { html: a.defi.q }), h('details', null, h('summary', null, 'Voir la réponse'), h('p', { html: a.defi.a }))));
+    if (a.course) body.append(h('p', null, h('button', { class: 'btn', type: 'button', onclick: () => openCourse(a.course) }, 'Voir le cours : ' + courseSection(a.course).t)));
+    body.append(h('p', null, h('button', { class: 'btn', type: 'button', onclick: ev => {
+      const b = ev.currentTarget;
+      if (!AS.arm) { b.textContent = 'Confirmer ? Les réglages seront effacés'; AS.arm = setTimeout(() => { b.textContent = 'Recommencer l’atelier'; AS.arm = null; }, 3500); return; }
+      clearTimeout(AS.arm); AS.arm = null; const w = wsById(UI.cur); if (w.reset) w.reset(); mountWs(); renderAct(); } }, 'Recommencer l’atelier')));
+    body.append(h('p', null, h('button', { class: 'btn pri', type: 'button', onclick: () => { AS.tab = 'qcm'; renderAct(); } }, 'Passer aux questions')));
+  } else body.append(qcmBlock(a.qcm, actState(), actSave, renderAct, false));
+  box.append(body); body.scrollTop = keep;
+}
+
+/* ---- vue Cours ---- */
+function courseSection(id) { return COURSE.find(s => s.id === id) || COURSE[0]; }
+function renderCourse() {
+  const box = $('#course'), btn = $('#bCourse');
+  btn.setAttribute('aria-pressed', CS.open ? 'true' : 'false'); btn.classList.toggle('pri', CS.open);
+  box.hidden = !CS.open; syncWork();
+  if (!CS.open) { box.innerHTML = ''; return; }
+  box.innerHTML = '';
+  const cur = courseSection(CS.id), idx = COURSE.indexOf(cur), go = id => { CS.id = id; renderCourse(); };
+  const nav = h('nav', { class: 'ctoc', 'aria-label': 'Sommaire du cours' }, COURSE.map((s, i) => h('button', { type: 'button', class: s.id === cur.id ? 'on' : '', 'aria-current': s.id === cur.id ? 'true' : 'false', onclick: () => go(s.id) }, (i + 1) + '. ' + s.t)));
+  const sel = h('select', { class: 'ctoc-sel', 'aria-label': 'Choisir une section', onchange: e => go(e.target.value) }, COURSE.map((s, i) => h('option', { value: s.id, selected: s.id === cur.id }, (i + 1) + '. ' + s.t)));
+  const art = h('article', { class: 'cbody' });
+  art.append(h('p', { class: 'ckick' }, 'Cours · section ' + (idx + 1) + ' sur ' + COURSE.length), h('h2', null, cur.t), h('div', { html: cur.h }));
+  art.append(h('div', { class: 'cpn' },
+    idx > 0 ? h('button', { class: 'btn', type: 'button', onclick: () => go(COURSE[idx - 1].id) }, '← ' + COURSE[idx - 1].t) : h('span'),
+    idx < COURSE.length - 1 ? h('button', { class: 'btn pri', type: 'button', onclick: () => go(COURSE[idx + 1].id) }, COURSE[idx + 1].t + ' →') : h('span')));
+  box.append(h('div', { class: 'ctop' }, h('b', null, PAGE.courseTitle), h('button', { class: 'btn pri sm', type: 'button', onclick: () => { CS.open = false; renderCourse(); } }, 'Retour à l’atelier')),
+    sel, h('div', { class: 'cwrap' }, nav, art));
+  if (cur.after) cur.after(art);
+}
+function openCourse(id) { if (QS.open) { QS.open = false; renderQuiz(); } if (id) CS.id = id; CS.open = true; renderCourse(); }
+
+/* ---- vue Quiz (QCM de synthèse de la page) ---- */
+function quizSave() { lsSet(PAGE.key + '-quiz', QS.st); }
+function renderQuiz() {
+  const box = $('#quiz'), btn = $('#bQuiz');
+  btn.setAttribute('aria-pressed', QS.open ? 'true' : 'false'); btn.classList.toggle('pri', QS.open);
+  box.hidden = !QS.open; syncWork();
+  if (!QS.open) { box.innerHTML = ''; return; }
+  const keep = box.querySelector('.qwrap') ? box.querySelector('.qwrap').scrollTop : 0;
+  box.innerHTML = '';
+  const body = h('div', { class: 'qbody' }, h('p', { class: 'ckick' }, 'Quiz de synthèse · ' + QUIZ.length + ' questions'), h('h2', null, PAGE.quizTitle || 'Quiz'),
+    PAGE.quizIntro ? h('p', { class: 'small', html: PAGE.quizIntro }) : null);
+  body.append(qcmBlock(QUIZ, QS.st, quizSave, renderQuiz, true));
+  const wrap = h('div', { class: 'qwrap' }, body);
+  box.append(h('div', { class: 'ctop' }, h('b', null, 'Quiz'), h('button', { class: 'btn pri sm', type: 'button', onclick: () => { QS.open = false; renderQuiz(); } }, 'Retour à l’atelier')), wrap);
+  wrap.scrollTop = keep;
+}
+function syncWork() {
+  const full = CS.open || QS.open;
+  $('#work').hidden = full; $('#modes').hidden = full;
+  if (!full) { const w = wsById(UI.cur); if (w.show) w.show(); }
+}
+
+/* ---- aide ---- */
+function closeDlg() { $('#dlg').hidden = true; $('#dlg').innerHTML = ''; }
+function openDlg(title, body) {
+  const d = $('#dlg'); d.innerHTML = ''; d.hidden = false;
+  d.append(h('div', { class: 'dlgbox', role: 'dialog', 'aria-label': title }, h('header', null, h('b', null, title), h('button', { class: 'btn sm', type: 'button', onclick: closeDlg }, 'Fermer')), h('div', { class: 'dbody' }, body)));
+  d.onclick = ev => { if (ev.target === d) closeDlg(); };
+}
+const HELP_COMMON = '<h3>Utilisation</h3><ul><li>Choisissez un atelier dans la barre sous le titre.</li>'
+  + '<li><b>Activité</b> : consignes guidées, un défi et quelques questions corrigées pour l’atelier en cours.</li>'
+  + '<li><b>Cours</b> : le cours complet, section par section.</li>'
+  + '<li><b>Quiz</b> : un QCM de synthèse sur toute la page, avec correction.</li>'
+  + '<li>Le bouton ☾ / ☀ bascule entre thème clair et thème sombre ; <b>← Catalogue</b> ramène à la liste de toutes les pages.</li></ul>'
+  + '<h3>Vos données</h3><p>Vos réponses et le thème choisi sont mémorisés dans ce navigateur uniquement.</p>';
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#dlg').hidden) closeDlg(); });
+$('#bAct').addEventListener('click', () => { closeViews(); AS.open = !AS.open; renderAct(); });
+$('#bCourse').addEventListener('click', () => { if (CS.open) { CS.open = false; renderCourse(); } else openCourse(); });
+$('#bQuiz').addEventListener('click', () => { if (CS.open) { CS.open = false; renderCourse(); } QS.open = !QS.open; renderQuiz(); });
+$('#bHelp').addEventListener('click', () => openDlg('Aide', h('div', { html: PAGE.help + HELP_COMMON })));
+$('#bTheme').addEventListener('click', () => themeSet(themeCur() === 'dark' ? 'light' : 'dark'));
+(function init() { themeSet(themeCur()); AS.open = !isSmall(); renderSeg(); mountWs(); renderAct(); renderCourse(); renderQuiz(); })();
+
+</script>
+</body>
+</html>
