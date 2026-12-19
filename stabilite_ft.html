@@ -861,6 +861,7 @@ const ACT = {
       { q: 'En retour unitaire, si H<sub>BO</sub> = N/D, le dénominateur de la FTBF est :', o: ['D + N', 'D − N', 'D·N', 'N'], a: 0, w: 'H<sub>BF</sub> = H<sub>BO</sub>/(1 + H<sub>BO</sub>) = N/(D + N).' },
       { q: 'H<sub>BO</sub>(p) = 3/((p + 1)(p + 2)), retour unitaire. Le dénominateur de la FTBF est :', o: ['p² + 3p + 5, stable', 'p² + 3p + 2, stable', 'p² + 3p − 1, instable', 'p² + 5, à la limite'], a: 0, w: '(p + 1)(p + 2) + 3 = p² + 3p + 5 : ordre 2, coefficients positifs.' },
       { q: 'H<sub>BO</sub>(p) = 3/(p − 1), retour unitaire. Que dire ?', o: ['On applique le critère du revers', 'La FTBO est instable, le critère du revers ne s\'applique pas ; D<sub>BF</sub> = p + 2 : la boucle fermée est stable', 'La boucle fermée est forcément instable', 'La boucle fermée est à la limite de stabilité'], a: 1, w: 'Un bouclage peut stabiliser un système instable. On conclut par le pôle de la FTBF : −2.' },
+      { q: 'Sur le Bode de la FTBO, quelle pulsation renseigne sur la rapidité de la boucle fermée ?', o: ['La pulsation de coupure à 0 dB ω<sub>c0</sub>', 'La pulsation à −3 dB de la FTBO', 'La pulsation ω<sub>−180°</sub>', 'Aucune'], a: 0, w: 'La bande passante à −3 dB est une notion de FTBF. Sur la FTBO, on lit ω<sub>c0</sub> : la bande passante de la BF est du même ordre (entre ω<sub>c0</sub> et 2ω<sub>c0</sub> environ).' },
       { q: 'La bande passante à −3 dB de la FTBF renseigne surtout sur :', o: ['la rapidité de la boucle fermée', 'la stabilité', 'la précision', 'l\'ordre du système'], a: 0, w: 'Plus la bande passante est large, plus le système répond vite.' },
       { q: 'Le gain statique (à basse fréquence) du Bode de la FTBF vaut 0 dB. Cela signifie :', o: ['que la boucle fermée est précise : la sortie atteint la consigne en régime permanent', 'que le système est instable', 'que la marge de gain est nulle', 'qu\'il n\'y a pas de résonance'], a: 0, w: 'H<sub>BF</sub>(0) = 1 : erreur statique nulle pour un échelon.' },
       { q: 'D<sub>BF</sub>(p) = 2p³ + 0·p² + 3p + 1. Le système est :', o: ['stable', 'pas stable : un coefficient est nul', 'à étudier par les pôles', 'stable car 2·3 > 1'], a: 1, w: 'La condition nécessaire impose des coefficients tous non nuls.' },
@@ -1004,6 +1005,20 @@ const COURSE = [
 <tr><td>Gain à basse fréquence : 20 log H<sub>BF</sub>(0)</td><td><b>Précision</b> : 0 dB ⇔ H<sub>BF</sub>(0) = 1, erreur statique nulle pour un échelon</td></tr>
 <tr><td>Bande passante à −3 dB, ω<sub>BP</sub></td><td><b>Rapidité</b> : plus elle est large, plus le temps de réponse est court (ordre de grandeur t<sub>r</sub> ≈ 3/ω<sub>BP</sub>)</td></tr>
 <tr><td>Facteur de résonance Q (en dB)</td><td><b>Amortissement</b> : une résonance marquée correspond à des pôles peu amortis, donc à un dépassement important</td></tr></tbody></table>
+<h3>La bande passante à −3 dB : une notion de FTBF</h3>
+<p>La bande passante à −3 dB se lit sur le Bode de la <b>FTBF</b> : c'est la pulsation où le gain a chuté de 3 dB par rapport à son gain statique. Elle caractérise la <b>rapidité de la boucle fermée</b>.</p>
+<p>Sur la <b>FTBO</b>, la « −3 dB » n'est pas un critère pertinent :</p>
+<ul><li>une FTBO avec intégrateur (classe ≥ 1) a un gain infini à basse fréquence, il n'y a donc pas de référence pour définir une chute de 3 dB ;</li>
+<li>quand elle existe (par exemple la cassure 1/τ d'un premier ordre), elle décrit le système en boucle ouverte et ne dit rien de la rapidité du système asservi.</li></ul>
+<p>Sur la FTBO, la pulsation utile est la <b>pulsation de coupure à 0 dB, ω<sub>c0</sub></b>. Elle donne l'ordre de grandeur de la bande passante de la boucle fermée :</p>
+<div class="formula">ω<sub>c0</sub> ≲ ω<sub>BP</sub> ≲ 2·ω<sub>c0</sub> &nbsp; (environ, selon la marge de phase)</div>
+<p>Exemple de l'atelier 2 : pour H<sub>BO</sub> = 4/((1 + p)(1 + 0,5p)(1 + 0,2p)), on lit ω<sub>c0</sub> ≈ 2,2 rad/s sur la FTBO et ω<sub>BP</sub> ≈ 3,9 rad/s sur la FTBF. Plus ω<sub>c0</sub> est grande, plus la boucle fermée est rapide.</p>
+<table class="ctable"><thead><tr><th>Diagramme</th><th>Ce qu'on y lit</th><th>Performance</th></tr></thead><tbody>
+<tr><td rowspan="2">Bode de la FTBO</td><td>Marges de phase Mφ et de gain MG</td><td>Stabilité (et amortissement de la BF)</td></tr>
+<tr><td>Pulsation de coupure à 0 dB ω<sub>c0</sub></td><td>Rapidité de la BF (ordre de grandeur)</td></tr>
+<tr><td rowspan="3">Bode de la FTBF</td><td>Bande passante à −3 dB ω<sub>BP</sub></td><td>Rapidité</td></tr>
+<tr><td>Facteur de résonance Q</td><td>Amortissement (dépassement)</td></tr>
+<tr><td>Gain statique 20 log H<sub>BF</sub>(0)</td><td>Précision</td></tr></tbody></table>
 <h3>Lien entre marge de phase et résonance</h3>
 <p>Plus la marge de phase de la FTBO est faible, plus les pôles de la FTBF se rapprochent de l'axe imaginaire, et plus la FTBF présente une <b>forte résonance</b>. Pour une FTBO K/(p(1 + τp)), la FTBF est un second ordre et l'on a approximativement :</p>
 <div class="formula">Mφ (en degrés) ≈ 100·ζ<sub>BF</sub> &nbsp; (valable pour ζ<sub>BF</sub> ≲ 0,6)</div>
