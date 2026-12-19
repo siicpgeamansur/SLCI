@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Atelier Stabilité d'une FT — SLCI · CPGE</title>
+<meta name="description" content="Étudier la stabilité d&#x27;une fonction de transfert : Bode de la FTBO (marges), critère des signes et pôles de la FTBF, réponses à un Dirac, un échelon et une rampe.">
+<script>(function(){try{var t=localStorage.getItem('sii-theme');if(t==='dark'||(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{
+  --font-ui:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
+  --font-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  --bg:#ffffff;--bar:#eeeeee;--panel:#ffffff;--panel2:#f1f3f6;--field:#ffffff;--line:#b9bfc7;
+  --fg:#111111;--muted:#5a6068;--accent:#2e6da4;--accent-fg:#ffffff;--accent-soft:#dcebf8;--accent-ink:#1b4a76;
+  --ok:#1e7a2e;--warn:#9a5b00;--bad:#c0281f;--violet:#7b4fc2;
+  color-scheme:light;
+}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 var(--font-ui)}
+button,input,select,textarea{font:inherit;color:inherit}
+.inner{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+#app{height:100%;display:flex;flex-direction:column;min-height:0}
+.band{background:var(--bar);border-bottom:1px solid var(--line);flex:none}
+.row{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;padding-block:7px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:16px;letter-spacing:.01em}
+.brand small{font-weight:400;color:var(--muted);font-size:13px}
+.brand svg{width:26px;height:26px;flex:none}
+.files{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.btn{font-weight:500;font-size:13px;padding:6px 11px;border:1px solid var(--line);background:var(--panel);border-radius:7px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.pri{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.btn.sm{padding:3px 8px;font-size:12px}
+:is(button,input,select,textarea,summary):focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;background:var(--panel);max-width:100%;overflow-x:auto}
+.seg button{border:0;background:transparent;padding:7px 14px;font-weight:500;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg)}
+.work{flex:1;min-height:0;display:flex;gap:10px;padding-block:10px}
+#stage{flex:1;min-width:0;position:relative;border:1px solid var(--line);border-radius:10px;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+#hint{flex:none;padding:6px 12px;font-size:12.5px;color:var(--muted);border-bottom:1px solid var(--line);background:var(--bar)}
+#scroller{flex:1;min-height:0;overflow:auto}
+.phead{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line);flex:none}
+.phead b{font-size:15px}
+.phead .sub{color:var(--muted);font-size:12.5px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tabs{display:flex;gap:2px;padding:6px 8px 0;border-bottom:1px solid var(--line);overflow-x:auto;flex:none}
+.tabs button{border:0;border-bottom:2px solid transparent;background:transparent;padding:6px 10px;font-weight:500;font-size:13px;cursor:pointer;white-space:nowrap;color:var(--muted)}
+.tabs button[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--accent)}
+.pbody{overflow:auto;padding:12px;flex:1;min-height:0}
+.fld{display:flex;flex-direction:column;gap:3px;margin-bottom:9px;font-size:12.5px;color:var(--muted)}
+input[type=text],input[type=number],textarea,select{width:100%;background:var(--field);border:1px solid var(--line);border-radius:6px;padding:5px 8px;color:var(--fg)}
+input[type=range]{width:100%;padding:0;accent-color:var(--accent)}
+.mono{font-family:var(--font-mono);font-size:12.5px}
+.small{font-size:12px;color:var(--muted);margin:0 0 9px}
+#dlg{position:fixed;inset:0;background:rgba(10,16,22,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.dlgbox{background:var(--panel);border:1px solid var(--line);border-radius:12px;width:min(640px,100%);max-height:88%;display:flex;flex-direction:column}
+.dlgbox header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.dlgbox header b{font-size:16px}
+.dlgbox .dbody{padding:14px 16px;overflow:auto}
+.dlgbox h3{margin:14px 0 4px;font-size:14px}.dlgbox p,.dlgbox li{margin:4px 0;font-size:13.5px}
+#act{flex:none;width:clamp(280px,24vw,340px);display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;background:var(--panel);min-height:0;max-height:100%}
+#act .pbody{font-size:13.5px}
+.goal{background:var(--accent-soft);color:var(--accent-ink);border-radius:8px;padding:8px 10px;margin:0 0 10px}
+.steps{margin:0 0 10px;padding-left:20px}.steps li{margin-bottom:9px}
+.defi{border:1px dashed var(--accent);border-radius:8px;padding:8px 10px;margin:0 0 12px}.defi p{margin:6px 0}
+.defi summary{cursor:pointer;font-weight:500;color:var(--accent-ink)}
+fieldset.q{border:1px solid var(--line);border-radius:8px;padding:8px 10px 6px;margin:0 0 10px;min-width:0}
+fieldset.q legend{font-weight:600;padding:0 4px;max-width:100%}
+.opt{display:flex;gap:8px;align-items:flex-start;padding:4px 6px;border-radius:6px;cursor:pointer}
+.opt input{margin-top:3px;width:auto;flex:none}
+.opt.good{background:rgba(30,122,46,.15)}.opt.bad{background:rgba(192,40,31,.15)}
+.why{font-size:12.5px;color:var(--muted);margin:6px 4px 2px}
+.score{font-weight:600;font-size:15px;margin:4px 0 8px}
+#course{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--bg)}
+.ctop,.cwrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.ctop{flex:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding-block:8px;border-bottom:1px solid var(--line);background:var(--bar)}
+.cwrap{flex:1;min-height:0;display:flex;gap:28px;padding-block:14px}
+.ctoc{flex:none;width:250px;overflow:auto;display:flex;flex-direction:column;gap:1px}
+.ctoc button{display:block;width:100%;text-align:left;padding:6px 10px;border:0;border-left:3px solid transparent;background:transparent;cursor:pointer;font-size:13.5px}
+.ctoc button:hover{background:var(--panel2)}
+.ctoc button.on{border-left-color:var(--accent);background:var(--accent-soft);color:var(--accent-ink);font-weight:600}
+.ctoc-sel{display:none;margin:8px max(16px,env(safe-area-inset-left,0px)) 0;width:auto}
+.cbody{flex:1;min-width:0;overflow:auto;max-width:1100px;padding-right:6px}
+.ckick{color:var(--muted);font-size:12.5px;margin:0}
+.cbody h2{font-size:26px;margin:2px 0 12px;text-wrap:balance}
+.cbody h3{font-size:16.5px;margin:22px 0 6px}
+.cbody p,.cbody li{font-size:14.5px;line-height:1.6}
+.cbody ul,.cbody ol{padding-left:22px}.cbody li{margin-bottom:4px}
+.cbody table{display:block;overflow-x:auto;max-width:100%}
+.ctable{border-collapse:collapse;font-size:13.5px;margin:8px 0 12px}
+.ctable th,.ctable td{border:1px solid var(--line);padding:5px 9px;text-align:left;vertical-align:top}
+.ctable th{background:var(--panel2);font-weight:600}
+.analogy{background:#fff6e0;border-left:3px solid #e08a00;border-radius:0 8px 8px 0;padding:8px 12px;margin:10px 0;font-size:14px}
+.formula{background:var(--panel2);border-left:3px solid var(--accent);padding:8px 12px;margin:8px 0;font-size:15px;overflow-x:auto}
+.gloss{display:grid;grid-template-columns:max-content 1fr;gap:5px 18px;font-size:14px}.gloss dt{font-weight:600}.gloss dd{margin:0}
+.cpn{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:24px 0 32px}
+#ws{padding:16px max(16px,env(safe-area-inset-left,0px)) 30px}
+.two svg{max-height:78vh}
+#ws h2{font-size:24px;margin:0 0 8px;text-wrap:balance}
+#ws h3{font-size:16.5px;margin:24px 0 6px}
+#ws p,#ws li{font-size:14.5px;line-height:1.55}
+#ws .small{font-size:12.5px}
+.opts{display:flex;gap:10px 18px;flex-wrap:wrap;align-items:flex-end;margin:6px 0 10px}.opts .fld{margin:0}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:4px 11px;font-size:13px;cursor:pointer}
+.chip:hover{border-color:var(--accent)}.chip.on{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.gstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}
+.stat{border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--panel);display:flex;flex-direction:column;gap:2px;min-width:0}
+.stat span{font-size:12px;color:var(--muted)}.stat b{font-size:14px;font-family:var(--font-mono);overflow-wrap:anywhere}
+.verdict{border-radius:8px;padding:9px 12px;margin:10px 0;font-size:14px;background:var(--panel2);border:1px solid var(--line)}
+.verdict.yes{background:rgba(30,122,46,.15);border-color:var(--ok)}.verdict.no{background:rgba(192,40,31,.13);border-color:var(--bad)}.verdict.warn{background:rgba(154,91,0,.13);border-color:var(--warn)}
+.verdict.goal{background:var(--accent-soft);color:var(--accent-ink);border-color:var(--accent)}
+.dwrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;margin:8px 0}
+.dt{border-collapse:collapse;width:100%;font-size:13.5px}
+.dt th,.dt td{padding:5px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.dt thead th{background:var(--panel2);font-weight:600}
+.dt td.m{font-family:var(--font-mono);font-size:12.5px}
+.dt tr:last-child td{border-bottom:0}
+.bar{display:flex;align-items:center;gap:8px;font-size:13px;margin:3px 0}
+.bar .lab{width:235px;color:var(--muted);font-size:12.5px}
+.bar .track{flex:1;background:var(--panel2);border-radius:4px;height:14px;overflow:hidden}
+.bar .fill{height:100%;background:var(--accent)}
+.bar .fill.ok{background:var(--ok)}.bar .fill.bad{background:var(--bad)}.bar .fill.warn{background:#e08a00}
+.bar .val{width:80px;text-align:right;font-family:var(--font-mono);font-size:12.5px}
+.flow{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:10px 0;font-size:13px}
+.flow .bx{border:1.5px solid var(--accent);background:var(--accent-soft);color:var(--accent-ink);border-radius:8px;padding:5px 10px;font-weight:500}
+.flow .ar{color:var(--muted);font-size:16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.q7ro{min-height:20px;color:var(--muted);font-family:var(--font-mono);font-size:12.5px;margin:6px 0 2px}
+.q7leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;margin:6px 0}
+.q7leg i{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.q7cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:10px;margin:8px 0}
+.q7card{border:1px solid var(--line);border-radius:9px;padding:9px 11px;background:var(--panel);display:flex;flex-direction:column;gap:6px;min-width:0}
+.q7card.off{opacity:.55}
+.q7card .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.q7card .dot{width:12px;height:12px;border-radius:50%;flex:none}
+.q7card .fx{font-family:var(--font-mono);font-size:12.5px;overflow-x:auto;white-space:nowrap;padding-bottom:2px}
+.q7card .acts{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.q7pill{font-size:11.5px;border-radius:10px;padding:1px 8px;border:1px solid var(--line);margin-left:auto}
+.q7pill.yes{color:var(--ok);border-color:var(--ok)}.q7pill.no{color:var(--bad);border-color:var(--bad)}.q7pill.warn{color:var(--warn);border-color:var(--warn)}
+
+
+@media (max-width:820px){
+  .ctoc{display:none}.ctoc-sel{display:block}.cwrap{padding-top:8px}.cbody{padding-right:0}.gloss{grid-template-columns:1fr}.gloss dd{margin-bottom:6px}
+  #act{position:fixed;left:0;right:0;bottom:0;width:auto;height:62%;max-height:none;border-radius:14px 14px 0 0;z-index:35;box-shadow:0 -8px 30px rgba(0,0,0,.28);padding-bottom:env(safe-area-inset-bottom,0px)}
+  body.act-open #ws{padding-bottom:calc(62vh + 20px)}
+  .work{flex-direction:column;gap:8px}
+  .two{grid-template-columns:1fr}
+  .bar .lab{width:120px}
+  .bar .val{width:64px}
+}
+@media (prefers-reduced-motion:no-preference){.btn{transition:border-color .12s,background .12s}}
+/* --- page stabilité --- */
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 3px}
+.frac>span{padding:0 4px;white-space:nowrap}.frac>span:first-child{border-bottom:1.5px solid currentColor}
+.ftbig{font-size:18px;margin:10px 0;overflow-x:auto;padding:4px 0}
+.excard{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--panel);margin:8px 0}
+.exhead{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.badge{font-size:12px;font-weight:600;border-radius:10px;padding:2px 9px;border:1px solid}
+.badge.bo{color:var(--accent-ink);background:var(--accent-soft);border-color:var(--accent)}
+.badge.bf{color:var(--violet);border-color:var(--violet)}
+.guess{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0 2px;font-size:14px}
+.btn.good{background:rgba(30,122,46,.18);border-color:var(--ok)}.btn.badb{background:rgba(192,40,31,.15);border-color:var(--bad)}
+.okt{color:var(--ok);font-weight:600}.badt{color:var(--bad);font-weight:600}
+.demwrap{border:1px dashed var(--accent);border-radius:8px;padding:8px 12px;margin:10px 0}
+.demwrap summary{cursor:pointer;font-weight:600;color:var(--accent-ink)}
+.dem{padding-left:22px}.dem li{margin-bottom:6px}
+.stepbox{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:10px 0;background:var(--panel)}
+.stp{margin:4px 0 10px;font-size:14.5px;line-height:1.55}
+table.sg td,table.sg th{text-align:center;min-width:42px;font-family:var(--font-mono)}
+table.sg td.p{color:var(--ok);font-weight:600}table.sg td.n{color:var(--bad);font-weight:600}table.sg td.z{color:var(--warn);font-weight:600;background:rgba(154,91,0,.12)}
+.two>div{min-width:0}
+.plot{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:8px;margin:6px 0}
+.plot text{font-family:var(--font-ui)}
+.plot .bgz{fill:var(--panel)}.plot .rhp{fill:rgba(192,40,31,.08)}
+.plot .gr{stroke:var(--line);stroke-opacity:.55}.plot .gr2{stroke:var(--line);stroke-opacity:.25}
+.plot .ax{stroke:var(--fg);stroke-width:1.1}.plot .frame{fill:none;stroke:var(--muted)}
+.plot .crit{stroke:var(--bad);stroke-dasharray:5 4}
+.plot .tk{font-size:10.5px;fill:var(--muted)}.plot .lb{font-size:11.5px;fill:var(--fg)}
+.plot .lbbad{font-size:11px;fill:var(--bad)}.plot .lbok{font-size:11px;fill:var(--ok)}
+.plot .pole line{stroke:var(--accent);stroke-width:2.4}.plot .pole.bad line{stroke:var(--bad)}.plot .pole.warn line{stroke:var(--warn)}
+.plot .zero{fill:var(--panel);stroke:var(--ok);stroke-width:2}
+.plot .mk{stroke:var(--warn);stroke-dasharray:3 3}.plot .mkt{font-size:10.5px;fill:var(--warn)}
+.plot .arrphi,.plot .arrg{stroke:var(--violet);stroke-width:3}.plot .arrphit,.plot .arrgt{font-size:11.5px;font-weight:600;fill:var(--violet)}
+#ws code,.cbody code{font-family:var(--font-mono);font-size:13px;background:var(--panel2);padding:1px 5px;border-radius:4px}
+.plot.bode{max-width:820px}
+
+</style>
+<style>
+/* --- charte commune SII : lien catalogue, vue Quiz, bouton de thème --- */
+.spacer{flex:1}
+a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
+.btn.icon{padding:5px 8px;line-height:0}
+.btn.icon svg{width:16px;height:16px}
+#quiz{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--bg)}
+#quiz .ctop{flex:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px max(16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line);background:var(--bar)}
+.qwrap{flex:1;min-height:0;overflow:auto;padding:14px max(16px,env(safe-area-inset-left,0px)) 30px}
+.qbody{max-width:860px}
+.qbody h2{font-size:24px;margin:2px 0 6px}
+.qbody .ckick{color:var(--muted);font-size:12.5px;margin:0}
+.qtag{font:500 11.5px var(--font-mono,monospace);color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:1px 6px;margin-left:6px;white-space:nowrap}
+#quiz fieldset.q{border:1px solid var(--line);border-radius:8px;padding:8px 10px 6px;margin:0 0 10px;min-width:0}
+#quiz fieldset.q legend{font-weight:600;padding:0 4px;max-width:100%}
+#quiz .opt{display:flex;gap:8px;align-items:flex-start;padding:4px 6px;border-radius:6px;cursor:pointer}
+#quiz .opt input{margin-top:3px;width:auto;flex:none}
+#quiz .opt.good{background:rgba(30,122,46,.15)}#quiz .opt.bad{background:rgba(192,40,31,.15)}
+#quiz .why{font-size:12.5px;color:var(--muted);margin:6px 4px 2px}
+#quiz .score{font-weight:600;font-size:15px;margin:4px 0 8px}
+@media (max-width:820px){.files .btn{padding:5px 8px}}
+
+/* --- thème sombre (charte commune) --- */
+:root[data-theme="dark"]{
+  --bg:#14181d;--bar:#1d232a;--panel:#1a2026;--panel2:#232a32;--field:#11161b;--line:#3a434d;
+  --fg:#e8ebee;--muted:#9aa4ae;--accent:#5b9bd5;--accent-fg:#0d1620;--accent-soft:#1f3347;--accent-ink:#a9cdf0;--run:#5fbf6a;
+  --node-stroke:#a9b6c4;--ok:#5fbf6a;--warn:#e0a040;--bad:#ef6b61;--violet:#b08cf0;
+  color-scheme:dark}
+
+/* couleurs claires codées en dur : équivalents sombres */
+:root[data-theme="dark"] :is(#ws,#course,.cbody,#act) svg :is([fill="#fff"],[fill="#ffffff"],[fill="white"]){fill:var(--panel)}
+:root[data-theme="dark"] :is(#ws,#course,.cbody,#act) svg :is([fill="#111"],[fill="#000"],[fill="#222"],[fill="#111111"],[fill="black"]){fill:var(--fg)}
+:root[data-theme="dark"] :is(#ws,#course,.cbody,#act) svg :is([stroke="#111"],[stroke="#000"],[stroke="#222"],[stroke="#111111"],[stroke="black"]){stroke:var(--fg)}</style>
+</head>
+<body>
+<div id="app">
+  <header class="band"><div class="inner row">
+    <div class="brand"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><line x1="2" y1="13" x2="24" y2="13" stroke="#5a6068" stroke-width="1"/><line x1="13" y1="2" x2="13" y2="24" stroke="#5a6068" stroke-width="1"/><g stroke="var(--accent)" stroke-width="2"><line x1="6" y1="7" x2="10" y2="11"/><line x1="10" y1="7" x2="6" y2="11"/></g><g stroke="var(--accent)" stroke-width="2"><line x1="6" y1="17" x2="10" y2="21"/><line x1="10" y1="17" x2="6" y2="21"/></g><circle cx="19" cy="9" r="2" fill="none" stroke="var(--ok)" stroke-width="1.6"/></svg><span>Atelier Stabilité d'une FT <small>SII · CPGE</small></span></div>
+    <span class="spacer"></span>
+    <div class="files">
+      <a class="btn" href="https://siicpgeamansur.github.io/" title="Toutes les pages du site">← Catalogue</a>
+      <button class="btn" id="bAct" type="button" aria-pressed="false">Activité</button>
+      <button class="btn" id="bCourse" type="button" aria-pressed="false">Cours</button>
+      <button class="btn" id="bQuiz" type="button" aria-pressed="false">Quiz</button>
+      <button class="btn" id="bHelp" type="button">Aide</button>
+      <button class="btn icon" id="bThemeC" type="button" aria-pressed="false" aria-label="Thème sombre" title="Passer en thème sombre"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+    </div>
+  </div></header>
+  <div class="band" id="modes"><div class="inner row"><div class="seg" id="wsSeg" role="tablist" aria-label="Ateliers"></div></div></div>
+  <main class="inner work" id="work">
+    <section id="stage"><div id="hint"></div><div id="scroller"><div id="ws"></div></div></section>
+    <aside id="act" hidden aria-label="Activité"></aside>
+  </main>
+  <section id="course" hidden aria-label="Cours"></section>
+  <section id="quiz" hidden aria-label="Quiz"></section>
+</div>
+<div id="dlg" hidden></div>
+
+<script>
+'use strict';
+const $ = (s, r) => (r || document).querySelector(s);
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  if (attrs) for (const [k, v] of Object.entries(attrs)) {
+    if (v === false || v == null) continue;
+    if (k === 'class') el.className = v;
+    else if (k === 'html') el.innerHTML = v;
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (v === true) el.setAttribute(k, '');
+    else el.setAttribute(k, v);
+  }
+  for (const k of kids.flat()) if (k != null && k !== false) el.append(k.nodeType ? k : document.createTextNode(k));
+  return el;
+}
+function isSmall() { try { return window.matchMedia('(max-width:820px)').matches; } catch (e) { return false; } }
+const KEYS = { act: 'atelier-stabilite-v1' };
+function lsGet(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
+const WORKSHOPS = [];
+
+/*LOGIC-START*/
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const fmt = (x, d = 2) => { if (!isFinite(x)) return x > 0 ? '∞' : '−∞'; const r = Math.round(x * 10 ** d) / 10 ** d; const s = String(Object.is(r, -0) ? 0 : r).replace('.', ','); return s.replace(/^-/, '−'); };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const R2D = 180 / Math.PI;
+const EPS = 1e-6;
+
+/* ---------- Complexes et polynômes (puissances décroissantes) ---------- */
+const Cx = {
+  add: (a, b) => ({ re: a.re + b.re, im: a.im + b.im }),
+  sub: (a, b) => ({ re: a.re - b.re, im: a.im - b.im }),
+  mul: (a, b) => ({ re: a.re * b.re - a.im * b.im, im: a.re * b.im + a.im * b.re }),
+  div: (a, b) => { const d = b.re * b.re + b.im * b.im || 1e-30; return { re: (a.re * b.re + a.im * b.im) / d, im: (a.im * b.re - a.re * b.im) / d }; },
+  abs: a => Math.hypot(a.re, a.im)
+};
+function trim(p) { const c = p.slice(); while (c.length > 1 && Math.abs(c[0]) < 1e-14) c.shift(); return c; }
+function pMul(a, b) { const o = new Array(a.length + b.length - 1).fill(0); a.forEach((x, i) => b.forEach((y, j) => { o[i + j] += x * y; })); return o; }
+function P(...fs) { return fs.reduce((acc, f) => pMul(acc, f), [1]); }
+function pAdd(a, b) { const n = Math.max(a.length, b.length), o = new Array(n).fill(0); a.forEach((x, i) => { o[n - a.length + i] += x; }); b.forEach((x, i) => { o[n - b.length + i] += x; }); return trim(o); }
+function pScale(a, k) { return a.map(x => x * k); }
+function pDeg(a) { return trim(a).length - 1; }
+function rootsOf(coefIn) {
+  let c = trim(coefIn);
+  const n = c.length - 1;
+  if (n <= 0) return [];
+  const a = c.map(v => v / c[0]);
+  if (n === 1) return [{ re: -a[1], im: 0 }];
+  if (n === 2) {
+    const disc = a[1] * a[1] - 4 * a[2];
+    if (disc >= 0) { const s = Math.sqrt(disc); return [{ re: (-a[1] + s) / 2, im: 0 }, { re: (-a[1] - s) / 2, im: 0 }]; }
+    const s = Math.sqrt(-disc) / 2;
+    return [{ re: -a[1] / 2, im: s }, { re: -a[1] / 2, im: -s }];
+  }
+  const rad = 1 + Math.max(...a.slice(1).map(Math.abs));
+  let zs = [];
+  for (let i = 0; i < n; i++) { const th = 2 * Math.PI * i / n + 0.4; zs.push({ re: rad * Math.cos(th), im: rad * Math.sin(th) }); }
+  for (let it = 0; it < 1500; it++) {
+    let maxd = 0; const nz = [];
+    for (let i = 0; i < n; i++) {
+      let num = { re: 0, im: 0 };
+      for (const cc of a) num = Cx.add(Cx.mul(num, zs[i]), { re: cc, im: 0 });
+      let den = { re: 1, im: 0 };
+      for (let j = 0; j < n; j++) if (j !== i) den = Cx.mul(den, Cx.sub(zs[i], zs[j]));
+      const d = Cx.div(num, den);
+      maxd = Math.max(maxd, Cx.abs(d));
+      nz.push(Cx.sub(zs[i], d));
+    }
+    zs = nz;
+    if (maxd < 1e-14) break;
+  }
+  zs = zs.map(z => ({ re: Math.abs(z.re) < 1e-9 ? 0 : z.re, im: Math.abs(z.im) < 1e-7 * (1 + Math.abs(z.re)) ? 0 : z.im }));
+  return zs.sort((u, v) => v.re - u.re || v.im - u.im);
+}
+
+/* ---------- Écriture des polynômes ---------- */
+const SUP = { 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶' };
+function pStr(poly) {
+  const c = trim(poly), n = c.length - 1; let s = '';
+  c.forEach((v, i) => {
+    const d = n - i;
+    if (Math.abs(v) < 1e-12) return;
+    const neg = v < 0, av = Math.abs(v);
+    const num = (av === 1 && d > 0) ? '' : fmt(av, 3);
+    const mono = d === 0 ? '' : d === 1 ? 'p' : 'p' + SUP[d];
+    if (!s) s = (neg ? '−' : '') + num + mono;
+    else s += (neg ? ' − ' : ' + ') + num + mono;
+  });
+  return s || '0';
+}
+function fracHtml(num, den) { return '<span class="frac"><span>' + num + '</span><span>' + den + '</span></span>'; }
+function poleTxt(p) {
+  if (Math.abs(p.im) < 1e-9) return fmt(p.re, 3);
+  return fmt(p.re, 3) + (p.im > 0 ? ' + ' : ' − ') + fmt(Math.abs(p.im), 3) + 'j';
+}
+function polesList(roots) {
+  const out = [];
+  for (const r of roots) { if (r.im < -1e-9) continue; out.push(Math.abs(r.im) < 1e-9 ? fmt(r.re, 3) : (Math.abs(r.re) < 1e-9 ? '' : fmt(r.re, 3) + ' ') + '± ' + fmt(Math.abs(r.im), 3) + 'j'); }
+  return out;
+}
+
+/* ---------- Stabilité ---------- */
+function classify(roots) {
+  let rhp = 0; const axis = [];
+  for (const r of roots) { if (r.re > EPS) rhp++; else if (Math.abs(r.re) <= EPS) axis.push(r); }
+  if (rhp) return { k: 'instable', cls: 'no', txt: 'instable', why: rhp + (rhp > 1 ? ' pôles ont' : ' pôle a') + ' une partie réelle strictement positive' };
+  if (axis.length) {
+    for (let i = 0; i < axis.length; i++) for (let j = i + 1; j < axis.length; j++) if (Math.abs(axis[i].im - axis[j].im) < 1e-4) return { k: 'instable', cls: 'no', txt: 'instable', why: 'pôle multiple sur l\'axe imaginaire' };
+    return { k: 'limite', cls: 'warn', txt: 'à la limite de stabilité (donc pas stable)', why: 'pôle(s) de partie réelle nulle : la réponse ne s\'amortit pas' };
+  }
+  return { k: 'stable', cls: 'yes', txt: 'stable', why: 'tous les pôles ont une partie réelle strictement négative' };
+}
+function signTest(den) {
+  const c = trim(den), n = c.length - 1;
+  const zero = c.some(v => Math.abs(v) < 1e-12);
+  const pos = c.filter(v => v > 1e-12).length, neg = c.filter(v => v < -1e-12).length;
+  const same = !zero && (pos === 0 || neg === 0);
+  return { n, zero, same, mixed: pos > 0 && neg > 0 };
+}
+
+/* ---------- Réponses temporelles (forme compagne + RK4) ---------- */
+function toSS(num, den) {
+  const d = trim(den), n = d.length - 1;
+  if (n <= 0) return null;
+  const nn = new Array(n + 1).fill(0), nm = trim(num);
+  for (let i = 0; i < nm.length; i++) nn[n + 1 - nm.length + i] = nm[i];
+  const a = d.slice(1).map(v => v / d[0]), b = nn.map(v => v / d[0]);
+  const C = []; for (let i = 0; i < n; i++) C.push(b[i + 1] - b[0] * a[i]);
+  return { a, C, D: b[0], n };
+}
+function horizon(roots) {
+  let maxRe = -Infinity, slow = Infinity, fast = 0.3, wAxis = 0;
+  for (const r of roots) {
+    maxRe = Math.max(maxRe, r.re);
+    if (r.re < -EPS) slow = Math.min(slow, -r.re);
+    if (Math.abs(r.re) <= EPS && Math.abs(r.im) > 1e-9) wAxis = Math.max(wAxis, Math.abs(r.im));
+    fast = Math.max(fast, Math.hypot(r.re, r.im));
+  }
+  let tmax;
+  if (maxRe > EPS) tmax = clamp(4 / maxRe, 2, 40);
+  else { tmax = isFinite(slow) ? clamp(6 / slow, 1, 40) : 10; if (wAxis) tmax = Math.max(tmax, clamp(5 * 2 * Math.PI / wAxis, 3, 40)); if (roots.some(r => Math.abs(r.re) <= EPS && Math.abs(r.im) <= 1e-9)) tmax = Math.min(Math.max(tmax, 6), 20); }
+  return { tmax, n: clamp(Math.ceil(tmax * fast * 30), 800, 30000) };
+}
+function simulate(num, den, input, tmax, nsteps) {
+  const ss = toSS(num, den);
+  if (!ss) return { t: [0, tmax], y: [0, 0] };
+  const n = ss.n, dt = tmax / nsteps;
+  const out = (x, u) => { let s = ss.D * u; for (let i = 0; i < n; i++) s += ss.C[i] * x[i]; return s; };
+  const uOf = t => input === 'dirac' ? 0 : input === 'rampe' ? t : 1;
+  const f = (x, t) => { const u = uOf(t), dx = new Array(n); let s = u; for (let j = 0; j < n; j++) s -= ss.a[j] * x[j]; dx[0] = s; for (let i = 1; i < n; i++) dx[i] = x[i - 1]; return dx; };
+  let x = new Array(n).fill(0);
+  if (input === 'dirac') x[0] = 1;
+  const t = [0], y = [out(x, uOf(0))];
+  for (let k = 1; k <= nsteps; k++) {
+    const tk = (k - 1) * dt;
+    const k1 = f(x, tk), k2 = f(x.map((v, i) => v + dt / 2 * k1[i]), tk + dt / 2), k3 = f(x.map((v, i) => v + dt / 2 * k2[i]), tk + dt / 2), k4 = f(x.map((v, i) => v + dt * k3[i]), tk + dt);
+    x = x.map((v, i) => v + dt / 6 * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]));
+    const yy = out(x, uOf(k * dt));
+    if (!isFinite(yy) || Math.abs(yy) > 1e6) break;
+    if (k % Math.max(1, Math.floor(nsteps / 800)) === 0 || k === nsteps) { t.push(k * dt); y.push(yy); }
+  }
+  return { t, y };
+}
+
+/* ---------- Réponse fréquentielle (calcul par les racines : phase continue) ---------- */
+function mkFreq(num, den) {
+  const zs = rootsOf(num), ps = rootsOf(den), k = trim(num)[0] / trim(den)[0];
+  const mag = w => { let m = Math.abs(k); for (const z of zs) m *= Math.hypot(-z.re, w - z.im); for (const p of ps) m /= Math.hypot(-p.re, w - p.im); return m; };
+  const ph = w => { let a = k >= 0 ? 0 : -180; for (const z of zs) a += Math.atan2(w - z.im, -z.re) * R2D; for (const p of ps) a -= Math.atan2(w - p.im, -p.re) * R2D; return a; };
+  return { mag, ph, db: w => 20 * Math.log10(Math.max(mag(w), 1e-12)), zs, ps };
+}
+function bisect(f, a, b) { let fa = f(a); for (let i = 0; i < 60; i++) { const m = Math.sqrt(a * b), fm = f(m); if ((fm > 0) === (fa > 0)) { a = m; fa = fm; } else b = m; } return Math.sqrt(a * b); }
+function margins(num, den) {
+  const F = mkFreq(num, den), W0 = 1e-4, W1 = 1e4, N = 3000;
+  let wc = null, w180 = null;
+  let prevW = W0, prevG = F.db(W0), prevP = F.ph(W0) + 180;
+  for (let i = 1; i <= N; i++) {
+    const w = W0 * Math.pow(W1 / W0, i / N), g = F.db(w), p = F.ph(w) + 180;
+    if (wc === null && prevG > 0 && g <= 0) wc = bisect(F.db, prevW, w);
+    if (w180 === null && prevP > 1e-9 && p <= 1e-9) w180 = bisect(x => F.ph(x) + 180, prevW, w);
+    prevW = w; prevG = g; prevP = p;
+  }
+  const Mphi = wc === null ? Infinity : 180 + F.ph(wc);
+  const below = F.ph(W0) + 180 < -1e-6;
+  const MG = below ? -Infinity : w180 === null ? Infinity : -F.db(w180);
+  const unstBO = F.ps.some(p => p.re > EPS);
+  let verdict;
+  if (unstBO) verdict = { k: 'na', cls: 'warn', txt: 'critère du revers non applicable (FTBO instable)' };
+  else if (Math.abs(Mphi) < 0.05 || (isFinite(MG) && Math.abs(MG) < 0.02)) verdict = { k: 'limite', cls: 'warn', txt: 'à la limite de stabilité' };
+  else if (Mphi > 0 && MG > 0) verdict = { k: 'stable', cls: 'yes', txt: 'stable en boucle fermée' };
+  else verdict = { k: 'instable', cls: 'no', txt: 'instable en boucle fermée' };
+  return { F, wc, w180, Mphi, MG, below, verdict };
+}
+function bwInfo(num, den) {
+  const F = mkFreq(num, den), g0 = F.db(1e-5);
+  let peak = -Infinity, wp = null, w3 = null, prev = g0;
+  for (let i = 0; i <= 2400; i++) {
+    const w = 1e-4 * Math.pow(1e8, i / 2400), g = F.db(w);
+    if (g > peak) { peak = g; wp = w; }
+    if (w3 === null && prev > g0 - 3 && g <= g0 - 3) w3 = w;
+    prev = g;
+  }
+  return { g0, Q: peak - g0, wp, w3 };
+}
+
+/* ---------- Tracés SVG (couleurs par classes : thème sombre automatique) ---------- */
+const COL = ['#2e6da4', '#c0281f', '#1e7a2e', '#9a5b00', '#7b4fc2'];
+function niceStep(span, n) { const raw = span / n, p = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / p; return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p; }
+function pzSvg(roots, zeros) {
+  const W = 420, H = 300, PAD = 30;
+  let reMin = -1, reMax = 1, imMax = 1;
+  for (const p of [...roots, ...(zeros || [])]) { reMin = Math.min(reMin, p.re); reMax = Math.max(reMax, p.re); imMax = Math.max(imMax, Math.abs(p.im)); }
+  const sp = reMax - reMin; reMin -= 0.15 * sp + 0.3; reMax += 0.15 * sp + 0.3; imMax = imMax * 1.2 + 0.4;
+  const sc = Math.min((W - 2 * PAD) / (reMax - reMin), (H - 2 * PAD) / (2 * imMax));
+  const cx = (reMin + reMax) / 2, X = r => W / 2 + (r - cx) * sc, Y = i => H / 2 - i * sc;
+  const xL = X(reMin), xR = X(reMax), yT = Y(imMax), yB = Y(-imMax);
+  let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="plot" role="img" aria-label="Plan complexe : pôles de la FTBF">';
+  s += '<rect class="bgz" x="0" y="0" width="' + W + '" height="' + H + '"/>';
+  if (X(0) < W) s += '<rect class="rhp" x="' + X(0).toFixed(1) + '" y="0" width="' + (W - X(0)).toFixed(1) + '" height="' + H + '"/>';
+  const st = niceStep(Math.max(reMax - reMin, 2 * imMax), 7);
+  for (let v = Math.ceil(reMin / st) * st; v <= reMax; v += st) if (Math.abs(v) > 1e-9) s += '<line class="gr" x1="' + X(v).toFixed(1) + '" y1="0" x2="' + X(v).toFixed(1) + '" y2="' + H + '"/><text class="tk" x="' + X(v).toFixed(1) + '" y="' + (Y(0) + 13).toFixed(1) + '" text-anchor="middle">' + fmt(v, 2) + '</text>';
+  for (let v = st; v <= imMax; v += st) for (const sg of [1, -1]) s += '<line class="gr" x1="0" y1="' + Y(sg * v).toFixed(1) + '" x2="' + W + '" y2="' + Y(sg * v).toFixed(1) + '"/><text class="tk" x="' + (X(0) - 4).toFixed(1) + '" y="' + (Y(sg * v) + 3.5).toFixed(1) + '" text-anchor="end">' + (sg < 0 ? '−' : '') + fmt(v, 2) + 'j</text>';
+  s += '<line class="ax" x1="0" y1="' + Y(0) + '" x2="' + W + '" y2="' + Y(0) + '"/><line class="ax" x1="' + X(0) + '" y1="0" x2="' + X(0) + '" y2="' + H + '"/>';
+  s += '<text class="lb" x="' + (W - 6) + '" y="' + (Y(0) - 6) + '" text-anchor="end">Re</text><text class="lb" x="' + (X(0) + 6) + '" y="13">Im</text>';
+  s += '<text class="lbbad" x="' + (W - 6) + '" y="' + (H - 8) + '" text-anchor="end">instable</text><text class="lbok" x="8" y="' + (H - 8) + '">stable</text>';
+  for (const z of zeros || []) s += '<circle class="zero" cx="' + X(z.re).toFixed(1) + '" cy="' + Y(z.im).toFixed(1) + '" r="5"/>';
+  for (const p of roots) {
+    const x = X(p.re), y = Y(p.im), c = p.re > EPS ? 'pole bad' : Math.abs(p.re) <= EPS ? 'pole warn' : 'pole';
+    s += '<g class="' + c + '"><line x1="' + (x - 6) + '" y1="' + (y - 6) + '" x2="' + (x + 6) + '" y2="' + (y + 6) + '"/><line x1="' + (x - 6) + '" y1="' + (y + 6) + '" x2="' + (x + 6) + '" y2="' + (y - 6) + '"/></g>';
+  }
+  return s + '</svg>';
+}
+function timeSvg(o) {
+  const W = 640, H = 260, L = 50, R = 12, T = 12, B = 32, tmax = o.tmax;
+  let ymin = Infinity, ymax = -Infinity;
+  for (const c of o.curves) for (const v of c.y) if (isFinite(v)) { ymin = Math.min(ymin, v); ymax = Math.max(ymax, v); }
+  if (!isFinite(ymin)) { ymin = 0; ymax = 1; }
+  ymin = Math.min(ymin, 0); ymax = Math.max(ymax, 0);
+  if (o.clip) { ymin = Math.max(ymin, -o.clip); ymax = Math.min(ymax, o.clip); }
+  if (ymax - ymin < 1e-9) { ymax += 0.5; ymin -= 0.5; }
+  const pd = (ymax - ymin) * 0.07; ymin -= pd; ymax += pd;
+  const X = t => L + t / tmax * (W - L - R), Y = v => H - B - (clamp(v, ymin - 1e3, ymax + 1e3) - ymin) / (ymax - ymin) * (H - B - T);
+  const cid = 'cl' + Math.random().toString(36).slice(2, 8);
+  let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="plot" role="img" aria-label="Réponse temporelle"><defs><clipPath id="' + cid + '"><rect x="' + L + '" y="' + T + '" width="' + (W - L - R) + '" height="' + (H - B - T) + '"/></clipPath></defs>';
+  s += '<rect class="bgz" x="0" y="0" width="' + W + '" height="' + H + '"/>';
+  const st = niceStep(ymax - ymin, 5);
+  for (let v = Math.ceil(ymin / st) * st; v <= ymax + 1e-9; v += st) s += '<line class="' + (Math.abs(v) < 1e-9 ? 'ax' : 'gr') + '" x1="' + L + '" y1="' + Y(v).toFixed(1) + '" x2="' + (W - R) + '" y2="' + Y(v).toFixed(1) + '"/><text class="tk" x="' + (L - 5) + '" y="' + (Y(v) + 3.5).toFixed(1) + '" text-anchor="end">' + fmt(v, 3) + '</text>';
+  const ts = niceStep(tmax, 6);
+  for (let t = 0; t <= tmax + 1e-9; t += ts) s += '<line class="gr" x1="' + X(t).toFixed(1) + '" y1="' + T + '" x2="' + X(t).toFixed(1) + '" y2="' + (H - B) + '"/><text class="tk" x="' + X(t).toFixed(1) + '" y="' + (H - B + 14) + '" text-anchor="middle">' + fmt(t, 2) + '</text>';
+  s += '<rect class="frame" x="' + L + '" y="' + T + '" width="' + (W - L - R) + '" height="' + (H - B - T) + '"/>';
+  s += '<g clip-path="url(#' + cid + ')">';
+  const cut = c => { if (!o.clip) return c; const k = c.y.findIndex(v => Math.abs(v) > 1.6 * o.clip); return k < 0 ? c : { ...c, t: c.t.slice(0, k + 1), y: c.y.slice(0, k + 1) }; };
+  o.curves.map(cut).forEach(c => { s += '<polyline fill="none" stroke="' + c.color + '" stroke-width="' + (c.dash ? 1.5 : 2.2) + '"' + (c.dash ? ' stroke-dasharray="' + c.dash + '"' : '') + ' points="' + c.t.map((t, i) => X(t).toFixed(1) + ',' + Y(c.y[i]).toFixed(1)).join(' ') + '"/>'; });
+  s += '</g><text class="lb" x="' + ((L + W - R) / 2) + '" y="' + (H - 4) + '" text-anchor="middle">temps (s)</text>';
+  o.curves.forEach((c, i) => { const x = L + 10, y = T + 14 + i * 15; s += '<line x1="' + x + '" y1="' + y + '" x2="' + (x + 18) + '" y2="' + y + '" stroke="' + c.color + '" stroke-width="2"' + (c.dash ? ' stroke-dasharray="' + c.dash + '"' : '') + '/><text class="lb" x="' + (x + 24) + '" y="' + (y + 4) + '">' + c.name + '</text>'; });
+  return s + '</svg>';
+}
+function bodeSvg(o) {
+  const W = 640, H = 420, L = 52, R = 12, gT = 12, gB = 200, pT = 222, pB = 388;
+  const lw0 = Math.log10(o.wmin), lw1 = Math.log10(o.wmax), N = 300, ws = [];
+  for (let i = 0; i <= N; i++) ws.push(Math.pow(10, lw0 + (lw1 - lw0) * i / N));
+  let gmin = Infinity, gmax = -Infinity, pmin = Infinity, pmax = -Infinity;
+  for (const c of o.curves) for (const w of ws) { const g = c.F.db(w), p = c.F.ph(w); gmin = Math.min(gmin, g); gmax = Math.max(gmax, g); pmin = Math.min(pmin, p); pmax = Math.max(pmax, p); }
+  gmin = clamp(Math.floor(gmin / 20) * 20, -120, -20); gmax = clamp(Math.ceil(gmax / 20) * 20, 20, 100);
+  pmin = Math.min(Math.floor(pmin / 45) * 45, -180); pmax = Math.max(Math.ceil(pmax / 45) * 45, 0); pmin = Math.max(pmin, -450);
+  const X = w => L + (Math.log10(w) - lw0) / (lw1 - lw0) * (W - L - R);
+  const Yg = d => gB - (clamp(d, gmin, gmax) - gmin) / (gmax - gmin) * (gB - gT);
+  const Yp = d => pB - (clamp(d, pmin, pmax) - pmin) / (pmax - pmin) * (pB - pT);
+  let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="plot bode" role="img" aria-label="Diagramme de Bode">';
+  s += '<rect class="bgz" x="0" y="0" width="' + W + '" height="' + H + '"/>';
+  for (let e = Math.ceil(lw0); e <= Math.floor(lw1); e++) {
+    for (let m = 2; m < 10; m++) { const x = X(m * Math.pow(10, e - 1)); if (x > L && x < W - R) s += '<line class="gr2" x1="' + x.toFixed(1) + '" y1="' + gT + '" x2="' + x.toFixed(1) + '" y2="' + gB + '"/><line class="gr2" x1="' + x.toFixed(1) + '" y1="' + pT + '" x2="' + x.toFixed(1) + '" y2="' + pB + '"/>'; }
+    const x = X(Math.pow(10, e));
+    s += '<line class="gr" x1="' + x + '" y1="' + gT + '" x2="' + x + '" y2="' + gB + '"/><line class="gr" x1="' + x + '" y1="' + pT + '" x2="' + x + '" y2="' + pB + '"/><text class="tk" x="' + x + '" y="' + (pB + 14) + '" text-anchor="middle">' + (e >= 0 ? Math.pow(10, e) : fmt(Math.pow(10, e), -e)) + '</text>';
+  }
+  const gs = gmax - gmin > 120 ? 40 : 20;
+  for (let g = gmin; g <= gmax; g += gs) s += '<line class="' + (g === 0 ? 'ax' : 'gr') + '" x1="' + L + '" y1="' + Yg(g) + '" x2="' + (W - R) + '" y2="' + Yg(g) + '"/><text class="tk" x="' + (L - 5) + '" y="' + (Yg(g) + 3.5) + '" text-anchor="end">' + fmt(g, 0) + '</text>';
+  const ps = pmax - pmin > 270 ? 90 : 45;
+  for (let p = pmin; p <= pmax; p += ps) s += '<line class="' + (p === -180 ? 'crit' : 'gr') + '" x1="' + L + '" y1="' + Yp(p) + '" x2="' + (W - R) + '" y2="' + Yp(p) + '"/><text class="tk" x="' + (L - 5) + '" y="' + (Yp(p) + 3.5) + '" text-anchor="end">' + fmt(p, 0) + '</text>';
+  s += '<rect class="frame" x="' + L + '" y="' + gT + '" width="' + (W - L - R) + '" height="' + (gB - gT) + '"/><rect class="frame" x="' + L + '" y="' + pT + '" width="' + (W - L - R) + '" height="' + (pB - pT) + '"/>';
+  s += '<text class="lb" transform="translate(12 ' + ((gT + gB) / 2) + ') rotate(-90)" text-anchor="middle">gain (dB)</text><text class="lb" transform="translate(12 ' + ((pT + pB) / 2) + ') rotate(-90)" text-anchor="middle">phase (°)</text><text class="lb" x="' + (W - R) + '" y="' + (H - 4) + '" text-anchor="end">ω (rad/s)</text>';
+  const m = o.marg;
+  if (m) {
+    if (m.wc && m.wc > o.wmin && m.wc < o.wmax) {
+      const x = X(m.wc), yp = Yp(m.F.ph(m.wc));
+      s += '<line class="mk" x1="' + x + '" y1="' + gT + '" x2="' + x + '" y2="' + pB + '"/><text class="mkt" x="' + (x + 4) + '" y="' + (gB - 6) + '">ωc0</text>';
+      s += '<line class="arrphi" x1="' + x + '" y1="' + Yp(-180) + '" x2="' + x + '" y2="' + yp + '"/><text class="arrphit" text-anchor="end" x="' + (x - 6) + '" y="' + ((Yp(-180) + yp) / 2 + 4) + '">Mφ = ' + fmt(m.Mphi, 1) + '°</text>';
+    }
+    if (m.w180 && m.w180 > o.wmin && m.w180 < o.wmax) {
+      const x = X(m.w180), yg = Yg(m.F.db(m.w180));
+      s += '<line class="mk" x1="' + x + '" y1="' + gT + '" x2="' + x + '" y2="' + pB + '"/><text class="mkt" x="' + (x + 4) + '" y="' + (pT + 12) + '">ω−180°</text>';
+      s += '<line class="arrg" x1="' + x + '" y1="' + Yg(0) + '" x2="' + x + '" y2="' + yg + '"/><text class="arrgt" text-anchor="end" x="' + (x - 6) + '" y="' + ((Yg(0) + yg) / 2 + 4) + '">MG = ' + fmt(m.MG, 1) + ' dB</text>';
+    }
+  }
+  o.curves.forEach(c => {
+    const g = ws.map(w => X(w).toFixed(1) + ',' + Yg(c.F.db(w)).toFixed(1)).join(' '), p = ws.map(w => X(w).toFixed(1) + ',' + Yp(c.F.ph(w)).toFixed(1)).join(' ');
+    const st = ' fill="none" stroke="' + c.color + '" stroke-width="2.2"' + (c.dash ? ' stroke-dasharray="' + c.dash + '"' : '');
+    s += '<polyline' + st + ' points="' + g + '"/><polyline' + st + ' points="' + p + '"/>';
+  });
+  o.curves.forEach((c, i) => { const x = L + 10, y = gB - 12 - (o.curves.length - 1 - i) * 15; s += '<line x1="' + x + '" y1="' + y + '" x2="' + (x + 18) + '" y2="' + y + '" stroke="' + c.color + '" stroke-width="2"' + (c.dash ? ' stroke-dasharray="' + c.dash + '"' : '') + '/><text class="lb" x="' + (x + 24) + '" y="' + (y + 4) + '">' + c.name + '</text>'; });
+  return s + '</svg>';
+}
+function freqWindow(num, den) {
+  const r = [...rootsOf(num), ...rootsOf(den)].map(p => Math.hypot(p.re, p.im)).filter(v => v > 1e-6);
+  const lo = r.length ? Math.min(...r) : 1, hi = r.length ? Math.max(...r) : 1;
+  return { wmin: clamp(Math.pow(10, Math.floor(Math.log10(lo)) - 1), 1e-3, 0.1), wmax: clamp(Math.pow(10, Math.ceil(Math.log10(hi)) + 1), 10, 1e4) };
+}
+function statsHtml(list) { return '<div class="gstats">' + list.map(k => '<div class="stat"><span>' + k[0] + '</span><b>' + k[1] + '</b></div>').join('') + '</div>'; }
+const INPUTS = { dirac: 'Dirac', echelon: 'Échelon', rampe: 'Rampe' };
+function inputBar(cur, cb) {
+  const bar = h('div', { class: 'seg', role: 'group', 'aria-label': 'Entrée' });
+  for (const k in INPUTS) bar.append(h('button', { type: 'button', 'aria-pressed': k === cur ? 'true' : 'false', onclick: () => cb(k) }, INPUTS[k]));
+  return bar;
+}
+function responseHtml(num, den, input) {
+  const roots = rootsOf(den), hz = horizon(roots), sim = simulate(num, den, input, hz.tmax, hz.n);
+  const curves = [];
+  if (input !== 'dirac') { const tt = [0, hz.tmax]; curves.push({ name: 'entrée ' + (input === 'rampe' ? 'rampe' : 'échelon') + ' unitaire', color: '#8a929b', dash: '5 4', t: input === 'rampe' ? tt : tt, y: input === 'rampe' ? tt : [1, 1] }); }
+  curves.push({ name: 'sortie s(t)', color: '#2e6da4', t: sim.t, y: sim.y });
+  let ycl = 0; for (const v of sim.y) ycl = Math.max(ycl, Math.abs(v));
+  const g0 = Math.abs(trim(num).slice(-1)[0] / (trim(den).slice(-1)[0] || 1e-9));
+  const clip = Math.max(5, 6 * Math.max(1, isFinite(g0) ? g0 : 1), input === 'rampe' ? 2 * hz.tmax : 0);
+  return timeSvg({ tmax: hz.tmax, curves, clip: ycl > clip ? clip : null });
+}
+function responseNote(cl, input) {
+  if (cl.k === 'stable') return { dirac: 'Réponse impulsionnelle qui tend vers 0 : c\'est la définition même d\'un système stable.', echelon: 'La sortie converge vers une valeur finale (le gain statique de la FTBF).', rampe: 'La sortie croît, mais seulement parce que l\'entrée n\'est pas bornée : elle suit la rampe (éventuellement avec un écart). Ce n\'est pas un signe d\'instabilité.' }[input];
+  if (cl.k === 'limite') return { dirac: 'Réponse impulsionnelle qui ne tend pas vers 0 (oscillation entretenue ou palier) : le système n\'est pas stable.', echelon: 'La sortie oscille sans s\'amortir (ou dérive) : pas de valeur finale.', rampe: 'Oscillations entretenues superposées à une croissance.' }[input];
+  return { dirac: 'La réponse impulsionnelle diverge : le système est instable.', echelon: 'Pour une entrée bornée, la sortie diverge (exponentiellement, avec ou sans oscillations).', rampe: 'La sortie diverge bien plus vite que la rampe.' }[input];
+}
+
+/* ---------- Démarche automatique pour une FTBF ---------- */
+function demarcheBF(den, note) {
+  const st = signTest(den), roots = rootsOf(den), cl = classify(roots);
+  let s = '<ol class="dem">';
+  s += '<li><b>Dénominateur de la FTBF</b> : D<sub>BF</sub>(p) = ' + pStr(den) + ', ordre ' + st.n + '.</li>';
+  if (!st.same) {
+    s += '<li><b>Critère des signes</b> : ' + (st.zero ? 'un coefficient est <b>nul</b> (terme manquant)' : 'les coefficients <b>ne sont pas tous de même signe</b>') + '. La condition nécessaire n\'est pas vérifiée : <b>le système n\'est pas stable</b>, inutile d\'aller plus loin.</li>';
+    s += '<li><i>Vérification par les pôles</i> : ' + polesList(roots).join(' ; ') + ' → ' + cl.txt + ' (' + cl.why + ').</li>';
+  } else if (st.n <= 2) {
+    s += '<li><b>Critère des signes</b> : tous les coefficients sont non nuls et de même signe' + (trim(den)[0] < 0 ? ' (tous négatifs : on peut multiplier par −1)' : '') + '.</li>';
+    s += '<li><b>Ordre ≤ 2</b> : la condition est <b>nécessaire et suffisante</b>, le système est <b>stable</b>.</li>';
+    s += '<li><i>Pour vérifier</i> : pôles ' + polesList(roots).join(' ; ') + '.</li>';
+  } else {
+    s += '<li><b>Critère des signes</b> : tous les coefficients sont non nuls et de même signe. C\'est une condition <b>nécessaire mais pas suffisante</b> car l\'ordre est ' + st.n + ' &gt; 2.</li>';
+    s += '<li><b>Étude des pôles</b> : ' + (note ? note + ' Les racines' : 'les racines') + ' de D<sub>BF</sub> sont ' + polesList(roots).join(' ; ') + '.</li>';
+    s += '<li><b>Conclusion</b> : ' + cl.why + ', le système est <b>' + cl.txt + '</b>.</li>';
+  }
+  return s + '</ol>';
+}
+
+/* ================= Atelier 1 : exemples ================= */
+const EX = [
+  { nom: 'Premier ordre', type: 'BF', num: [5], den: [2, 1], aff: fracHtml('5', '1 + 2p') },
+  { nom: 'Second ordre peu amorti', type: 'BF', num: [4], den: [1, 0.8, 4] },
+  { nom: 'Second ordre, signes mélangés', type: 'BF', num: [2], den: [1, 1, -2] },
+  { nom: 'FTBO avec intégrateur', type: 'BO', num: [4], den: P([1, 0], [0.5, 1]), aff: fracHtml('4', 'p (1 + 0,5p)') },
+  { nom: 'Coefficient nul', type: 'BF', num: [4], den: [1, 0, 4], aff: fracHtml('4', 'p² + 4') },
+  { nom: 'Tous les coefficients négatifs', type: 'BF', num: [-6], den: [-2, -3, -1] },
+  { nom: 'FTBO ordre 3, K = 10', type: 'BO', num: [10], den: P([1, 1], [0.5, 1], [0.2, 1]), aff: fracHtml('10', '(1 + p)(1 + 0,5p)(1 + 0,2p)') },
+  { nom: 'Ordre 3 stable', type: 'BF', num: [6], den: [1, 6, 11, 6], note: 'Racine évidente p = −1 : D<sub>BF</sub>(p) = (p + 1)(p + 2)(p + 3).' },
+  { nom: 'Ordre 3 : le piège', type: 'BF', num: [8], den: [1, 1, 2, 8], note: 'Racine évidente p = −2 : D<sub>BF</sub>(p) = (p + 2)(p² − p + 4), et le trinôme p² − p + 4 a des racines de partie réelle +0,5.' },
+  { nom: 'FTBO ordre 3, K = 20', type: 'BO', num: [20], den: P([1, 1], [0.5, 1], [0.2, 1]), aff: fracHtml('20', '(1 + p)(1 + 0,5p)(1 + 0,2p)') },
+  { nom: 'Ordre 3, terme manquant', type: 'BF', num: [3], den: [1, 2, 0, 3] },
+  { nom: 'Ordre 4 : le piège', type: 'BF', num: [18], den: P([1, 1], [1, 2], [1, -0.2, 9]), note: 'D<sub>BF</sub>(p) = (p + 1)(p + 2)(p² − 0,2p + 9) : le dernier facteur a des racines de partie réelle +0,1.' },
+  { nom: 'Double intégrateur corrigé', type: 'BO', num: [2, 1], den: [1, 0, 0], aff: fracHtml('1 + 2p', 'p²') },
+  { nom: 'Double intégrateur seul', type: 'BO', num: [1], den: [1, 0, 0], aff: fracHtml('1', 'p²') }
+];
+EX.forEach((e, i) => { e.i = i; if (e.type === 'BO') { e.numBF = e.num; e.denBF = pAdd(e.den, e.num); } else { e.numBF = e.num; e.denBF = e.den; } if (!e.aff) e.aff = fracHtml(pStr(e.num), pStr(e.den)); });
+const S1 = { i: 0, input: 'echelon', guess: {}, open: {} };
+
+function mountEx(root) {
+  root.innerHTML = '';
+  root.append(h('h2', null, 'Étudier la stabilité : choisissez un exemple'),
+    h('p', null, 'Pour chaque fonction de transfert, commencez par repérer ', h('b', null, 'si elle est donnée en boucle ouverte (FTBO) ou en boucle fermée (FTBF)'), '. Faites votre pronostic, puis affichez la démarche et observez la réponse de la boucle fermée à un Dirac, un échelon ou une rampe.'));
+  const chips = h('div', { class: 'chips' });
+  EX.forEach(e => chips.append(h('button', { type: 'button', title: e.nom, class: 'chip' + (e.i === S1.i ? ' on' : ''), onclick: () => { S1.i = e.i; mountEx(root); } }, (e.i + 1) + '. ' + e.type)));
+  root.append(chips);
+  const e = EX[S1.i];
+  const card = h('div', { class: 'excard' });
+  card.append(h('div', { class: 'exhead' }, h('span', { class: 'badge ' + (e.type === 'BO' ? 'bo' : 'bf') }, e.type === 'BO' ? 'FTBO (retour unitaire)' : 'FTBF'), h('b', null, 'Exemple ' + (e.i + 1) + ' · ' + e.nom)));
+  card.append(h('div', { class: 'ftbig', html: (e.type === 'BO' ? 'H<sub>BO</sub>(p) = ' : 'H<sub>BF</sub>(p) = ') + e.aff }));
+  if (e.type === 'BO') card.append(h('p', { class: 'small', html: 'Boucle à retour unitaire : H<sub>BF</sub> = H<sub>BO</sub>/(1 + H<sub>BO</sub>), donc D<sub>BF</sub>(p) = D<sub>BO</sub>(p) + N<sub>BO</sub>(p) = ' + pStr(e.denBF) + '.' }));
+  // pronostic
+  const g = S1.guess[e.i];
+  const cl = classify(rootsOf(e.denBF));
+  const gp = h('div', { class: 'guess' }, h('span', null, 'Votre pronostic : la boucle fermée est '));
+  [['stable', 'stable'], ['instable', 'pas stable']].forEach(([k, lab]) => {
+    const ok = g && (k === 'stable') === (cl.k === 'stable');
+    gp.append(h('button', { type: 'button', class: 'btn sm' + (g === k ? (ok ? ' good' : ' badb') : ''), onclick: () => { S1.guess[e.i] = k; S1.open[e.i] = true; mountEx(root); } }, lab));
+  });
+  if (g) gp.append(h('span', { class: (g === 'stable') === (cl.k === 'stable') ? 'okt' : 'badt' }, (g === 'stable') === (cl.k === 'stable') ? '✓ Bien vu.' : '✗ Regardez la démarche.'));
+  card.append(gp);
+  root.append(card);
+  // démarche
+  const det = h('details', { class: 'demwrap' }); if (S1.open[e.i]) det.open = true;
+  det.addEventListener('toggle', () => { S1.open[e.i] = det.open; });
+  det.append(h('summary', null, 'Démarche détaillée et conclusion'));
+  if (e.type === 'BO') {
+    const m = margins(e.num, e.den);
+    det.append(h('div', { html: '<ol class="dem"><li><b>On dispose de la FTBO</b> : on trace son diagramme de Bode et on applique le <b>critère du revers</b> (la FTBO n\'a aucun pôle à partie réelle positive).</li>'
+      + '<li>Pulsation de coupure à 0 dB : ' + (m.wc ? 'ω<sub>c0</sub> = ' + fmt(m.wc, 3) + ' rad/s, où la phase vaut ' + fmt(m.F.ph(m.wc), 1) + '° → <b>Mφ = ' + fmt(m.Mphi, 1) + '°</b>' : 'le gain reste sous 0 dB → Mφ infinie') + '.</li>'
+      + '<li>Pulsation où la phase vaut −180° : ' + (m.w180 ? 'ω<sub>−180°</sub> = ' + fmt(m.w180, 3) + ' rad/s, où le gain vaut ' + fmt(-m.MG, 1) + ' dB → <b>MG = ' + fmt(m.MG, 1) + ' dB</b>' : 'la phase n\'atteint jamais strictement −180° → MG infinie') + '.</li>'
+      + '<li><b>Conclusion</b> : ' + (m.verdict.k === 'stable' ? 'les deux marges sont positives, la boucle fermée est <b>stable</b>.' : m.verdict.k === 'limite' ? 'une marge est nulle : la boucle fermée est <b>à la limite de stabilité</b> (oscillations entretenues).' : 'une marge est négative, la boucle fermée est <b>instable</b>.') + '</li>'
+      + '<li><i>Vérification par les pôles de la FTBF</i> : ' + polesList(rootsOf(e.denBF)).join(' ; ') + ' → ' + cl.txt + '.</li></ol>' }));
+    det.append(h('div', { html: bodeSvg({ curves: [{ F: m.F, name: 'FTBO', color: '#2e6da4' }], marg: m, ...freqWindow(e.num, e.den) }) }));
+  } else {
+    det.append(h('div', { html: demarcheBF(e.den, e.note) }));
+  }
+  det.append(h('div', { class: 'verdict ' + cl.cls, html: '<b>Boucle fermée ' + cl.txt + '</b> : ' + cl.why + '.' }));
+  root.append(det);
+  // graphes
+  root.append(h('h3', null, 'Pôles de la FTBF et réponse temporelle'));
+  const two = h('div', { class: 'two' });
+  const left = h('div', null, h('div', { html: pzSvg(rootsOf(e.denBF), rootsOf(e.numBF)) }), h('p', { class: 'small', html: '× pôles de la FTBF, ○ zéros. Zone rosée : demi-plan des parties réelles positives (instable).' }));
+  const right = h('div', null, inputBar(S1.input, k => { S1.input = k; mountEx(root); }), h('div', { html: responseHtml(e.numBF, e.denBF, S1.input) }), h('p', { class: 'small' }, responseNote(cl, S1.input)));
+  two.append(left, right); root.append(two);
+}
+WORKSHOPS.push({ id: 'ex', title: 'Exemples à étudier', hint: 'Cliquez sur un exemple, faites votre pronostic, puis comparez avec la démarche et les réponses temporelles de la boucle fermée.', mount: mountEx });
+
+/* ================= Atelier 2 : FTBO, Bode et marges ================= */
+const MODELS = [
+  { nom: 'K / ((1 + p)(1 + 0,5p)(1 + 0,2p))', den: P([1, 1], [0.5, 1], [0.2, 1]), K: 4, kc: '≈ 12,6' },
+  { nom: 'K / (p (1 + 0,5p)(1 + 0,1p))', den: P([1, 0], [0.5, 1], [0.1, 1]), K: 3, kc: '12' },
+  { nom: 'K / (1 + 0,5p)²', den: P([0.5, 1], [0.5, 1]), K: 5, kc: 'aucun (toujours stable)' },
+  { nom: 'K / (p² (1 + 0,1p))', den: P([1, 0, 0], [0.1, 1]), K: 1, kc: 'aucun (toujours instable)' }
+];
+const S2 = { m: 0, K: 4, bf: true, input: 'echelon' };
+function mountBO(root) {
+  root.innerHTML = '';
+  const M = MODELS[S2.m];
+  root.append(h('h2', null, 'FTBO connue : diagramme de Bode et marges'),
+    h('p', null, 'On fait varier le gain K de la FTBO. Le critère du revers se lit sur le Bode de la FTBO : la boucle fermée est stable si ', h('b', null, 'Mφ > 0 et MG > 0'), '. Cochez « FTBF » pour superposer le Bode de la boucle fermée (résonance, bande passante).'));
+  const chips = h('div', { class: 'chips' });
+  MODELS.forEach((mm, i) => chips.append(h('button', { type: 'button', class: 'chip' + (i === S2.m ? ' on' : ''), onclick: () => { S2.m = i; S2.K = mm.K; mountBO(root); } }, 'H(p) = ' + mm.nom)));
+  root.append(chips);
+  const ctr = h('div', { class: 'opts' });
+  const lab = h('span', { class: 'lab' }), rng = h('input', { type: 'range', min: -1, max: 2, step: 0.005, 'aria-label': 'Gain K' });
+  rng.value = Math.log10(S2.K);
+  const cb = h('input', { type: 'checkbox', checked: S2.bf }); cb.addEventListener('change', () => { S2.bf = cb.checked; upd(); });
+  ctr.append(h('div', { class: 'bar', style: 'flex:1;min-width:260px' }, lab, rng), h('label', { class: 'small', style: 'display:flex;gap:6px;align-items:center;margin:0' }, cb, 'Superposer le Bode de la FTBF'));
+  root.append(ctr);
+  const out = h('div'); root.append(out);
+  rng.addEventListener('input', () => { S2.K = Math.pow(10, parseFloat(rng.value)); upd(); });
+  function upd() {
+    lab.innerHTML = 'K = <b>' + fmt(S2.K, S2.K < 1 ? 3 : 2) + '</b>';
+    const num = [S2.K], den = M.den, denBF = pAdd(den, num), m = margins(num, den), roots = rootsOf(denBF), cl = classify(roots);
+    const curves = [{ F: m.F, name: 'FTBO', color: '#2e6da4' }];
+    let bw = null;
+    if (S2.bf) { curves.push({ F: mkFreq(num, denBF), name: 'FTBF', color: '#c0281f', dash: '6 4' }); if (cl.k === 'stable') bw = bwInfo(num, denBF); }
+    const fw = freqWindow(num, den);
+    out.innerHTML = '';
+    out.append(h('div', { html: statsHtml([
+      ['ωc0 (gain FTBO = 0 dB)', m.wc ? fmt(m.wc, 3) + ' rad/s' : '—'], ['Marge de phase Mφ', isFinite(m.Mphi) ? fmt(m.Mphi, 1) + '°' : '∞'],
+      ['ω−180° (phase FTBO)', m.w180 ? fmt(m.w180, 3) + ' rad/s' : m.below ? 'phase toujours < −180°' : 'jamais atteinte'], ['Marge de gain MG', m.below ? 'non définie (phase toujours < −180°)' : isFinite(m.MG) ? fmt(m.MG, 1) + ' dB' : '∞'],
+      ['K critique', M.kc], ['Pôles de la FTBF', polesList(roots).join(' ; ')]
+    ].concat(bw ? [['Résonance FTBF Q', bw.Q > 0.05 ? fmt(bw.Q, 1) + ' dB à ' + fmt(bw.wp, 2) + ' rad/s' : 'pas de résonance'], ['Bande passante à −3 dB', bw.w3 ? fmt(bw.w3, 2) + ' rad/s' : '—']] : [])) }));
+    out.append(h('div', { class: 'verdict ' + m.verdict.cls, html: '<b>Critère du revers : ' + m.verdict.txt + '.</b> ' + (m.verdict.k === 'stable' ? (m.Mphi >= 45 && m.MG >= 10 ? 'Marges confortables (Mφ ≥ 45°, MG ≥ 10 dB).' : 'Attention : les marges usuelles (Mφ ≥ 45°, MG ≥ 10 dB) ne sont pas toutes respectées, la réponse sera oscillante.') : '') + ' Pôles de la FTBF : ' + cl.txt + '.' }));
+    const two = h('div', { class: 'two' });
+    out.append(h('div', { html: bodeSvg({ curves, marg: m, wmin: fw.wmin, wmax: fw.wmax }) }));
+    two.append(h('div', null, inputBar(S2.input, k => { S2.input = k; upd(); }), h('div', { html: responseHtml(num, denBF, S2.input) })), h('div', { html: pzSvg(roots, []) }));
+    out.append(two);
+    if (S2.bf && cl.k !== 'stable') out.append(h('p', { class: 'small' }, 'La FTBF n\'étant pas stable, son diagramme de Bode n\'a pas de sens physique (pas de régime harmonique établi) : il est tracé pour information.'));
+  }
+  upd();
+}
+WORKSHOPS.push({ id: 'bo', title: 'FTBO : Bode et marges', hint: 'Choisissez une FTBO, faites varier K et observez les marges, la résonance de la FTBF et la réponse de la boucle fermée.', mount: mountBO });
+
+/* ================= Atelier 3 : FTBF, critère des signes et pôles ================= */
+const PRE = [
+  { n: 'p² + 3p + 2', c: [1, 3, 2] }, { n: '2p² − p + 3', c: [2, -1, 3] }, { n: '−p² − 2p − 5', c: [-1, -2, -5] },
+  { n: 'p³ + 6p² + 11p + 6', c: [1, 6, 11, 6] }, { n: 'p³ + 2p² + p + 5', c: [1, 2, 1, 5] }, { n: 'p³ + 2p + 1', c: [1, 0, 2, 1] },
+  { n: 'p⁴ + 5p³ + 11p² + 19p + 12', c: [1, 5, 11, 19, 12] }, { n: 'p⁴ + p³ + 3p² + 2p + 4', c: [1, 1, 3, 2, 4] }
+];
+const S3 = { c: [1, 2, 1, 5], input: 'echelon', step: 0 };
+function mountBF(root) {
+  root.innerHTML = '';
+  root.append(h('h2', null, 'FTBF connue : critère des signes, puis étude des pôles'),
+    h('p', { html: 'Saisissez les coefficients du dénominateur D<sub>BF</sub>(p) de la FTBF (le numérateur est pris égal à a₀, pour un gain statique de 1). Avancez étape par étape dans la démarche.' }));
+  const chips = h('div', { class: 'chips' });
+  PRE.forEach(pr => chips.append(h('button', { type: 'button', class: 'chip' + (pr.c.join() === S3.c.join() ? ' on' : ''), onclick: () => { S3.c = pr.c.slice(); S3.step = 0; mountBF(root); } }, pr.n)));
+  root.append(chips);
+  const deg = S3.c.length - 1;
+  const row = h('div', { class: 'opts' });
+  const sel = h('select', { 'aria-label': 'Ordre' }); [1, 2, 3, 4].forEach(d => sel.append(h('option', { value: d, selected: d === deg }, 'ordre ' + d)));
+  sel.addEventListener('change', () => { const d = +sel.value, c = S3.c.slice(-(d + 1)); while (c.length < d + 1) c.unshift(1); if (c[0] === 0) c[0] = 1; S3.c = c; S3.step = 0; mountBF(root); });
+  row.append(h('label', { class: 'fld' }, 'Ordre', sel));
+  S3.c.forEach((v, i) => {
+    const inp = h('input', { type: 'number', step: 'any', value: v, style: 'width:80px' });
+    inp.addEventListener('change', () => { const x = parseFloat(String(inp.value).replace(',', '.')); S3.c[i] = isFinite(x) ? x : 0; if (i === 0 && S3.c[0] === 0) S3.c[0] = 1; S3.step = 0; mountBF(root); });
+    row.append(h('label', { class: 'fld' }, 'a' + (deg - i) + ' (p' + (deg - i ? SUP[deg - i] : '⁰') + ')', inp));
+  });
+  root.append(row);
+  const den = S3.c, a0 = den[den.length - 1], num = [Math.abs(a0) > 1e-12 ? a0 : 1];
+  const st = signTest(den), roots = rootsOf(den), cl = classify(roots);
+  root.append(h('div', { class: 'ftbig', html: 'H<sub>BF</sub>(p) = ' + fracHtml(pStr(num), pStr(den)) }));
+  const steps = [];
+  const signs = trim(den).map((v, i) => '<td class="' + (Math.abs(v) < 1e-12 ? 'z' : v > 0 ? 'p' : 'n') + '">' + (Math.abs(v) < 1e-12 ? '0' : v > 0 ? '+' : '−') + '</td>').join('');
+  steps.push('<b>Étape 1 · Signes des coefficients</b><table class="ctable sg"><tr>' + trim(den).map((v, i) => '<th>a' + (deg - i) + '</th>').join('') + '</tr><tr>' + signs + '</tr></table>'
+    + (st.same ? 'Tous non nuls et de même signe : la <b>condition nécessaire</b> est vérifiée.' : (st.zero ? 'Un coefficient est nul : ' : 'Les signes sont différents : ') + 'la condition nécessaire n\'est <b>pas</b> vérifiée.'));
+  if (!st.same) steps.push('<b>Étape 2 · Conclusion</b> : le système <b>n\'est pas stable</b>. Pas besoin de calculer les pôles (ils sont tracés ci-dessous pour vérifier : ' + cl.txt + ').');
+  else if (st.n <= 2) steps.push('<b>Étape 2 · Ordre ' + st.n + ' ≤ 2</b> : la condition est aussi <b>suffisante</b>. Le système est <b>stable</b>.');
+  else {
+    steps.push('<b>Étape 2 · Ordre ' + st.n + ' &gt; 2</b> : la condition n\'est <b>pas suffisante</b>. Il faut étudier les pôles.');
+    steps.push('<b>Étape 3 · Pôles</b> : ' + polesList(roots).join(' ; ') + '<br><b>Conclusion</b> : ' + cl.why + ', le système est <b>' + cl.txt + '</b>.');
+  }
+  const box = h('div', { class: 'stepbox' });
+  steps.forEach((s, i) => { if (i <= S3.step) box.append(h('div', { class: 'stp', html: s })); });
+  if (S3.step < steps.length - 1) box.append(h('button', { type: 'button', class: 'btn pri sm', onclick: () => { S3.step++; mountBF(root); } }, 'Étape suivante'));
+  else box.append(h('div', { class: 'verdict ' + cl.cls, html: '<b>FTBF ' + cl.txt + '.</b>' }));
+  root.append(box);
+  if (S3.step >= steps.length - 1) {
+    const two = h('div', { class: 'two' });
+    two.append(h('div', { html: pzSvg(roots, []) }), h('div', null, inputBar(S3.input, k => { S3.input = k; mountBF(root); }), h('div', { html: responseHtml(num, den, S3.input) })));
+    root.append(two);
+  }
+}
+WORKSHOPS.push({ id: 'bf', title: 'FTBF : signes et pôles', hint: 'Saisissez un dénominateur ou choisissez un exemple, puis suivez la démarche étape par étape.', mount: mountBF });
+/*LOGIC-END*/
+
+
+/* ---------- activités ---------- */
+const ACT = {
+  ex: {
+    title: 'Exemples à étudier', level: 'Niveau 1 · Choisir la bonne méthode', time: '30 min', course: 'methode',
+    goal: 'Savoir choisir la méthode adaptée (Bode de la FTBO, critère des signes, étude des pôles de la FTBF) et conclure sur la stabilité.',
+    steps: [
+      'Pour chacun des 14 exemples, notez d\'abord s\'il s\'agit d\'une <b>FTBO</b> ou d\'une <b>FTBF</b>, et la méthode que vous allez utiliser.',
+      'Exemples en FTBF : appliquez le <b>critère des signes</b> au dénominateur. Si l\'ordre est ≤ 2, concluez directement. Sinon, cherchez les pôles (racine évidente, factorisation).',
+      'Exemples en FTBO : lisez la marge de phase et la marge de gain sur le Bode, puis concluez par le critère du revers.',
+      'Faites votre pronostic avec les boutons, puis ouvrez la démarche détaillée pour vérifier.',
+      'Pour chaque exemple, comparez les réponses à un <b>Dirac</b>, un <b>échelon</b> et une <b>rampe</b>. Laquelle permet de « voir » directement la stabilité ?',
+      'Comparez les exemples 8 et 9 : mêmes signes, ordre 3, mais conclusions opposées. Qu\'en déduisez-vous sur le critère des signes ?'
+    ],
+    defi: { q: 'Un système a pour FTBF H(p) = 2/(p³ + 4p² + 5p + 2). Concluez sur sa stabilité en justifiant chaque étape.',
+      a: 'Coefficients tous positifs et non nuls, mais ordre 3 : condition seulement nécessaire. Racine évidente p = −1 (−1 + 4 − 5 + 2 = 0), donc D(p) = (p + 1)(p² + 3p + 2) = (p + 1)²(p + 2). Pôles −1 (double) et −2, tous à partie réelle négative : le système est stable.' },
+    qcm: [
+      { q: 'On connaît la FTBO d\'un système bouclé à retour unitaire. Quelle méthode utiliser en priorité ?', o: ['Le critère des signes sur la FTBO', 'Le diagramme de Bode de la FTBO et le critère du revers (marges)', 'Le calcul des zéros de la FTBO', 'La réponse à une rampe'], a: 1, w: 'La FTBO se prête à une étude fréquentielle : on lit Mφ et MG sur son Bode.' },
+      { q: 'H<sub>BF</sub>(p) = 3/(2p² + 5p + 1). Le système est :', o: ['stable', 'instable', 'on ne peut pas conclure sans calculer les pôles', 'à la limite de stabilité'], a: 0, w: 'Ordre 2 et coefficients tous non nuls et de même signe : condition nécessaire et suffisante.' },
+      { q: 'H<sub>BF</sub>(p) = 1/(p³ + 2p² + 3p + 1). Que permet de dire le critère des signes ?', o: ['Le système est stable', 'Le système est instable', 'Rien de définitif : la condition est nécessaire mais pas suffisante à l\'ordre 3', 'Le système est à la limite de stabilité'], a: 2, w: 'Ordre 3 : il faut ensuite étudier les pôles.' },
+      { q: 'H<sub>BF</sub>(p) = 4/(p² + 4). Le système est :', o: ['stable', 'à la limite de stabilité, donc pas stable', 'instable avec divergence exponentielle', 'stable car tous les coefficients présents sont positifs'], a: 1, w: 'Le coefficient en p est nul : pôles ±2j, oscillations entretenues.' },
+      { q: 'H<sub>BF</sub>(p) = −6/(−2p² − 3p − 1). Le système est :', o: ['instable car les coefficients sont négatifs', 'stable : les coefficients sont tous de même signe (négatifs) et non nuls', 'à la limite de stabilité', 'on ne peut pas conclure'], a: 1, w: 'On peut multiplier numérateur et dénominateur par −1 : 6/(2p² + 3p + 1), stable.' },
+      { q: 'Pour l\'exemple 9, D<sub>BF</sub>(p) = p³ + p² + 2p + 8 = (p + 2)(p² − p + 4). Conclusion :', o: ['stable, puisque les coefficients sont tous positifs', 'instable : deux pôles ont une partie réelle +0,5', 'à la limite de stabilité', 'stable car le pôle −2 domine'], a: 1, w: 'Le critère des signes était vérifié mais pas suffisant : p² − p + 4 a pour racines 0,5 ± 1,94j.' },
+      { q: 'Quelle réponse temporelle permet de « voir » directement la stabilité selon sa définition ?', o: ['La réponse à un Dirac, qui doit tendre vers 0', 'La réponse à une rampe, qui doit rester bornée', 'La réponse à un échelon, qui doit valoir 1', 'Aucune'], a: 0, w: 'Un SLCI est stable si sa réponse impulsionnelle tend vers 0 (ou si toute entrée bornée donne une sortie bornée).' },
+      { q: 'Un système stable soumis à une rampe a une sortie qui tend vers l\'infini. Est-ce contradictoire ?', o: ['Oui, le système est donc instable', 'Non : la rampe n\'est pas une entrée bornée, la définition ne s\'applique pas', 'Oui, sauf si le système est d\'ordre 1', 'Non, car la sortie oscille'], a: 1, w: 'La stabilité EBSB porte sur les entrées bornées. Une rampe ne l\'est pas.' },
+      { q: 'Pour H<sub>BO</sub>(p) = 1/p² en retour unitaire, la boucle fermée est :', o: ['stable', 'à la limite de stabilité : H<sub>BF</sub> = 1/(p² + 1)', 'instable avec divergence exponentielle', 'du premier ordre'], a: 1, w: 'Phase constante à −180° : Mφ = 0. Pôles ±j : oscillations entretenues.' }
+    ]
+  },
+  bo: {
+    title: 'FTBO : Bode et marges', level: 'Niveau 2 · Étude fréquentielle', time: '25 min', course: 'bode',
+    goal: 'Lire la marge de phase et la marge de gain sur le Bode de la FTBO, et relier ces marges à la position des pôles et à la réponse de la boucle fermée.',
+    steps: [
+      'Choisissez la première FTBO. Repérez ω<sub>c0</sub> (gain à 0 dB) et ω<sub>−180°</sub> (phase à −180°). Lisez Mφ et MG.',
+      'Augmentez K progressivement. Que deviennent la courbe de gain, la courbe de phase, Mφ et MG ?',
+      'Trouvez la valeur de K pour laquelle MG = 0 dB. Que voit-on alors sur la réponse indicielle et sur les pôles de la FTBF ?',
+      'Cochez « Superposer le Bode de la FTBF ». Comment évolue la résonance de la FTBF quand Mφ diminue ?',
+      'Passez à la FTBO K/(1 + 0,5p)² : peut-on rendre la boucle fermée instable en augmentant K ? Pourquoi ?',
+      'Passez à la FTBO K/(p²(1 + 0,1p)) : existe-t-il un K qui stabilise la boucle fermée ?'
+    ],
+    defi: { q: 'Pour H<sub>BO</sub>(p) = K/(p(1 + 0,5p)(1 + 0,1p)), retrouvez par le calcul le gain critique K<sub>c</sub> et la pulsation des oscillations entretenues.',
+      a: 'D<sub>BF</sub>(p) = 0,05p³ + 0,6p² + p + K. Pour p = jω : partie imaginaire ω − 0,05ω³ = 0, soit ω² = 20 et ω ≈ 4,47 rad/s ; partie réelle K − 0,6ω² = 0, soit K<sub>c</sub> = 12. On retrouve ω<sub>−180°</sub> ≈ 4,47 rad/s sur le Bode, et MG = 20 log(12/K).' },
+    qcm: [
+      { q: 'La marge de phase est définie par :', o: ['Mφ = 180° + φ(ω<sub>c0</sub>), avec |H<sub>BO</sub>(jω<sub>c0</sub>)| = 1', 'Mφ = φ(ω<sub>c0</sub>) − 180°', 'Mφ = −20 log|H<sub>BO</sub>(jω<sub>−180°</sub>)|', 'Mφ = 180° + φ(ω<sub>−180°</sub>)'], a: 0, w: 'On se place à la pulsation où le gain de la FTBO vaut 0 dB et on mesure l\'écart de la phase à −180°.' },
+      { q: 'La marge de gain est définie par :', o: ['MG = 20 log|H<sub>BO</sub>(jω<sub>c0</sub>)|', 'MG = −20 log|H<sub>BO</sub>(jω<sub>−180°</sub>)|', 'MG = 180° + φ(ω<sub>c0</sub>)', 'MG = 20 log K'], a: 1, w: 'On se place à la pulsation où la phase vaut −180° et on mesure l\'écart du gain à 0 dB.' },
+      { q: 'Avec une FTBO stable, le critère du revers dit que la boucle fermée est stable si :', o: ['Mφ > 0 et MG > 0', 'Mφ < 0', 'le gain de la FTBO est toujours inférieur à 0 dB', 'la FTBF a une résonance'], a: 0, w: 'Les deux marges doivent être strictement positives.' },
+      { q: 'Valeurs usuelles imposées par un cahier des charges :', o: ['Mφ ≥ 45° et MG ≥ 10 dB', 'Mφ ≥ 5° et MG ≥ 1 dB', 'Mφ = 180° et MG = 0 dB', 'Mφ ≥ 90° et MG ≥ 40 dB'], a: 0, w: 'Valeurs classiques de l\'ordre de 45° et 10 à 12 dB.' },
+      { q: 'Si l\'on multiplie K par 2 :', o: ['la courbe de gain monte de 6 dB, la phase est inchangée', 'la phase diminue de 6°', 'les deux courbes se décalent vers la droite', 'rien ne change'], a: 0, w: '20 log 2 ≈ 6 dB ; un gain pur ne modifie pas la phase.' },
+      { q: 'Quand K augmente (FTBO d\'ordre 3), en général :', o: ['Mφ et MG diminuent, la boucle fermée devient plus oscillante puis instable', 'Mφ et MG augmentent', 'seule MG change', 'la FTBF devient plus amortie'], a: 0, w: 'ω<sub>c0</sub> se décale vers la droite, là où la phase est plus faible.' },
+      { q: 'H<sub>BO</sub>(p) = K/(1 + 0,5p)². Pour K très grand, la boucle fermée est :', o: ['instable', 'toujours stable, mais de plus en plus oscillante', 'à la limite de stabilité', 'du premier ordre'], a: 1, w: 'La phase ne descend jamais sous −180° (MG infinie). D<sub>BF</sub> = 0,25p² + p + 1 + K reste d\'ordre 2 à coefficients positifs.' },
+      { q: 'Sur le Bode de la FTBF, une forte résonance (Q de plusieurs dB) indique :', o: ['une boucle fermée peu amortie, avec une marge de phase faible', 'un système très précis', 'une grande marge de gain', 'un système instable à coup sûr'], a: 0, w: 'Plus Mφ est faible, plus les pôles de la FTBF sont proches de l\'axe imaginaire et plus la résonance est forte.' },
+      { q: 'H<sub>BO</sub>(p) = K/(p²(1 + 0,1p)). La boucle fermée est :', o: ['stable pour K petit', 'instable pour tout K > 0', 'stable pour tout K', 'à la limite de stabilité pour K = 1'], a: 1, w: 'D<sub>BF</sub> = 0,1p³ + p² + 0·p + K : coefficient en p nul, donc jamais stable. Sur le Bode, la phase est toujours sous −180°.' }
+    ]
+  },
+  bf: {
+    title: 'FTBF : signes et pôles', level: 'Niveau 2 · Étude algébrique', time: '25 min', course: 'signes',
+    goal: 'Appliquer le critère des signes au dénominateur de la FTBF, savoir quand il suffit et conclure par l\'étude des pôles quand l\'ordre dépasse 2.',
+    steps: [
+      'Choisissez p² + 3p + 2, puis 2p² − p + 3, puis −p² − 2p − 5. Concluez à chaque fois en une seule étape.',
+      'Choisissez p³ + 6p² + 11p + 6 puis p³ + 2p² + p + 5. Les deux vérifient le critère des signes : quelles sont les conclusions ?',
+      'Choisissez p³ + 2p + 1 : quel coefficient manque ? Pourquoi peut-on conclure sans calculer les pôles ?',
+      'Modifiez un coefficient de p³ + 6p² + 11p + 6 (par exemple a₀) jusqu\'à rendre le système instable. Que se passe-t-il pour les pôles ?',
+      'Pour chaque cas instable, observez la réponse impulsionnelle : diverge-t-elle avec ou sans oscillations ? Reliez cela à la position des pôles.'
+    ],
+    defi: { q: 'Pour D<sub>BF</sub>(p) = p³ + 3p² + 3p + 1 + K (K > 0), trouvez par l\'étude des pôles la valeur de K à partir de laquelle le système devient instable. Indice : cherchez K tel que p = jω soit racine.',
+      a: 'p = jω : partie imaginaire 3ω − ω³ = 0, soit ω² = 3 ; partie réelle 1 + K − 3ω² = 0, soit K = 8. Pour K < 8 le système est stable, pour K = 8 il oscille à ω = √3 rad/s, au-delà il est instable. Vérifiez dans l\'atelier avec a₀ = 9.' },
+    qcm: [
+      { q: 'D<sub>BF</sub>(p) = 3p² + 2p + 5. Le système est :', o: ['stable', 'instable', 'on doit calculer les pôles', 'à la limite de stabilité'], a: 0, w: 'Ordre 2, coefficients tous positifs et non nuls : condition nécessaire et suffisante.' },
+      { q: 'D<sub>BF</sub>(p) = −p² + p + 2. Le système est :', o: ['stable', 'pas stable', 'on doit calculer les pôles', 'stable car le coefficient dominant est négatif'], a: 1, w: 'Les coefficients ne sont pas tous de même signe : condition nécessaire non vérifiée. Pôles −1 et 2.' },
+      { q: 'D<sub>BF</sub>(p) = p³ + 2p² + p + 5. Que conclut-on ?', o: ['Stable car tous les coefficients sont positifs', 'Il faut étudier les pôles ; on trouve deux pôles à partie réelle positive : instable', 'À la limite de stabilité', 'Le critère des signes suffit : instable'], a: 1, w: 'Ordre 3 : le critère des signes ne suffit pas. Les pôles valent environ −2,43 et 0,22 ± 1,42j.' },
+      { q: 'D<sub>BF</sub>(p) = p³ + 2p + 1. Le système est :', o: ['stable', 'pas stable : le terme en p² est nul', 'stable car l\'ordre est 3', 'on ne peut rien dire'], a: 1, w: 'Un coefficient nul suffit à rendre la condition nécessaire fausse.' },
+      { q: 'D<sub>BF</sub>(p) = (p + 1)(p² − 2p + 5) = p³ − p² + 3p + 5. Le système est :', o: ['stable', 'pas stable (un signe différent), pôles 1 ± 2j', 'à la limite de stabilité', 'stable car −1 est un pôle'], a: 1, w: 'Le coefficient de p² est négatif ; les racines de p² − 2p + 5 sont 1 ± 2j.' },
+      { q: 'Un pôle p = −3 ± 4j donne dans la réponse impulsionnelle un terme de la forme :', o: ['e<sup>−3t</sup> cos(4t + φ)', 'e<sup>3t</sup> cos(4t + φ)', 'e<sup>−4t</sup> cos(3t + φ)', 't·e<sup>−3t</sup>'], a: 0, w: 'La partie réelle fixe l\'amortissement, la partie imaginaire la pulsation des oscillations.' },
+      { q: 'Pour une FTBF du premier ordre a₁p + a₀ au dénominateur, la stabilité équivaut à :', o: ['a₁ et a₀ non nuls et de même signe', 'a₁ > 0 seulement', 'a₀ = 0', 'a₁ > a₀'], a: 0, w: 'Pôle unique p = −a₀/a₁ < 0.' },
+      { q: 'Pourquoi le critère des signes est-il une condition nécessaire ?', o: ['Si tous les pôles sont à partie réelle négative, le polynôme est un produit de facteurs (p + a) et (p² + bp + c) à coefficients positifs, donc ses coefficients sont tous positifs', 'Parce que les zéros sont stables', 'Parce que le gain statique est positif', 'Ce n\'est pas une condition nécessaire'], a: 0, w: 'Le produit de polynômes à coefficients positifs a des coefficients positifs. La réciproque est fausse dès l\'ordre 3.' }
+    ]
+  },
+  banque: {
+    title: 'Banque d\'exemples', qcm: [
+      { q: 'H<sub>BF</sub>(p) = 1/(p² − 3p + 2). Le système est :', o: ['stable', 'pas stable', 'à étudier par les pôles', 'à la limite de stabilité'], a: 1, w: 'Signes mélangés. Pôles 1 et 2, tous deux positifs.' },
+      { q: 'H<sub>BF</sub>(p) = 5/(p³ + 4p² + 2p). Le système est :', o: ['stable', 'pas stable : a₀ = 0, donc un pôle nul', 'instable avec oscillations', 'stable car tous les coefficients présents sont positifs'], a: 1, w: 'Un pôle en 0 : la réponse impulsionnelle ne tend pas vers 0.' },
+      { q: 'H<sub>BF</sub>(p) = 2/(p³ + 3p² + 3p + 1). Conclusion :', o: ['stable directement par le critère des signes', 'signes OK mais ordre 3 : D(p) = (p + 1)³, pôle triple −1, donc stable', 'instable car pôle triple', 'à la limite de stabilité'], a: 1, w: 'À l\'ordre 3 on doit étudier les pôles ; un pôle multiple à partie réelle négative reste stable.' },
+      { q: 'D<sub>BF</sub>(p) = p⁴ + 2p³ + 3p² + 2p. Le système est :', o: ['stable', 'pas stable (pas de terme constant : pôle nul)', 'stable car ordre pair', 'à étudier par les pôles'], a: 1, w: 'Le coefficient a₀ est nul.' },
+      { q: 'Les pôles d\'une FTBF sont −2 et −1 ± 3j. Le système est :', o: ['stable et oscillant', 'instable', 'à la limite de stabilité', 'stable et apériodique'], a: 0, w: 'Toutes les parties réelles sont négatives ; les pôles complexes donnent des oscillations amorties.' },
+      { q: 'Les pôles d\'une FTBF sont −10, −5 et 0,5. Le système est :', o: ['stable car la plupart des pôles sont négatifs', 'instable : un seul pôle à partie réelle positive suffit', 'à la limite de stabilité', 'stable si le gain est faible'], a: 1, w: 'Le mode e<sup>0,5t</sup> diverge.' },
+      { q: 'Les pôles d\'une FTBF sont −1 et ±2j (simples). Le système est :', o: ['stable', 'à la limite de stabilité : oscillation entretenue à 2 rad/s', 'instable avec divergence exponentielle', 'stable et apériodique'], a: 1, w: 'Partie réelle nulle : le mode cos(2t) ne s\'amortit pas.' },
+      { q: 'Le Bode d\'une FTBO stable donne Mφ = 50° et MG = 12 dB. La boucle fermée est :', o: ['stable avec des marges confortables', 'instable', 'à la limite de stabilité', 'on ne peut rien dire'], a: 0, w: 'Les deux marges sont positives et respectent les valeurs usuelles.' },
+      { q: 'Au point où le gain de la FTBO vaut 0 dB, sa phase vaut −200°. La boucle fermée est :', o: ['stable', 'instable : Mφ = −20°', 'à la limite de stabilité', 'stable si MG > 0'], a: 1, w: 'Mφ = 180° + (−200°) = −20° < 0.' },
+      { q: 'Le critère du revers s\'applique :', o: ['au Bode de la FTBO', 'au Bode de la FTBF', 'au dénominateur de la FTBF', 'aux zéros de la FTBO'], a: 0, w: 'Il permet de conclure sur la boucle fermée à partir de la boucle ouverte.' },
+      { q: 'H<sub>BO</sub>(p) = K/(p(1 + τp)) avec K, τ > 0. La boucle fermée est :', o: ['stable pour tout K > 0', 'instable pour K grand', 'à la limite de stabilité', 'instable pour K petit'], a: 0, w: 'D<sub>BF</sub> = τp² + p + K : ordre 2, coefficients positifs. Sur le Bode, la phase tend vers −180° sans l\'atteindre.' },
+      { q: 'En retour unitaire, si H<sub>BO</sub> = N/D, le dénominateur de la FTBF est :', o: ['D + N', 'D − N', 'D·N', 'N'], a: 0, w: 'H<sub>BF</sub> = H<sub>BO</sub>/(1 + H<sub>BO</sub>) = N/(D + N).' },
+      { q: 'H<sub>BO</sub>(p) = 3/((p + 1)(p + 2)), retour unitaire. Le dénominateur de la FTBF est :', o: ['p² + 3p + 5, stable', 'p² + 3p + 2, stable', 'p² + 3p − 1, instable', 'p² + 5, à la limite'], a: 0, w: '(p + 1)(p + 2) + 3 = p² + 3p + 5 : ordre 2, coefficients positifs.' },
+      { q: 'H<sub>BO</sub>(p) = 3/(p − 1), retour unitaire. Que dire ?', o: ['On applique le critère du revers', 'La FTBO est instable, le critère du revers ne s\'applique pas ; D<sub>BF</sub> = p + 2 : la boucle fermée est stable', 'La boucle fermée est forcément instable', 'La boucle fermée est à la limite de stabilité'], a: 1, w: 'Un bouclage peut stabiliser un système instable. On conclut par le pôle de la FTBF : −2.' },
+      { q: 'La bande passante à −3 dB de la FTBF renseigne surtout sur :', o: ['la rapidité de la boucle fermée', 'la stabilité', 'la précision', 'l\'ordre du système'], a: 0, w: 'Plus la bande passante est large, plus le système répond vite.' },
+      { q: 'Le gain statique (à basse fréquence) du Bode de la FTBF vaut 0 dB. Cela signifie :', o: ['que la boucle fermée est précise : la sortie atteint la consigne en régime permanent', 'que le système est instable', 'que la marge de gain est nulle', 'qu\'il n\'y a pas de résonance'], a: 0, w: 'H<sub>BF</sub>(0) = 1 : erreur statique nulle pour un échelon.' },
+      { q: 'D<sub>BF</sub>(p) = 2p³ + 0·p² + 3p + 1. Le système est :', o: ['stable', 'pas stable : un coefficient est nul', 'à étudier par les pôles', 'stable car 2·3 > 1'], a: 1, w: 'La condition nécessaire impose des coefficients tous non nuls.' },
+      { q: 'D<sub>BF</sub>(p) = p⁴ + 5p³ + 11p² + 19p + 12. Les coefficients sont positifs. Que faut-il faire ?', o: ['Conclure : stable', 'Étudier les pôles : ici D = (p + 1)(p + 3)(p² + p + 4), le système est stable', 'Conclure : instable', 'Calculer les zéros'], a: 1, w: 'À l\'ordre 4, la condition des signes n\'est que nécessaire. Ici tous les pôles sont bien à gauche.' },
+      { q: 'Un système stable est soumis à un échelon. La sortie :', o: ['tend vers une valeur finie', 'diverge', 'oscille indéfiniment', 'reste nulle'], a: 0, w: 'Entrée bornée, sortie bornée ; la valeur finale est le gain statique.' },
+      { q: 'La réponse impulsionnelle d\'un système est e<sup>−t</sup> + e<sup>0,2t</sup>. Le système est :', o: ['stable', 'instable', 'à la limite de stabilité', 'stable car e<sup>−t</sup> domine'], a: 1, w: 'Le mode e<sup>0,2t</sup> diverge : pôle 0,2 > 0.' }
+    ]
+  }
+};
+
+/* ---------- cours ---------- */
+const COURSE = [
+{ id: 'definition', t: 'Définition de la stabilité', h: `
+<p>Un système linéaire continu et invariant est <b>stable</b> si, à toute entrée bornée, il répond par une sortie bornée (stabilité <b>EBSB</b> : entrée bornée, sortie bornée).</p>
+<p>De façon équivalente, un SLCI est stable si sa <b>réponse impulsionnelle tend vers 0</b> quand t → +∞ : écarté de sa position d'équilibre, il y revient.</p>
+<h3>Lien avec les pôles</h3>
+<p>Pour H(p) = N(p)/D(p), la réponse impulsionnelle est une somme de <b>modes</b>, un par pôle pᵢ (racine de D) :</p>
+<table class="ctable"><thead><tr><th>Pôle</th><th>Mode dans la réponse impulsionnelle</th><th>Comportement</th></tr></thead><tbody>
+<tr><td>réel pᵢ &lt; 0</td><td>e<sup>pᵢt</sup></td><td>décroît vers 0</td></tr>
+<tr><td>complexe σ ± jω avec σ &lt; 0</td><td>e<sup>σt</sup>cos(ωt + φ)</td><td>oscillation amortie</td></tr>
+<tr><td>p = 0 ou ±jω (simples)</td><td>constante ou cos(ωt + φ)</td><td>ne s'amortit pas : <b>limite de stabilité</b></td></tr>
+<tr><td>Re(pᵢ) &gt; 0</td><td>e<sup>pᵢt</sup>, e<sup>σt</sup>cos(ωt + φ)</td><td>diverge : <b>instable</b></td></tr></tbody></table>
+<div class="formula">Un SLCI est stable ⇔ tous les pôles de sa fonction de transfert ont une partie réelle <b>strictement négative</b>.</div>
+<p>Un système « à la limite de stabilité » (pôle simple sur l'axe imaginaire) n'est <b>pas</b> stable au sens de la définition : il oscille sans s'amortir (ou dérive pour un pôle nul).</p>
+<div class="analogy"><b>Attention à la rampe :</b> la sortie d'un système stable soumis à une rampe peut tendre vers l'infini. Ce n'est pas une contradiction : une rampe n'est pas une entrée bornée.</div>
+<h3>Quelle fonction de transfert étudier ?</h3>
+<p>C'est la stabilité du <b>système asservi</b>, donc de la <b>boucle fermée</b>, qui nous intéresse. Selon ce que l'on connaît, on choisit la méthode : la FTBO avec un diagramme de Bode, ou directement la FTBF avec ses pôles.</p>` },
+
+{ id: 'methode', t: 'Quelle méthode choisir ?', h: `
+<p>La démarche dépend de la fonction de transfert dont on dispose.</p>
+<div class="flow"><span class="bx">On connaît la FTBO</span><span class="ar">→</span><span class="bx">Bode de la FTBO</span><span class="ar">→</span><span class="bx">critère du revers : Mφ &gt; 0 et MG &gt; 0</span></div>
+<div class="flow"><span class="bx">On connaît la FTBF</span><span class="ar">→</span><span class="bx">critère des signes sur D<sub>BF</sub>(p)</span><span class="ar">→</span><span class="bx">ordre ≤ 2 : conclusion directe</span></div>
+<div class="flow"><span class="bx">FTBF d'ordre &gt; 2, signes OK</span><span class="ar">→</span><span class="bx">étude des pôles</span><span class="ar">→</span><span class="bx">un pôle à Re ≥ 0 : pas stable</span></div>
+<table class="ctable"><thead><tr><th>Donnée</th><th>Méthode</th><th>Conclusion</th></tr></thead><tbody>
+<tr><td>FTBO (sans pôle à partie réelle positive)</td><td>Diagramme de Bode, marges de phase et de gain</td><td>BF stable si Mφ &gt; 0 et MG &gt; 0</td></tr>
+<tr><td>FTBF, un coefficient nul ou de signe différent</td><td>Critère des signes</td><td>Pas stable, sans autre calcul</td></tr>
+<tr><td>FTBF d'ordre 1 ou 2, coefficients non nuls et de même signe</td><td>Critère des signes</td><td>Stable (condition nécessaire et suffisante)</td></tr>
+<tr><td>FTBF d'ordre ≥ 3, coefficients non nuls et de même signe</td><td>Étude des pôles</td><td>Stable si tous les pôles ont Re &lt; 0</td></tr></tbody></table>
+<h3>Passer de la FTBO à la FTBF</h3>
+<p>Pour une boucle de chaîne directe A(p) et de chaîne de retour B(p) :</p>
+<div class="formula">H<sub>BF</sub>(p) = A(p) / (1 + A(p)·B(p)) &nbsp; avec &nbsp; H<sub>BO</sub>(p) = A(p)·B(p)</div>
+<p>Si H<sub>BO</sub> = N/D, les pôles de la FTBF sont les racines de <b>D(p) + N(p)</b> (équation caractéristique 1 + H<sub>BO</sub>(p) = 0). On peut donc toujours revenir à l'étude des pôles de la FTBF pour vérifier une conclusion obtenue sur le Bode.</p>` },
+
+{ id: 'bode', t: 'FTBO : critère du revers dans Bode', h: `
+<p>Quand on connaît la FTBO (et qu'elle n'a pas de pôle à partie réelle positive), on trace son <b>diagramme de Bode</b> et on applique le <b>critère du revers</b>.</p>
+<p>L'idée : la boucle fermée devient instable lorsque 1 + H<sub>BO</sub>(jω) = 0, c'est-à-dire lorsque la FTBO passe par le <b>point critique</b> −1 (gain 0 dB et phase −180° en même temps). Les marges mesurent la distance à ce point.</p>
+<h3>Marge de phase</h3>
+<div class="formula">On cherche ω<sub>c0</sub> tel que |H<sub>BO</sub>(jω<sub>c0</sub>)| = 1 (0 dB), puis Mφ = 180° + arg H<sub>BO</sub>(jω<sub>c0</sub>)</div>
+<h3>Marge de gain</h3>
+<div class="formula">On cherche ω<sub>−180°</sub> tel que arg H<sub>BO</sub>(jω<sub>−180°</sub>) = −180°, puis MG = −20 log|H<sub>BO</sub>(jω<sub>−180°</sub>)|</div>
+<h3>Critère du revers</h3>
+<p>La boucle fermée est stable si et seulement si <b>Mφ &gt; 0 et MG &gt; 0</b>. Si la phase n'atteint jamais −180°, MG est infinie ; si le gain reste sous 0 dB, Mφ est infinie.</p>
+<table class="ctable"><thead><tr><th>Marges</th><th>Boucle fermée</th></tr></thead><tbody>
+<tr><td>Mφ &gt; 0 et MG &gt; 0</td><td>stable</td></tr>
+<tr><td>Mφ = 0 ou MG = 0</td><td>limite de stabilité (oscillations entretenues à ω<sub>c0</sub> = ω<sub>−180°</sub>)</td></tr>
+<tr><td>Mφ &lt; 0 ou MG &lt; 0</td><td>instable</td></tr></tbody></table>
+<div class="analogy"><b>Valeurs usuelles :</b> un cahier des charges impose souvent <b>Mφ ≥ 45°</b> et <b>MG ≥ 10 dB</b> (parfois 12 dB). Être « tout juste stable » ne suffit pas : les modèles sont imparfaits et une faible marge donne une réponse très oscillante.</div>
+<h3>Influence du gain K</h3>
+<ul><li>Multiplier la FTBO par K translate la courbe de gain de 20 log K, sans modifier la phase.</li>
+<li>Quand K augmente, ω<sub>c0</sub> se décale vers les hautes fréquences, Mφ diminue et MG diminue de 20 log K.</li>
+<li>Le <b>gain critique</b> K<sub>c</sub> est la valeur qui annule MG : K<sub>c</sub> = K·10<sup>MG/20</sup>.</li></ul>
+<h3>Cas particuliers à connaître</h3>
+<ul><li>FTBO d'ordre 1 ou 2 sans retard (K/(1 + τp), K/(p(1 + τp)), K/(1 + τp)²…) : la phase n'atteint jamais −180°, la boucle fermée est stable pour tout K &gt; 0.</li>
+<li>FTBO avec double intégrateur K/p² : phase constante à −180°, Mφ = 0, limite de stabilité. Un correcteur à avance de phase (1 + Tp) suffit à stabiliser.</li></ul>` },
+
+{ id: 'poles', t: 'FTBF : étude des pôles', h: `
+<p>Quand on dispose de la FTBF, la stabilité se lit directement sur ses <b>pôles</b>, racines du dénominateur D<sub>BF</sub>(p).</p>
+<h3>Méthode</h3>
+<ol><li>Mettre la FTBF sous forme d'une fraction rationnelle N<sub>BF</sub>(p)/D<sub>BF</sub>(p) <b>sans simplification abusive</b> (si un pôle instable était simplifié par un zéro, le mode divergent resterait présent dans le système réel).</li>
+<li>Calculer les racines de D<sub>BF</sub>(p) :
+<ul><li>ordre 1 : a₁p + a₀ = 0 donne p = −a₀/a₁ ;</li>
+<li>ordre 2 : discriminant Δ = a₁² − 4a₂a₀. Si Δ ≥ 0, deux pôles réels (−a₁ ± √Δ)/(2a₂) ; sinon deux pôles complexes conjugués −a₁/(2a₂) ± j√(−Δ)/(2a₂) ;</li>
+<li>ordre ≥ 3 : chercher une <b>racine évidente</b> (−1, −2, −3, 1…), factoriser par (p − p₀), puis résoudre le polynôme de degré inférieur. Sinon, calcul numérique.</li></ul></li>
+<li>Conclure : stable si et seulement si <b>toutes</b> les parties réelles sont strictement négatives.</li></ol>
+<h3>Exemple détaillé</h3>
+<p>H<sub>BF</sub>(p) = 8/(p³ + p² + 2p + 8). Les coefficients sont tous positifs, mais l'ordre est 3 : on étudie les pôles.</p>
+<ul><li>Racine évidente : D(−2) = −8 + 4 − 4 + 8 = 0.</li>
+<li>Division : D(p) = (p + 2)(p² − p + 4).</li>
+<li>p² − p + 4 : Δ = 1 − 16 = −15, racines 0,5 ± j·1,94.</li>
+<li>Deux pôles ont une partie réelle <b>+0,5</b> : le système est <b>instable</b> (oscillations divergentes en e<sup>0,5t</sup>cos(1,94t)).</li></ul>
+<h3>Ce que les pôles disent en plus</h3>
+<ul><li>Le <b>pôle dominant</b> (le plus proche de l'axe imaginaire) fixe la durée du régime transitoire.</li>
+<li>Des pôles complexes donnent des oscillations ; plus leur partie réelle est petite devant leur partie imaginaire, moins elles sont amorties.</li>
+<li>Le <b>degré de stabilité</b> se lit à la distance du pôle dominant à l'axe imaginaire.</li></ul>
+<h3>Calcul numérique</h3>
+<p>En Python, les racines d'un polynôme s'obtiennent avec <code>numpy.roots([1, 1, 2, 8])</code> (coefficients par puissances décroissantes).</p>` },
+
+{ id: 'signes', t: 'FTBF : critère des signes', h: `
+<p>Avant de calculer les pôles, on regarde le <b>signe des coefficients</b> du dénominateur de la FTBF :</p>
+<div class="formula">D<sub>BF</sub>(p) = aₙpⁿ + aₙ₋₁pⁿ⁻¹ + … + a₁p + a₀</div>
+<h3>Énoncé</h3>
+<ul><li><b>Condition nécessaire</b> de stabilité : tous les coefficients aᵢ sont <b>non nuls et de même signe</b> (tous positifs ou tous négatifs).</li>
+<li>Si un coefficient est nul ou de signe différent : le système <b>n'est pas stable</b>, sans autre calcul.</li>
+<li>Pour un <b>ordre ≤ 2</b>, la condition est <b>nécessaire et suffisante</b> : si elle est vérifiée, le système est stable.</li>
+<li>Pour un <b>ordre &gt; 2</b>, la condition n'est <b>pas suffisante</b> : il faut étudier les pôles.</li></ul>
+<h3>Pourquoi la condition est nécessaire</h3>
+<p>Si tous les pôles sont à partie réelle négative, D<sub>BF</sub> se factorise en termes (p + a) avec a &gt; 0 et (p² + bp + c) avec b, c &gt; 0. Un produit de polynômes à coefficients positifs a tous ses coefficients positifs.</p>
+<h3>Pourquoi elle suffit à l'ordre 2</h3>
+<p>Pour a₂p² + a₁p + a₀ avec a₂, a₁, a₀ &gt; 0 : la somme des racines vaut −a₁/a₂ &lt; 0 et leur produit a₀/a₂ &gt; 0. Deux racines réelles sont donc toutes deux négatives ; deux racines complexes conjuguées ont une partie réelle −a₁/(2a₂) &lt; 0.</p>
+<h3>Pourquoi elle ne suffit pas à l'ordre 3</h3>
+<p>Contre-exemple : p³ + p² + 2p + 8 = (p + 2)(p² − p + 4) a des coefficients tous positifs, mais deux pôles 0,5 ± 1,94j à partie réelle positive.</p>
+<table class="ctable"><thead><tr><th>D<sub>BF</sub>(p)</th><th>Signes</th><th>Ordre</th><th>Conclusion</th></tr></thead><tbody>
+<tr><td>2p + 3</td><td>OK</td><td>1</td><td>stable</td></tr>
+<tr><td>p² + 0,8p + 4</td><td>OK</td><td>2</td><td>stable</td></tr>
+<tr><td>−2p² − 3p − 1</td><td>OK (tous négatifs)</td><td>2</td><td>stable</td></tr>
+<tr><td>p² − p + 3</td><td>non</td><td>2</td><td>pas stable</td></tr>
+<tr><td>p² + 4</td><td>non (a₁ = 0)</td><td>2</td><td>pas stable (limite)</td></tr>
+<tr><td>p³ + 6p² + 11p + 6</td><td>OK</td><td>3</td><td>pôles −1, −2, −3 : stable</td></tr>
+<tr><td>p³ + p² + 2p + 8</td><td>OK</td><td>3</td><td>pôles −2, 0,5 ± 1,94j : instable</td></tr></tbody></table>` },
+
+{ id: 'routh', t: 'Pour aller plus loin : critère de Routh', h: `
+<p class="verdict warn"><b>Hors programme (non exigible).</b> Le critère de Routh complète le critère des signes : il permet de conclure sur la stabilité d'une FTBF de n'importe quel ordre <b>sans calculer les pôles</b>.</p>
+<h3>Construction du tableau</h3>
+<p>Pour D(p) = aₙpⁿ + aₙ₋₁pⁿ⁻¹ + … + a₀ (aₙ &gt; 0) :</p>
+<ul><li>ligne 1 : aₙ, aₙ₋₂, aₙ₋₄, … ;</li>
+<li>ligne 2 : aₙ₋₁, aₙ₋₃, aₙ₋₅, … ;</li>
+<li>lignes suivantes : chaque terme se calcule à partir des deux lignes au-dessus, b₁ = (aₙ₋₁aₙ₋₂ − aₙaₙ₋₃)/aₙ₋₁, b₂ = (aₙ₋₁aₙ₋₄ − aₙaₙ₋₅)/aₙ₋₁, etc.</li></ul>
+<div class="formula">Le système est stable ⇔ tous les termes de la <b>première colonne</b> sont de même signe. Le nombre de changements de signe dans cette colonne est égal au nombre de pôles à partie réelle positive.</div>
+<h3>Exemple stable : p³ + 6p² + 11p + 6</h3>
+<table class="ctable"><tbody>
+<tr><th>p³</th><td>1</td><td>11</td></tr>
+<tr><th>p²</th><td>6</td><td>6</td></tr>
+<tr><th>p¹</th><td>(6×11 − 1×6)/6 = 10</td><td>0</td></tr>
+<tr><th>p⁰</th><td>6</td><td></td></tr></tbody></table>
+<p>Première colonne 1, 6, 10, 6 : aucun changement de signe, le système est stable.</p>
+<h3>Exemple instable : p³ + p² + 2p + 8</h3>
+<table class="ctable"><tbody>
+<tr><th>p³</th><td>1</td><td>2</td></tr>
+<tr><th>p²</th><td>1</td><td>8</td></tr>
+<tr><th>p¹</th><td>(1×2 − 1×8)/1 = −6</td><td>0</td></tr>
+<tr><th>p⁰</th><td>8</td><td></td></tr></tbody></table>
+<p>Première colonne 1, 1, −6, 8 : deux changements de signe, donc deux pôles à partie réelle positive (0,5 ± 1,94j).</p>
+<h3>Cas de l'ordre 3</h3>
+<p>Pour a₃p³ + a₂p² + a₁p + a₀ à coefficients positifs, le tableau donne la condition simple :</p>
+<div class="formula">stable ⇔ a₂·a₁ &gt; a₃·a₀</div>
+<p>Exemple : D<sub>BF</sub>(p) = 0,05p³ + 0,6p² + p + K (FTBO K/(p(1 + 0,5p)(1 + 0,1p))). Stable si 0,6 × 1 &gt; 0,05K, soit K &lt; 12 : on retrouve le gain critique lu sur le Bode.</p>` },
+
+{ id: 'bodebf', t: 'Intérêt du Bode de la FTBF', h: `
+<p>Le critère du revers se lit sur le Bode de la <b>FTBO</b>. Le Bode de la <b>FTBF</b> ne sert pas à décider de la stabilité (il n'a d'ailleurs de sens physique que si la boucle fermée est stable), mais il renseigne directement sur les <b>performances</b> du système asservi.</p>
+<table class="ctable"><thead><tr><th>Lecture sur le Bode de la FTBF</th><th>Performance associée</th></tr></thead><tbody>
+<tr><td>Gain à basse fréquence : 20 log H<sub>BF</sub>(0)</td><td><b>Précision</b> : 0 dB ⇔ H<sub>BF</sub>(0) = 1, erreur statique nulle pour un échelon</td></tr>
+<tr><td>Bande passante à −3 dB, ω<sub>BP</sub></td><td><b>Rapidité</b> : plus elle est large, plus le temps de réponse est court (ordre de grandeur t<sub>r</sub> ≈ 3/ω<sub>BP</sub>)</td></tr>
+<tr><td>Facteur de résonance Q (en dB)</td><td><b>Amortissement</b> : une résonance marquée correspond à des pôles peu amortis, donc à un dépassement important</td></tr></tbody></table>
+<h3>Lien entre marge de phase et résonance</h3>
+<p>Plus la marge de phase de la FTBO est faible, plus les pôles de la FTBF se rapprochent de l'axe imaginaire, et plus la FTBF présente une <b>forte résonance</b>. Pour une FTBO K/(p(1 + τp)), la FTBF est un second ordre et l'on a approximativement :</p>
+<div class="formula">Mφ (en degrés) ≈ 100·ζ<sub>BF</sub> &nbsp; (valable pour ζ<sub>BF</sub> ≲ 0,6)</div>
+<table class="ctable"><thead><tr><th>Mφ</th><th>ζ<sub>BF</sub> environ</th><th>Résonance Q</th><th>Dépassement</th></tr></thead><tbody>
+<tr><td>65°</td><td>0,70</td><td>≈ 0 dB (pas de résonance)</td><td>≈ 5 %</td></tr>
+<tr><td>45°</td><td>0,42</td><td>≈ 2,4 dB</td><td>≈ 23 %</td></tr>
+<tr><td>30°</td><td>0,27</td><td>≈ 5,7 dB</td><td>≈ 41 %</td></tr></tbody></table>
+<div class="analogy"><b>À retenir :</b> le Bode de la FTBO sert à conclure sur la stabilité (marges), le Bode de la FTBF sert à évaluer la précision, la rapidité et l'amortissement de la boucle fermée. Une forte résonance de la FTBF signale un système proche de l'instabilité.</div>
+<p>L'atelier 2 permet de superposer les deux diagrammes et d'observer ces liens en faisant varier K.</p>` }
+];
+
+/* ---------- interface ---------- */
+const UI = { cur: 'ex' };
+const AS = { key: 'ex', tab: 'steps', open: false, st: lsGet(KEYS.act, {}), arm: null };
+const CS = { open: false, id: 'definition' };
+function actSave() { lsSet(KEYS.act, AS.st); }
+function actState() { return AS.st[AS.key] || (AS.st[AS.key] = { a: {}, checked: false, shown: false }); }
+function actScore(a) { const s = actState(); return a.qcm.filter((q, i) => s.a[i] === q.a).length; }
+function wsById(id) { return WORKSHOPS.find(w => w.id === id) || WORKSHOPS[0]; }
+function renderSeg() {
+  const seg = $('#wsSeg'); seg.innerHTML = '';
+  WORKSHOPS.forEach((w, i) => seg.append(h('button', { type: 'button', role: 'tab', 'aria-pressed': w.id === UI.cur ? 'true' : 'false', 'aria-selected': w.id === UI.cur ? 'true' : 'false', onclick: () => gotoWs(w.id) }, (i + 1) + '. ' + w.title)));
+}
+function mountWs() {
+  const w = wsById(UI.cur), root = $('#ws');
+  $('#hint').textContent = w.hint; root.innerHTML = '';
+  try { w.mount(root); }
+  catch (err) { root.innerHTML = '<p class="verdict no"><b>Erreur d\'affichage.</b> ' + esc(err && err.message || err) + '</p>'; if (window.console) console.error(err); }
+  const sc = $('#scroller'); if (sc) sc.scrollTop = 0;
+}
+function gotoWs(id) {
+  if (CS.open) { CS.open = false; renderCourse(); }
+  UI.cur = id; AS.key = id; AS.tab = 'steps';
+  renderSeg(); mountWs(); renderAct();
+}
+function renderAct() {
+  const box = $('#act'), btn = $('#bAct');
+  btn.setAttribute('aria-pressed', AS.open ? 'true' : 'false'); btn.classList.toggle('pri', AS.open);
+  document.body.classList.toggle('act-open', AS.open && !CS.open);
+  box.hidden = !AS.open;
+  if (!AS.open) { box.innerHTML = ''; return; }
+  const oldB = box.querySelector('.pbody'), tag = AS.key + '|' + AS.tab, keep = oldB && box.dataset.k === tag ? oldB.scrollTop : 0;
+  box.dataset.k = tag; box.innerHTML = '';
+  const a = ACT[AS.key];
+  if (!a) {
+    box.append(h('div', { class: 'phead' }, h('b', null, 'Activité'), h('span', { class: 'sub' }, '—'), h('button', { class: 'btn sm', type: 'button', onclick: () => { AS.open = false; renderAct(); } }, 'Fermer')),
+      h('div', { class: 'pbody' }, h('p', { class: 'small' }, 'Pas d\u2019activité associée à cet atelier pour le moment.')));
+    return;
+  }
+  const close = h('button', { class: 'btn sm', type: 'button', onclick: () => { AS.open = false; renderAct(); } }, 'Fermer');
+  box.append(h('div', { class: 'phead' }, h('b', null, 'Activité'), h('span', { class: 'sub' }, a.title), close));
+  const nq = a.qcm.length;
+  box.append(h('div', { class: 'tabs', role: 'tablist' },
+    h('button', { type: 'button', role: 'tab', 'aria-selected': AS.tab === 'steps' ? 'true' : 'false', onclick: () => { AS.tab = 'steps'; renderAct(); } }, 'Consignes'),
+    h('button', { type: 'button', role: 'tab', 'aria-selected': AS.tab === 'qcm' ? 'true' : 'false', onclick: () => { AS.tab = 'qcm'; renderAct(); } }, 'Quiz (' + nq + ')')));
+  const body = h('div', { class: 'pbody' });
+  if (AS.tab === 'steps') {
+    body.append(h('p', { class: 'small' }, a.level + ' · environ ' + a.time), h('div', { class: 'goal' }, h('b', null, 'Objectif. '), a.goal));
+    body.append(h('ol', { class: 'steps' }, a.steps.map(s => h('li', { html: s }))));
+    body.append(h('div', { class: 'defi' }, h('b', null, 'Défi'), h('p', { html: a.defi.q }), h('details', null, h('summary', null, 'Voir la réponse'), h('p', { html: a.defi.a }))));
+    body.append(h('p', null, h('button', { class: 'btn pri', type: 'button', onclick: () => { AS.tab = 'qcm'; renderAct(); } }, 'Passer au quiz')));
+  } else {
+    const s = actState(), show = s.checked || s.shown;
+    a.qcm.forEach((q, i) => {
+      const fs = h('fieldset', { class: 'q' }, h('legend', { html: (i + 1) + '. ' + q.q }));
+      q.o.forEach((o, j) => {
+        const good = show && j === q.a, bad = s.checked && !s.shown && s.a[i] === j && j !== q.a;
+        const inp = h('input', { type: 'radio', name: 'q' + i, checked: show && s.shown ? j === q.a : s.a[i] === j, disabled: show });
+        inp.addEventListener('change', () => { s.a[i] = j; actSave(); renderAct(); });
+        fs.append(h('label', { class: 'opt' + (good ? ' good' : '') + (bad ? ' bad' : '') }, inp, h('span', { html: o + (good ? '  ✓' : '') + (bad ? '  ✗' : '') })));
+      });
+      if (show) { const miss = s.a[i] == null && !s.shown; fs.append(h('p', { class: 'why', html: (miss ? 'Sans réponse. ' : '') + q.w })); }
+      body.append(fs);
+    });
+    const done = Object.keys(s.a).length;
+    body.append(h('p', { class: 'small' }, s.shown ? 'Réponses affichées.' : s.checked ? '' : done + ' réponse(s) sur ' + nq + '.'));
+    if (s.checked && !s.shown) body.append(h('p', { class: 'score' }, 'Score : ' + actScore(a) + ' / ' + nq));
+    const row = h('div', { class: 'files' });
+    if (!show) row.append(h('button', { class: 'btn pri', type: 'button', onclick: () => { s.checked = true; actSave(); renderAct(); } }, 'Corriger'));
+    if (!s.shown) row.append(h('button', { class: 'btn', type: 'button', onclick: () => { s.shown = true; actSave(); renderAct(); } }, 'Afficher les réponses'));
+    if (show) row.append(h('button', { class: 'btn', type: 'button', onclick: () => { AS.st[AS.key] = { a: {}, checked: false, shown: false }; actSave(); renderAct(); } }, 'Recommencer'));
+    body.append(row);
+  }
+  box.append(body); body.scrollTop = keep;
+}
+$('#bAct').addEventListener('click', () => { if (CS.open) { CS.open = false; renderCourse(); } AS.open = !AS.open; renderAct(); });
+
+function courseSection(id) { return COURSE.find(s => s.id === id) || COURSE[0]; }
+function renderCourse() {
+  const box = $('#course'), btn = $('#bCourse'), work = $('#work');
+  btn.setAttribute('aria-pressed', CS.open ? 'true' : 'false'); btn.classList.toggle('pri', CS.open);
+  box.hidden = !CS.open; work.hidden = CS.open; $('#modes').hidden = CS.open;
+  document.body.classList.toggle('act-open', AS.open && !CS.open);
+  if (!CS.open) { box.innerHTML = ''; return; }
+  box.innerHTML = '';
+  const cur = courseSection(CS.id), idx = COURSE.indexOf(cur);
+  const go = id => { CS.id = id; renderCourse(); };
+  const nav = h('nav', { class: 'ctoc', 'aria-label': 'Sommaire du cours' }, COURSE.map((s, i) => h('button', { type: 'button', class: s.id === cur.id ? 'on' : '', 'aria-current': s.id === cur.id ? 'true' : 'false', onclick: () => go(s.id) }, (i + 1) + '. ' + s.t)));
+  const art = h('article', { class: 'cbody' });
+  art.append(h('p', { class: 'ckick' }, 'Cours · section ' + (idx + 1) + ' sur ' + COURSE.length), h('h2', null, cur.t), h('div', { html: cur.h }));
+  const top = h('div', { class: 'ctop' }, h('b', null, 'Cours : stabilité d’une FT'), h('button', { class: 'btn pri sm', type: 'button', onclick: () => { CS.open = false; renderCourse(); } }, 'Retour à l’atelier'));
+  box.append(top, h('div', { class: 'cwrap' }, nav, art));
+}
+$('#bCourse').addEventListener('click', () => { CS.open = !CS.open; renderCourse(); });
+
+function closeDlg() { $('#dlg').hidden = true; $('#dlg').innerHTML = ''; }
+function openDlg(title, body) {
+  const d = $('#dlg'); d.innerHTML = ''; d.hidden = false;
+  d.append(h('div', { class: 'dlgbox', role: 'dialog', 'aria-label': title }, h('header', null, h('b', null, title), h('button', { class: 'btn sm', type: 'button', onclick: closeDlg }, 'Fermer')), h('div', { class: 'dbody' }, body)));
+  d.onclick = ev => { if (ev.target === d) closeDlg(); };
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#dlg').hidden) closeDlg(); });
+$('#bHelp').addEventListener('click', () => {
+  openDlg('Aide', h('div', { html: '<p>Cette page permet d\'étudier la <b>stabilité d\'une fonction de transfert</b> en choisissant la bonne méthode selon que l\'on connaît la FTBO ou la FTBF.</p><ul><li><b>Atelier 1</b> : 14 exemples à étudier. Faites votre pronostic, ouvrez la démarche et observez la réponse de la boucle fermée à un Dirac, un échelon ou une rampe.</li><li><b>Atelier 2</b> : Bode de la FTBO, marges de phase et de gain en fonction du gain K, Bode de la FTBF superposé.</li><li><b>Atelier 3</b> : critère des signes sur le dénominateur de la FTBF, puis étude des pôles si l\'ordre dépasse 2.</li><li><b>Activité</b> : consignes, défi et quiz de l\'atelier courant. <b>Cours</b> : méthodes, critère du revers, étude des pôles, critère des signes, critère de Routh (hors programme) et intérêt du Bode de la FTBF. <b>Quiz</b> : toutes les questions de la page.</li></ul>' }));
+});
+(function init() { AS.open = !isSmall(); renderSeg(); mountWs(); renderAct(); renderCourse(); })();
+
+</script>
+
+
+<script>
+/* ===== Charte commune SII : vue Quiz (QCM de synthèse des ateliers) et thème commun ===== */
+(function () {
+  const q$ = s => document.querySelector(s);
+  const mk = (tag, attrs, ...kids) => { const e = document.createElement(tag); if (attrs) for (const k in attrs) { const v = attrs[k]; if (v == null || v === false) continue;
+    if (k === 'html') e.innerHTML = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (k === 'class') e.className = v; else if (v === true) e.setAttribute(k, ''); else e.setAttribute(k, v); }
+    kids.flat().forEach(c => { if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(String(c))); }); return e; };
+  /* --- banque de questions : tous les QCM des activités --- */
+  const QUIZ = [];
+  const A_ = typeof ACT !== 'undefined' ? ACT : window.ACT;
+  const remount = () => { const f = typeof mountWs === 'function' ? mountWs : window.mountWs; if (typeof f === 'function') { try { f(); } catch (e) { /* atelier non redessiné */ } } };
+  try { for (const k in A_) (A_[k].qcm || []).forEach(x => QUIZ.push({ q: x.q, o: x.o, a: x.a, w: x.w || x.x || x.e || '', c: A_[k].title || '' })); } catch (e) { /* pas d’activités */ }
+  const KEY = 'sii-quiz-' + location.pathname;
+  let st; try { st = JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { st = null; }
+  if (!st || !st.a) st = { a: {}, checked: false, shown: false };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* stockage indisponible */ } };
+  const QS = { open: false };
+  const bQ = q$('#bQuiz'), box = q$('#quiz');
+  if (!QUIZ.length && bQ) bQ.hidden = true;
+  function setFull(on) { const w = q$('#work'), m = q$('#modes'); if (w) w.hidden = on; if (m) m.hidden = on; }
+  function render() {
+    if (!box) return;
+    bQ.setAttribute('aria-pressed', QS.open ? 'true' : 'false'); bQ.classList.toggle('pri', QS.open);
+    box.hidden = !QS.open;
+    if (!QS.open) { box.innerHTML = ''; return; }
+    const keep = box.querySelector('.qwrap') ? box.querySelector('.qwrap').scrollTop : 0;
+    box.innerHTML = '';
+    const show = st.checked || st.shown, n = QUIZ.length;
+    const body = mk('div', { class: 'qbody' }, mk('p', { class: 'ckick' }, 'Quiz de synthèse · ' + n + ' questions'), mk('h2', null, 'Quiz'),
+      mk('p', { class: 'small' }, 'Toutes les questions des activités de la page, avec correction. L’atelier d’origine est indiqué à côté de chaque question.'));
+    QUIZ.forEach((q, i) => {
+      const fs = mk('fieldset', { class: 'q' }, mk('legend', null, (i + 1) + '. ', mk('span', { html: q.q }), q.c ? mk('span', { class: 'qtag' }, q.c) : null));
+      q.o.forEach((o, j) => {
+        const good = show && j === q.a, bad = st.checked && !st.shown && st.a[i] === j && j !== q.a;
+        const inp = mk('input', { type: 'radio', name: 'qz' + i, disabled: show });
+        inp.checked = show && st.shown ? j === q.a : st.a[i] === j;
+        inp.addEventListener('change', () => { st.a[i] = j; save(); render(); });
+        fs.append(mk('label', { class: 'opt' + (good ? ' good' : '') + (bad ? ' bad' : '') }, inp, mk('span', { html: o + (good ? '  ✓' : '') + (bad ? '  ✗' : '') })));
+      });
+      if (show) fs.append(mk('p', { class: 'why', html: (st.a[i] == null && !st.shown ? 'Sans réponse. ' : '') + q.w }));
+      body.append(fs);
+    });
+    const score = QUIZ.filter((q, i) => st.a[i] === q.a).length;
+    body.append(mk('p', { class: 'small' }, st.shown ? 'Réponses affichées.' : st.checked ? '' : Object.keys(st.a).length + ' réponse(s) sur ' + n + '.'));
+    if (st.checked && !st.shown) body.append(mk('p', { class: 'score' }, 'Score : ' + score + ' / ' + n));
+    const row = mk('div', { class: 'files' });
+    if (!show) row.append(mk('button', { class: 'btn pri', type: 'button', onclick: () => { st.checked = true; save(); render(); } }, 'Corriger'));
+    row.append(mk('button', { class: 'btn', type: 'button', onclick: () => { st.shown = true; save(); render(); } }, 'Afficher les réponses'));
+    if (show) row.append(mk('button', { class: 'btn', type: 'button', onclick: () => { st = { a: {}, checked: false, shown: false }; save(); render(); } }, 'Recommencer'));
+    body.append(row);
+    const wrap = mk('div', { class: 'qwrap' }, body);
+    box.append(mk('div', { class: 'ctop' }, mk('b', null, 'Quiz'), mk('button', { class: 'btn pri sm', type: 'button', onclick: () => close() }, 'Retour à l’atelier')), wrap);
+    wrap.scrollTop = keep;
+  }
+  function courseOpen() { const c = q$('#course'); return c && !c.hidden; }
+  function open() { if (courseOpen()) q$('#bCourse').click(); QS.open = true; setFull(true); render(); }
+  function close() { if (!QS.open) return; QS.open = false; render(); if (!courseOpen()) setFull(false); remount(); }
+  if (bQ) bQ.addEventListener('click', () => QS.open ? close() : open());
+  const bC = q$('#bCourse'); if (bC) bC.addEventListener('click', () => { if (QS.open) { QS.open = false; render(); } }, true);
+  ['#wsSeg', '#tabs', '#bAct'].forEach(s => { const e = q$(s); if (e) e.addEventListener('click', () => { if (QS.open) close(); }, true); });
+  /* --- thème commun --- */
+  const bT = q$('#bThemeC'), native = q$('#bTheme');
+  const cur = () => document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+  function sync() { if (!bT) return; const d = cur() === 'dark'; bT.setAttribute('aria-pressed', d ? 'true' : 'false'); bT.title = d ? 'Passer en thème clair' : 'Passer en thème sombre'; }
+  function setTheme(t) {
+    if (native) { if (cur() !== t) native.click(); }
+    else { document.documentElement.setAttribute('data-theme', t); remount(); }
+    try { localStorage.setItem('sii-theme', t); } catch (e) { /* stockage indisponible */ }
+    window.dispatchEvent(new Event('themechange')); sync();
+  }
+  if (bT) bT.addEventListener('click', () => setTheme(cur() === 'dark' ? 'light' : 'dark'));
+  let pref = null; try { pref = localStorage.getItem('sii-theme'); } catch (e) { /* stockage indisponible */ }
+  if (!pref && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) pref = 'dark';
+  if (pref && pref !== cur()) setTheme(pref); else sync();
+})();
+</script>
+</body></html>
